@@ -1,0 +1,42 @@
+export const lotus = `<svg class="emblem" aria-hidden="true" viewBox="0 0 68 66" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M10 38A25 25 0 1 1 58 38" stroke-width="1.1"/><path d="M34 43C23 34 25 23 34 12c9 11 11 22 0 31Z"/>
+ <path d="M34 43C28 28 18 25 9 24c1 11 10 21 25 19Zm0 0c6-15 16-18 25-19-1 11-10 21-25 19Z"/>
+ <path d="M34 43C23 38 14 38 3 41c9 11 22 13 31 2Zm0 0c11-5 20-5 31-2-9 11-22 13-31 2Z"/>
+ <path d="M16 54q18 6 36 0M25 59q9 3 18 0M34 23v18" stroke-width="1.12"/>
+ <circle cx="34" cy="6.5" r="1.6" fill="currentColor" stroke="none"/>
+</svg>`;
+const paths = {
+ arrow:'<path d="M3 12h18m-7-7 7 7-7 7"/>',
+ left:'<path d="M21 12H3m7-7-7 7 7 7"/>',
+ up:'<path d="M12 21V3m-7 7 7-7 7 7"/>',
+ down:'<path d="M12 3v18m-7-7 7 7 7-7"/>',
+ next:'<path d="m9 5 7 7-7 7"/>',previous:'<path d="m15 5-7 7 7 7"/>',
+ out:'<path d="M5 19 19 5M5 5h14v14"/>',
+ plus:'<path d="M4 12h16M12 4v16"/>',minus:'<path d="M4 12h16"/>',
+ close:'<path d="m5 5 14 14M19 5 5 19"/>',
+ menu:'<path d="M2.75 6.3h18.5M2.75 12h18.5M2.75 17.7h12"/>',
+ tick:'<path d="m3 12 6 6L21 6"/>',
+ search:'<circle cx="10.7" cy="10.7" r="7.6"/><path d="m16.1 16.1 5.2 5.2"/>',
+ bag:'<path d="M4.25 7.75h15.5L21 21H3L4.25 7.75ZM8.25 10V6a3.75 3.75 0 0 1 7.5 0v4"/>',
+ bookmark:'<path d="M5.5 3h13v18L12 16.7 5.5 21Z"/>',
+ zoom:'<circle cx="10.7" cy="10.7" r="7.6"/><path d="m16.1 16.1 5.2 5.2M7.2 10.7h7m-3.5-3.5v7"/>',
+ play:'<path d="M7.4 4.5 19 12 7.4 19.5Z" fill="currentColor" stroke="none"/>',
+ remove:'<path d="M3 6h18M5 6l1.25 15h11.5L19 6M9 6V3h6v3m-5 4v7m4-7v7"/>',
+ copy:'<rect x="8" y="8" width="12.5" height="13" rx="1.7"/><path d="M15 5V3H3.6v12H5"/>',
+ contact:'<path d="M3.1 20.95 4.5 16A9.22 9.22 0 1 1 8 19.66L3.1 20.95Z"/><path d="M8.34 6.82c.36-.05.83-.05 1.03.35l1.08 2.42c.21.49-.17.94-.67 1.46-.27.28-.12.47.09.78.65 1.02 1.69 1.89 2.63 2.3.37.16.51.1.68-.11l.96-1.1c.18-.21.4-.24.68-.12l2.34 1.13c.33.17.32.46.29.74-.28 1.88-2.12 2.78-3.82 2.31-3.07-.83-6.24-3.48-7.03-6.54-.42-1.59.65-3.49 1.74-3.62Z" fill="currentColor" stroke="none"/>',
+ heart:'<path d="M12 21 4 13C-2 6.4 6 0 12 7c6-7 14-.6 8 6l-8 8Z"/><path d="M12 15q-1.4-4 0-5 1.4 1 0 5Zm0 0-3-2m3 2 3-2"/>',
+ home:'<path d="M2 10q7-.5 10-7 3 6.5 10 7H2Zm3 2v7m14-7v7M2.5 21h19M9 19v-5h6v5M12 2v2"/>',
+ flower:'<path d="M12 17C8 13 8 8 12 3c4 5 4 10 0 14ZM12 17C9 10 5 9 2 9c1 6 4 9 10 8Zm0 0c3-7 7-8 10-8-1 6-4 9-10 8Zm-8 2q8 3 16 0"/>',
+ shield:'<path d="M12 2c4 2.9 6.8 3.4 8 3.4v5.3c0 5.6-3.9 9-8 11.3-4.1-2.3-8-5.7-8-11.3V5.4C5.2 5.4 8 4.9 12 2Zm0 5-2.9 4.4 2.9 4.4 2.9-4.4Z"/>',
+ sun:'<circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M20 4l-2 2M6 18l-2 2"/>',
+ bond:'<circle cx="8.25" cy="12" r="6.45"/><circle cx="15.75" cy="12" r="6.45"/>',
+ guide:'<path d="M3 4h5q4 0 4 3 0-3 4-3h5v15h-5q-4 0-4 2 0-2-4-2H3Zm9 3v14"/>',
+ mail:'<rect x="2" y="5" width="20" height="14" rx="1"/><path d="m3 6 9 7 9-7"/>',
+ tune:'<path d="M2 7h4m4 0h12M2 17h12m4 0h4"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/>'
+};
+export const icon=(name,cls='')=>{
+ if(!paths[name])throw Error('Unknown icon '+name)
+ return `<svg class="ico ${cls}" width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none">${paths[name]}</svg>`
+};
+export const longArrow=`<svg aria-hidden="true" class="arrowline" width="37" height="16" viewBox="0 0 37 16" fill="none" stroke="currentColor" stroke-width="1.15"><path d="M0 8h35M28 1l7 7-7 7"/></svg>`;
+export const stamp=`<svg class="seal" viewBox="0 0 27 50" aria-hidden="true"><rect width="27" height="50" rx="3" fill="#a43c29"/><rect x="2.6" y="2.6" width="21.8" height="44.8" rx="1.6" stroke="#f5d2a9" stroke-width=".78" fill="none"/><g fill="#ffebce" font-size="17" text-anchor="middle" font-family="KaiTi, DFKai-SB, Ming, serif"><text x="13.4" y="20.9">順</text><text x="13.4" y="41">意</text></g></svg>`;

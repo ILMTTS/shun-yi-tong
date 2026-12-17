@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ilmtts.github.io/shun-yi-tong/sitemap.xml

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant-HK"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>順意堂 ︱ 本機內容編輯器</title>
+<style>
+*{box-sizing:border-box}body{background:#f3efe6;color:#2c2119;margin:0;font:16px/1.65 system-ui,"Microsoft JhengHei",sans-serif}
+header{position:sticky;top:0;z-index:2;background:#211a15;color:#f0ddbb;display:flex;align-items:center;justify-content:space-between;padding:20px 5vw;gap:20px;flex-wrap:wrap}
+b,h1,h2{font-family:Ming,"Noto Serif TC","Microsoft JhengHei",serif;letter-spacing:.08em;font-weight:600}b{font-size:26px}header small{margin-left:1em;font-weight:400;letter-spacing:.08em}
+nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:1px solid #a38b69;padding:.55em 1em;color:inherit;background:none;font-weight:550;font-size:.87rem}
+button:hover{box-shadow:inset 0 0 0 1px currentColor}button:disabled{opacity:.58}
+.primary{color:#261a0d;background:#e7c995}.dark{background:#33251b;color:#fff9e6}
+main{margin:0 auto;max-width:1320px;padding:26px 5vw 80px}
+aside{display:flex;flex-direction:column;gap:6px;position:sticky;top:110px;align-self:start}
+aside select,section select{width:100%;background:#fff;color:inherit;padding:.7em;font:inherit;border:1px solid #ccb696}
+section select{display:block;margin-top:.44em}
+aside p{font-size:.86rem;color:#615042;line-height:1.9}
+aside label{font-weight:650;font-size:.9rem}
+aside h2{font-size:1.22rem;margin:.98rem 0 0}
+#layout{display:grid;grid-template-columns:minmax(210px,27%) 1fr;gap:clamp(30px,6vw,90px)}
+section{min-width:0;background:#fffcf6;padding:clamp(22px,3.7vw,50px);border:1px solid #ded0b9;border-radius:2px}
+section h1{margin:0 0 .6em;font-size:clamp(1.6rem,3vw,2.1rem)}
+section .row{display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+section label{display:block;margin:.4em 0 1.08rem;font-size:.9rem;font-weight:600;color:#382e25}
+input:not([type=checkbox]),textarea{width:100%;background:white;font:400 .97rem/1.65 system-ui,"Microsoft JhengHei",sans-serif;letter-spacing:.035em;color:#251a10;border:1px solid #d4c5b0;border-radius:2px;margin-top:.44em;padding:.55rem .72rem}
+input:focus,textarea:focus,select:focus{outline:2px solid #af8750;outline-offset:2px}
+textarea{resize:vertical}
+aside a,section small,a{color:#764c18}
+section small{font-size:.82rem;margin:.49rem 0 1rem;display:block}
+fieldset{border:1px solid #dfd0bc;margin:0 0 1.55rem;display:flex;gap:1rem;flex-wrap:wrap;padding:.5rem 1rem}
+legend{font-size:.89rem;color:#6b5033}fieldset label{font-size:.89rem;font-weight:400;margin:.25em 0 .5em}
+input[type=checkbox]{accent-color:#392819;width:16px;height:16px;vertical-align:text-bottom;margin-right:8px}
+#notice{background:#e9decd;font-size:.92rem;color:#5b432b;border-left:3px solid #af8551;padding:.8rem 1rem;margin-bottom:1.7rem}#notice[data-error]{color:#892c1d;border-color:#892c1d}
+.photobox{display:flex;gap:1.25rem;align-items:center;margin:0 0 1.5rem}
+.photobox img{width:138px;height:148px;object-fit:cover}
+.photobox div{flex:1;min-width:0}
+.photobox p{font-size:.82rem;color:#655445}
+@media(max-width:750px){header{position:static;padding:18px 4vw;gap:1rem}header small{font-size:.785rem}header nav{gap:.43rem}button{font-size:.78rem;padding-inline:.72em}#layout{grid-template-columns:1fr}aside{position:static}aside h2,aside p{display:none}section{padding:1.13rem}section .row{grid-template-columns:1fr;gap:0}.photobox{display:block}.photobox img{width:100%;height:225px}fieldset{gap:.4rem 1rem}}
+</style></head>
+<body>
+<header><div><b>順意堂</b><small>本機內容編輯器</small></div>
+<nav><button type="button" id="save">另存編輯檔</button><button type="button" id="export">匯出完整網站 ZIP</button><button type="button" id="export-pages" class="primary">匯出 GitHub 展示版 ZIP</button></nav></header>
+<main>
+<div id="notice" role="status">編輯只在這部電腦進行。改好後，先另存編輯檔以保留修改，再匯出網站 ZIP。</div>
+<div id="layout">
+<aside><label for="topic">編輯範圍</label><select id="topic"><option value="products">結緣選物</option><option value="examples">配搭範例</option><option value="services">祈福與情境範例</option><option value="slides">首頁主題</option><option value="categories">分類簡介</option><option value="guides">結緣指南</option></select>
+<label for="entry">選擇項目</label><select id="entry"></select>
+<h2>更新網站</h2>
+<p>GitHub 展示版適合發布在現有項目的 docs 資料夾。完整網站 ZIP 包含獨立託管時可用的結緣查詢範本。</p>
+<p>本機編輯檔會保留可修改的資料，請自行保存。發佈時使用匯出 ZIP 內的網頁檔案。</p>
+<p>WhatsApp 沿用 +852 6272 8891。聯絡電話亦已印在品牌影片及二維碼中。</p>
+</aside>
+<section id="form"></section>
+</div>
+</main>
+<script type="application/json" id="seed">__SEED__</script>
+<script type="application/json" id="static-archive">__FILES__</script>
+<script>__SCRIPTS__</script>
+</body></html>

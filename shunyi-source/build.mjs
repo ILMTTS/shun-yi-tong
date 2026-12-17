@@ -1,0 +1,17 @@
+import {readFileSync, writeFileSync, existsSync, mkdirSync, cpSync} from 'node:fs';
+import {basename, dirname, join, resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {render} from './render.mjs';
+const dir=dirname(fileURLToPath(import.meta.url));
+const pages=process.argv.includes('--pages');
+const out=resolve(process.env.SITE_OUTPUT||join(dir,pages?'../docs':'../shun-yi-tong'));
+const base=process.env.SITE_URL?.replace(/\/$/,'')||'';
+if(pages&&!base)throw Error('Set SITE_URL to the public GitHub Pages address.');
+const catalog=JSON.parse(readFileSync(join(dir,'catalog.json'),'utf8'));
+const write=(name,v)=>{const path=join(out,name);mkdirSync(dirname(path),{recursive:true});writeFileSync(path,v,'utf8')};
+const assets=process.env.SITE_ASSETS?resolve(process.env.SITE_ASSETS):null;
+if(assets&&assets!==join(out,'assets'))cpSync(assets,join(out,'assets'),{recursive:true});
+cpSync(join(dir,'static'),out,{recursive:true,filter:src=>!pages||basename(src)!=='_headers'});
+if(pages)write('.nojekyll','');
+const urls=render(catalog,write,name=>existsSync(join(out,name)),base,{profile:pages?'pages':'template'});
+console.log('Built '+(urls.length+1)+' pages in '+out);
