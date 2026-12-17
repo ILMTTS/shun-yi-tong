@@ -51,8 +51,7 @@ function header(active){
  <nav class="top-nav" aria-label="主選單">${map(navigation,([href,title])=>shopLink(active,href,title))}</nav>
  <div class="actions">
  <button type="button" class="tools interactive" data-open="search" aria-label="搜尋選物及服務" aria-haspopup="dialog">${I('search')}</button>
- <button type="button" class="tools interactive" data-open="bag" aria-label="${savedLabel}" aria-haspopup="dialog">${I(savedIcon)}<span class="num" data-count hidden>0</span></button>
- <a class="contact-link" href="/contact/" data-open="contact" aria-haspopup="dialog">${I('contact')}<span>聯絡我們</span></a></div>
+ <button type="button" class="tools interactive" data-open="bag" aria-label="${savedLabel}" aria-haspopup="dialog">${I(savedIcon)}<span class="num" data-count hidden>0</span></button></div>
  </div></header>
  <noscript><nav class="simple-nav">${map(navigation,([href,title])=>shopLink(active,href,title))}<a href="/contact/">聯絡我們</a></nav></noscript>`;
 }
@@ -72,9 +71,8 @@ const searchPrompt=`<div class="search-entry">${I('search')}<input type="search"
 function dialogs(active,film){
  return `${drawer('menu','選單',`<nav class="mobile-nav" aria-label="手機選單">${map(navigation,([href,title])=>shopLink(active,href,title+I('next')))}</nav>
  <div class="menu-sub">${map(C,c=>`<a href="${catUrl(c)}">${txt(c.name)}</a>`)}</div>
- ${contactButton(undefined,'WhatsApp 聯絡我們')}`)}
+ ${button('/contact/','聯絡我們')}`)}
  ${drawer('search','搜尋',searchPrompt,'search-window')}
- ${drawer('contact','聯絡順意堂',sideContact())}
  ${drawer('bag',savedLabel,`<div id="bag-items"></div>
  ${showcase?'<div class="bag-foot" hidden><p>收藏留在這部裝置，方便日後重看。</p><button class="copy-btn" type="button" data-close>繼續瀏覽</button></div>':`
  <div class="bag-foot" hidden><p>我們會按清單逐一回覆款式、實物相及結緣價。開啟 WhatsApp 後，可先修改訊息再送出。</p>
@@ -90,8 +88,8 @@ function footer(){
  <div class="foot-top"><div class="foot-brand">${logo()}<p>一念清淨，萬事順遂。</p></div>
  <div><h2>結緣選物</h2>${map(C,c=>`<a href="${catUrl(c)}">${txt(c.name)}</a>`)}</div>
  <div><h2>祈福服務</h2>${map(S,t=>`<a href="${serviceUrl(t)}">${txt(t.name)}</a>`)}</div>
- <div><h2>認識順意堂</h2><a href="/about/">品牌故事</a><a href="/examples/">配搭範例</a><a href="/guide/">結緣指南</a><a href="/contact/">聯絡我們</a></div>
- <div class="foot-contact"><h2>${showcase?'品牌聯絡':'查詢及預約'}</h2><a class="wa-inline" ${waAttrs()}>${I('contact')} WhatsApp</a><a class="foot-number" ${waAttrs()}>${txt(B.phoneLabel)}</a></div></div>
+ <div><h2>認識順意堂</h2><a href="/about/">品牌故事</a><a href="/examples/">配搭範例</a><a href="/guide/">結緣指南</a></div>
+ <div class="foot-contact"><h2>${showcase?'品牌聯絡':'查詢及預約'}</h2><a href="/contact/">聯絡我們</a><p class="foot-number">${txt(B.phoneLabel)}</p></div></div>
  <div class="foot-bottom">${showcase?'<p class="showcase-note">順意堂品牌展示與文化導覽 · 選物與祈福案例供示例參考</p>':''}<small>${txt(B.caution)}</small>
  <div class="legal"><span>© ${new Date().getFullYear()} ${brand} <span lang="en">Shun Yi Tong</span></span><a href="/privacy/">私隱政策</a><a href="/guide/#${showcase?'safety':'orders'}">結緣須知</a><a class="up" href="#top" aria-label="回到頁首">${I('up')}</a></div></div></div></footer>`
 }
@@ -116,13 +114,14 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=3">
+ <link rel="stylesheet" href="/assets/css/site.css?v=4">
  <script src="/assets/scripts/load.js"></script>
  <script src="/assets/scripts/site.js?v=3" defer></script>
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
 <body class="${home?'home':'inner'} ${kind}" id="top" data-phone="${txt(B.whatsapp)}" data-site-path="${prefix}" data-profile="${showcase?'pages':'template'}">
 ${header(active)}
+${path==='/contact/'?'':'<a class="contact-link" href="/contact/" aria-label="聯絡順意堂">聯絡</a>'}
 <main id="main" tabindex="-1">${inner}</main>
 ${footer()}
 ${dialogs(active,film)}
@@ -324,10 +323,10 @@ page('/contact/','聯絡我們','/contact/',crumb([],'聯絡我們')+intro('Cont
 page('/privacy/','私隱政策','',crumb([],'私隱政策')+intro('Privacy','私隱政策','這一頁說明順意堂網站如何處理'+savedLabel+'及聯絡資料。')+
  `<section class="shell section policy"><div>
  <h2>網站瀏覽與${savedLabel}</h2><p>網站可直接瀏覽。${savedLabel}存放於你正在使用的瀏覽器，可逐件移除，或清除瀏覽器的網站資料。</p>
- <h2>WhatsApp 聯絡</h2><p>按下聯絡連結會開啟 WhatsApp。順意堂會用你主動提供的聯絡資料回覆查詢。請勿提供病歷、身份證明或其他無關的個人資料。</p>
+ <h2>WhatsApp 聯絡</h2><p>在聯絡頁選擇「開啟 WhatsApp」可發送訊息。順意堂會用你主動提供的聯絡資料回覆查詢。請勿提供病歷、身份證明或其他無關的個人資料。</p>
  <p>WhatsApp 依其<a href="https://www.whatsapp.com/legal/privacy-policy" rel="noopener">私隱政策</a>處理資料。${showcase?'網站由 GitHub Pages 託管，可查閱<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub 私隱聲明</a>。':'託管平台可能會處理網站運作與安全所需的記錄。'}</p>
  <h2>查閱及更正資料</h2><p>如對資料用途有疑問，或希望查閱、更正曾提供予本店的資料，可使用以下聯絡方式提出。</p>
- ${contactButton('你好，我想查詢順意堂的個人資料處理安排。','聯絡順意堂')}</div></section>`,{kind:'policy-page'});
+ ${button('/contact/','聯絡順意堂')}</div></section>`,{kind:'policy-page'});
 page('404.html','找不到頁面','',`<section class="shell missing"><div>${lotus}${tag('404')}<h1>找不到這一頁</h1><p>連結可能已更改。你可以返回首頁，或瀏覽所有結緣選物。</p><div>${button('/','返回首頁')}${button('/collection/','瀏覽選物','btn-border')}</div></div></section>`,{noindex:true,kind:'not-found'});
 const searchIndex=[
  ...mapItems(P,p=>({id:p.id,type:get(C,p.category).name,title:p.name,to:productUrl(p),short:p.short,art:isArt(p),img:photoFile(p.images[0][0],560),terms:[p.english,p.code,...p.facts.flat(), ...p.meaning.map(id=>get(M,id).name),get(C,p.category).english,p.category==='bracelet'?'手串 開光加持 水晶手鍊':'' , p.category==='fragrance'?'香氛 淡香精 香味':'' ]})),

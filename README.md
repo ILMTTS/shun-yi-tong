@@ -6,6 +6,8 @@
 
 首頁主圖每 7 秒自動輪播。以手指左右滑動、滑鼠拖動畫面或使用鍵盤方向鍵切換。輕點主圖，或聚焦輪播後按空白鍵，可暫停或繼續。偏好減少動態效果時，預設手動切換。
 
+電腦與手機瀏覽時，右下角的「聯絡」連結可直達聯絡頁，頁內提供 WhatsApp、二維碼與電話號碼。
+
 - [瀏覽配搭範例](https://ilmtts.github.io/shun-yi-tong/examples/)
 - [瀏覽祈福文化及情境](https://ilmtts.github.io/shun-yi-tong/services/)
 - [下載完整網站模板與離線內容編輯器](https://github.com/ILMTTS/shun-yi-tong/releases/latest)
