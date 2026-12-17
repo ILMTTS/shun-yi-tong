@@ -116,9 +116,9 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=2">
+ <link rel="stylesheet" href="/assets/css/site.css?v=3">
  <script src="/assets/scripts/load.js"></script>
- <script src="/assets/scripts/site.js?v=2" defer></script>
+ <script src="/assets/scripts/site.js?v=3" defer></script>
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
 <body class="${home?'home':'inner'} ${kind}" id="top" data-phone="${txt(B.whatsapp)}" data-site-path="${prefix}" data-profile="${showcase?'pages':'template'}">
@@ -168,13 +168,10 @@ const heroSlide=(slide,i)=>{
  <div class="hero-ctas">${button(slide.to,slide.cta,'btn-gold')}${slide.play?clipTrigger():''}</div></div>
  </div></article>`;
 }
-const carousel=`<section class="hero" data-interval="7000" aria-label="順意堂精選系列" aria-describedby="hero-instructions" aria-roledescription="輪播" tabindex="0">
+const carousel=`<section class="hero" data-interval="7000" aria-label="順意堂精選系列" aria-describedby="hero-instructions" aria-roledescription="輪播" aria-keyshortcuts="ArrowLeft ArrowRight Space" tabindex="0">
  ${map(H,heroSlide)}
- <div class="hero-base shell">
- <div class="hero-controls interactive"><div class="hero-counter" aria-hidden="true"><span id="slide-count">01</span><span class="track"><i></i></span><span>${String(H.length).padStart(2,'0')}</span></div>
- <p class="hero-gesture" id="hero-instructions">左右拖動切換<span class="sr">，也可使用左右方向鍵。</span></p></div>
- <a href="#collections" class="scroll-hint" aria-label="Scroll 向下瀏覽結緣選物"><span lang="en">SCROLL</span><i></i></a>
- <div class="hero-buttons interactive"><button type="button" class="circle hero-rotation" data-rotation aria-label="暫停自動輪播" title="暫停自動輪播">${I('pause','rotation-pause')}${I('play','rotation-play')}</button></div></div><p class="sr" aria-live="polite" id="slide-status"></p></section>`;
+ <p class="sr" id="hero-instructions">拖曳主圖或用左右方向鍵切換系列。輕觸主圖或按空白鍵可暫停或繼續輪播。</p>
+ <p class="sr" aria-live="polite" id="slide-status"></p></section>`;
 const categoryTiles=`<section class="shell collection-block section" id="collections">
  <div class="section-head">${secTitle('Collections','結緣選物')}${textLink('/collection/','瀏覽全部選物')}</div>
  <div class="tiles">${map(C,c=>`<a href="${catUrl(c)}" class="tile tile-${c.id}">${photo(c.image,c.alt,'(max-width: 680px) 90vw, 31vw')}

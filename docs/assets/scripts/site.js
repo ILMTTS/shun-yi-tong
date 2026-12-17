@@ -295,7 +295,6 @@
   const hero=$('.hero');
   if(hero){
     const slides=$$('[data-slide]',hero);
-    const toggle=$('[data-rotation]',hero);
     const delay=Number(hero.dataset.interval);
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
     let active=0, rotationTimer, choice=null, over=false, inView=true, drag=null;
@@ -315,11 +314,9 @@
         if(canRotate()&&shown>=rect.height*.25)shift(1,false);
       },delay);
     }
-    function updateRotation(){
-      const label=playing()?'暫停自動輪播':'開始自動輪播';
-      toggle.setAttribute('aria-label',label);
-      toggle.title=label;
-      toggle.toggleAttribute('data-paused',!playing());
+    function toggleRotation(){
+      choice=!playing();
+      $('#slide-status').textContent=playing()?'已開啟自動輪播':'已暫停自動輪播';
       schedule();
     }
     function shift(by,manual=true) {
@@ -330,28 +327,30 @@
         el.inert=i!==active;
       });
       hero.dataset.active=String(active);
-      $('#slide-count').textContent=String(active+1).padStart(2,'0');
       if(manual)$('#slide-status').textContent='第 '+(active+1)+' 個系列，'+$('.hero-sign',slides[active]).textContent;
       schedule();
     }
-    toggle.addEventListener('click',()=>{choice=!playing();updateRotation()});
     hero.addEventListener('keydown',e=>{
       if(e.key==='ArrowLeft'||e.key==='ArrowRight') {
         e.preventDefault();
         hero.focus({preventScroll:true});
         shift(e.key==='ArrowRight'?1:-1);
+      }else if(e.target===hero&&e.key===' '&&!e.repeat){
+        e.preventDefault();
+        toggleRotation();
       }
     });
     hero.addEventListener('dragstart',e=>e.preventDefault());
     hero.addEventListener('pointerdown',e=>{
       if(!e.isPrimary||e.button!==0||e.target.closest('a,button'))return;
-      drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,travel:0};
       hero.setPointerCapture(e.pointerId);
       schedule();
     });
     hero.addEventListener('pointermove',e=>{
       if(drag?.id!==e.pointerId)return;
       const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+      drag.travel=Math.max(drag.travel,Math.abs(dx),Math.abs(dy));
       if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.28)return;
       if(!reduce.matches){
         const limit=Math.min(15,hero.clientWidth*.015);
@@ -362,10 +361,12 @@
     function finishDrag(e,commit){
       if(drag?.id!==e.pointerId)return;
       const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      const tap=Math.max(drag.travel,Math.abs(dx),Math.abs(dy))<8;
       drag=null;
       hero.classList.remove('is-dragging');
       hero.style.removeProperty('--drag-offset');
       if(commit&&Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.28)shift(dx<0?1:-1);
+      else if(commit&&tap)toggleRotation();
       else schedule();
     }
     hero.addEventListener('pointerup',e=>finishDrag(e,true));
@@ -379,7 +380,7 @@
     document.addEventListener('shunyi:dialogchange',schedule);
     window.addEventListener('pagehide',clearRotation);
     window.addEventListener('pageshow',schedule);
-    reduce.addEventListener('change',()=>{choice=null;updateRotation()});
+    reduce.addEventListener('change',()=>{choice=null;schedule()});
     if('IntersectionObserver' in window){
       const observer=new IntersectionObserver(([entry])=>{
         inView=entry.isIntersecting&&entry.intersectionRatio>=.25;
@@ -387,7 +388,7 @@
       },{threshold:.25});
       observer.observe(hero);
     }
-    updateRotation();
+    schedule();
   }
   const gallery=$('.gallery');
   if(gallery) {
