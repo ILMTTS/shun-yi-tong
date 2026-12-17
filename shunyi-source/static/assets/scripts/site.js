@@ -1,4 +1,4 @@
-/* 順意堂 — the shop is static. Only catalogue IDs are stored on the device. */
+/* 順意堂 — local guest bookmarks and, on request, private member activity. */
 (() => {
   'use strict';
   const $ = (selector, el=document) => el.querySelector(selector);
@@ -8,6 +8,10 @@
   const showcase = document.body.dataset.profile === 'pages';
   const savedLabel = showcase ? '收藏清單' : '結緣清單';
   const sitePath = url => document.body.dataset.sitePath + url;
+  const member = window.shunyiMember;
+  const route = document.body.dataset.page;
+  const title = route==='/' ? '順意堂首頁' : document.title.split('︱')[0].trim();
+  const track = (...args) => member?.record(...args);
   const create = (tag, cls='', text='') => {
     const e = document.createElement(tag);
     if(cls) e.className = cls;
@@ -27,7 +31,7 @@
       return new Set(Array.isArray(data) ? data.filter(validId).slice(0,100) : []);
     } catch { return new Set() }
   }
-  let saved = readSaved();
+  let saved = new Set(), owner = null, ready = false;
   function notify(text) {
     clearTimeout(timer);
     toast.textContent = text;
@@ -43,24 +47,50 @@
     $$('[data-add]').forEach(b=>{
       const on=saved.has(b.dataset.add);
       b.setAttribute('aria-pressed',String(on));
-      const name=$('h3 a',b.closest('.piece')||document.body)?.textContent;
+      const name=b.dataset.itemName;
       const text=$('[data-add-label]',b);
       if(text) text.textContent=showcase?(on?'已收藏':'加入收藏'):(on?'已加入清單':'加入清單');
       else b.setAttribute('aria-label',(on?'從'+savedLabel+'移除，':'加入'+savedLabel+'，')+name);
     });
   }
   function store() {
+    if (owner) return false;
     updateSaved();
     try { localStorage.setItem(storageKey,JSON.stringify([...saved]));return true }
     catch { return false }
   }
-  window.addEventListener('storage',e=>{
-    if(e.key!==storageKey && e.key!==null) return;
-    saved = readSaved();
+  function refreshSaved() {
+    const profile = member?.snapshot();
+    const nextOwner = profile?.name || null;
+    const next = profile ? new Set(profile.favorites) : readSaved();
+    const changed = nextOwner!==owner || next.size!==saved.size || [...next].some(id=>!saved.has(id));
+    owner = nextOwner;
+    saved = next;
+    const memberLink = $('[data-member-link]');
+    $('.member-indicator',memberLink).hidden=!owner;
+    memberLink.setAttribute('aria-label',owner?'會員中心，已登入':'會員中心');
     updateSaved();
-    if(bag.open) renderBag();
+    if(changed && bag.open) renderBag();
+    else if(changed) $('#bag-items').replaceChildren();
+    if(changed && !bag.open && $('#bag-wa')) $('#bag-wa').href=target('');
+  }
+  window.addEventListener('storage',e=>{
+    if(!owner && (e.key===storageKey || e.key===null))refreshSaved();
   });
-  updateSaved();
+  window.addEventListener('shunyi:memberchange',refreshSaved);
+  window.addEventListener('shunyi:activityerror',()=>notify('未能儲存這次活動，請檢查瀏覽器的儲存空間。'));
+  function logVisit(){
+    if(!route || route==='/members/')return;
+    const target = document.getElementById(location.hash.slice(1));
+    const detail = target?.matches('.pair-card, .ritual-example, .faq-list details') ? target : null;
+    const subject = detail?.querySelector('h3,summary')?.textContent.trim() || title;
+    track('visit',subject,route+(detail?'#'+detail.id:''));
+  }
+  Promise.resolve(member?.ready).then(()=>{
+    ready=true;
+    refreshSaved();
+    logVisit();
+  });
   async function loadIndex() {
     if (indexData) return indexData;
     if (!loading) loading = fetch(sitePath('/assets/search-index.json'))
@@ -69,7 +99,10 @@
         indexData=records;
         const allowed=new Set(records.filter(x=>x.to.startsWith('/products/')).map(r=>r.id));
         const kept=new Set([...saved].filter(id=>allowed.has(id)));
-        if(kept.size!==saved.size){saved=kept;store()}
+        if(kept.size!==saved.size){
+          if(owner)member.pruneSaved(allowed).catch(()=>notify('未能更新清單。'));
+          else{saved=kept;store()}
+        }
         return records;
       })
       .catch(err=>{loading=undefined;throw err});
@@ -85,8 +118,12 @@
     d.showModal();
     document.body.classList.add('is-modal');
     document.dispatchEvent(new Event('shunyi:dialogchange'));
-    if(id==='search') {form.value='';form.focus({preventScroll:true});renderSearch()}
-    if(id==='bag') renderBag();
+    if(id==='menu') track('menu',title);
+    if(id==='search') {track('search','');form.value='';form.focus({preventScroll:true});renderSearch()}
+    if(id==='bag') {
+      track('collection',saved.size+' 款', '/members/');
+      renderBag();
+    }
     if(id==='film') {
       const v=$('video',d), src=$('source',v);
       if(!src.getAttribute('src')){src.src=src.dataset.src;v.load()}
@@ -95,7 +132,7 @@
   }
   for(const d of dialogs) {
     d.addEventListener('click',e=>{
-      if(e.target===d || e.target.closest('[data-close]'))d.close();
+      if(e.target===d || e.target.closest('[data-close]'))d.close('cancel');
     });
     d.addEventListener('close',()=>{
       if(!dialogs.some(o=>o.open))document.body.classList.remove('is-modal');
@@ -115,7 +152,7 @@
     if(b.dataset.busy)return;
     b.dataset.busy="1";
     const original=[...b.childNodes].map(n=>n.cloneNode(true));
-    try {await navigator.clipboard.writeText(text);b.textContent='電話號碼已複製'}
+    try {await navigator.clipboard.writeText(text);b.textContent='電話號碼已複製';track('copy','順意堂','/contact/')}
     catch {b.textContent=text+'（長按或選取以複製）';const r=document.createRange();r.selectNodeContents(b);window.getSelection()?.removeAllRanges();window.getSelection()?.addRange(r)}
     setTimeout(()=>{b.replaceChildren(...original);delete b.dataset.busy},3200);
   }));
@@ -124,6 +161,7 @@
     const row=create('div','result');
     const a=create('a','result-link');
     a.href=sitePath(r.to);
+    if(!removable)a.addEventListener('click',()=>track('result',r.title,r.to));
     if(r.img){const img=create('img');img.alt='';img.src=sitePath(r.img);img.width=65;img.height=70;a.append(img)}
     const text=create('span');
     text.append(create('strong','',r.title), create('small','',r.type+' · '+r.short));
@@ -136,8 +174,13 @@
       remove.append($('.close svg',bag).cloneNode(true));
       remove.addEventListener('click',async()=>{
         const position=$$('.result',bag).indexOf(row);
-        saved.delete(r.id);
-        store();
+        if (owner) {
+          try { await member.toggleSaved(r.id,r.title,true); }
+          catch { notify('移除失敗，請再試一次。');return }
+        } else {
+          saved.delete(r.id);
+          store();
+        }
         await renderBag();
         const buttons=$$('.result button',bag);
         (buttons[Math.min(position,buttons.length-1)]||$('.nothing a',bag)||$('.close',bag)).focus({preventScroll:true});
@@ -156,9 +199,20 @@
   function serviceError(box){
     box.replaceChildren(notice('暫時未能載入','請檢查網絡後再試，或先聯絡我們。','聯絡順意堂','/contact/'));
   }
-  $$('[data-add]').forEach(b=>b.addEventListener('click',()=>{
+  $$('[data-add]').forEach(b=>b.addEventListener('click',async()=>{
     const id=b.dataset.add;
-    if(!validId(id))return;
+    if(!validId(id) || b.dataset.busy)return;
+    if(!ready)await member?.ready;
+    if(owner){
+      b.dataset.busy='1';
+      try {
+        const added=await member.toggleSaved(id,b.dataset.itemName);
+        notify(added?'已加入'+savedLabel:'已從'+savedLabel+'移除');
+      } catch (error) {
+        notify(error.code==='limit'?error.message:'未能更新會員清單，請再試一次。');
+      } finally {delete b.dataset.busy}
+      return;
+    }
     const add=!saved.has(id);
     if(add)saved.add(id);else saved.delete(id);
     const ok=store();
@@ -167,6 +221,7 @@
   async function renderBag() {
     const box=$('#bag-items'), foot=$('.bag-foot',bag);
     foot.hidden=true;
+    if(!ready)await member?.ready;
     if(!indexData && saved.size) box.textContent='正在載入清單…';
     let selected=[];
     try{
@@ -176,6 +231,7 @@
       }
     }catch {serviceError(box);return}
     if(!selected.length) {
+      if(!showcase)$('#bag-wa').href=target('');
       const empty=notice('清單還是空的',showcase?'按下書籤圖示，可將選物放進收藏。':'在心儀選物上按一下袋子圖示，便可放進清單，一併查詢。','瀏覽結緣選物','/collection/');
       empty.prepend($('[data-open="bag"] svg').cloneNode(true));
       box.replaceChildren(empty);
@@ -277,13 +333,25 @@
       applyFilters(url);
     }
     const fromURL=()=>applyFilters(new URL(location.href));
+    function filterPath(){
+      // Use only the IDs of the active, pre-rendered buttons.
+      const params=new URLSearchParams();
+      const series=seriesButtons.find(b=>b.getAttribute('aria-expanded')==='true')?.dataset.series;
+      const wish=filters.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.filter;
+      if(series)params.set('series',series);
+      if(wish)params.set('wish',wish);
+      return route+(params.toString()?'?'+params:'');
+    }
     fromURL();
     window.addEventListener('popstate',fromURL);
     seriesButtons.forEach(b=>b.addEventListener('click',()=>{
-      updateFilter('series',b.getAttribute('aria-expanded')==='true'?'':b.dataset.series);
+      const expanded=b.getAttribute('aria-expanded')==='true';
+      updateFilter('series',expanded?'':b.dataset.series);
+      track('series',(expanded?'收起':'展開')+b.dataset.seriesName,filterPath());
     }));
     [...filters,$('[data-reset]',catalog)].forEach(b=>b.addEventListener('click',()=>{
       updateFilter('wish',b.dataset.filter||'');
+      track('filter',b.dataset.filter?b.textContent.trim():'全部心願',filterPath());
       if('reset' in b.dataset)(resultPanel.hidden?seriesButtons[0]:filters[0]).focus();
     }));
   }
@@ -296,7 +364,13 @@
       cards.forEach(card=>card.hidden=Boolean(key&&card.dataset.occasion!==key));
       $('[data-pair-count]',pairings).textContent='共 '+cards.filter(card=>!card.hidden).length+' 組';
     }
-    filters.forEach(b=>b.addEventListener('click',()=>filterOccasion(b.dataset.occasionFilter)));
+    const occasion = new URL(location.href).searchParams.get('occasion');
+    if(!location.hash && filters.some(b=>b.dataset.occasionFilter===occasion))filterOccasion(occasion);
+    filters.forEach(b=>b.addEventListener('click',()=>{
+      const key=b.dataset.occasionFilter;
+      filterOccasion(key);
+      track('pairing',b.textContent.trim(),route+(key?'?occasion='+key:''));
+    }));
     window.addEventListener('hashchange',()=>{
       const card=document.getElementById(location.hash.slice(1));
       if(cards.includes(card)&&card.hidden){
@@ -350,6 +424,7 @@
     function toggleRotation(){
       choice=!playing();
       $('#slide-status').textContent=playing()?'已開啟自動輪播':'已暫停自動輪播';
+      track('rotation',$('#slide-status').textContent);
       schedule();
     }
     function shift(by,manual=true) {
@@ -362,7 +437,11 @@
         el.inert=i!==active;
       });
       hero.dataset.active=String(active);
-      if(manual)$('#slide-status').textContent='第 '+(active+1)+' 個系列，'+$('.hero-sign',slides[active]).textContent;
+      if(manual){
+        const series=$('.hero-sign span',slides[active]).textContent;
+        $('#slide-status').textContent='第 '+(active+1)+' 個系列，'+series;
+        track('slide',series);
+      }
       schedule();
     }
     hero.addEventListener('transitionend',e=>{
@@ -434,10 +513,11 @@
   if(gallery) {
     const thumbs=$$('[data-photo]',gallery),main=$('.main-photo',gallery),zoom=$('#zoom'),big=$('img',zoom);
     let selected=0;
-    function change(by,absolute=false){
+    function change(by,absolute=false,log=true){
       selected=( (absolute?0:selected)+by+thumbs.length)%thumbs.length;
       const thumb=thumbs[selected];
       const src=$('img',thumb);
+      if(log)track(!absolute && by===0?'zoom':'photo',title+' · 第 '+(selected+1)+' 張',route+'?photo='+(selected+1));
       main.srcset=src.srcset;
       main.src=src.src;
       main.alt=src.alt;
@@ -454,6 +534,8 @@
     zoom.addEventListener('keydown',e=>{if(e.key==='ArrowRight')change(1);if(e.key==='ArrowLeft')change(-1)});
     swipe(zoom,change);
     swipe(gallery,change);
+    const photo = Number(new URL(location.href).searchParams.get('photo'));
+    if(Number.isInteger(photo)&&photo>0&&photo<=thumbs.length)change(photo-1,true,false);
   }
   function revealHash() {
     if(location.hash.length<2)return;
@@ -470,7 +552,60 @@
   }));
   window.addEventListener('pageshow',ev=>{
     if(ev.persisted){
-      saved=readSaved();updateSaved();dialogs.forEach(d=>{if(d.open)d.close()});
+      dialogs.forEach(d=>{if(d.open)d.close('cancel')});
+      Promise.resolve(member?.flush()).then(()=>{refreshSaved();logVisit()});
     }
+  });
+  const film=$('#film video');
+  if(film){
+    film.addEventListener('play',()=>track('film','一念・隨身'));
+    film.addEventListener('pause',()=>{if(!film.ended)track('pause','一念・隨身')});
+    film.addEventListener('ended',()=>track('finish','一念・隨身'));
+  }
+  $$('.fold:not(.member-manage) summary').forEach(summary=>{
+    summary.addEventListener('click',()=>{
+      const detail=summary.parentElement;
+      track(detail.open?'details':'faq',summary.textContent.trim(),route+(detail.id?'#'+detail.id:''));
+    });
+  });
+  let navigating=false;
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[href]');
+    if(!a||e.defaultPrevented||a.hasAttribute('download'))return;
+    const whatsapp=a.hostname==='wa.me';
+    if(whatsapp && a.pathname==='/'+phone)track('contact',title);
+    if(a.dataset.wishLink || a.classList.contains('pair-link')){
+      const wish=new URL(a.href).searchParams.get('wish');
+      if(a.dataset.wishLink && validId(wish))track('filter',a.dataset.wishLink,'/collection/?wish='+wish);
+      if(a.classList.contains('pair-link')&&validId(a.hash.slice(1)))track('example',$('h3',a).textContent.trim(),'/examples/'+a.hash);
+    }
+    if(a.closest('.tabs'))track('series',a.textContent.trim(),a.dataset.categoryPath||'/collection/');
+    if(a.hash && a.pathname===location.pathname && a.search===location.search){
+      const question=document.getElementById(a.hash.slice(1));
+      if(question?.matches('.faq-list details'))track('faq',$('summary',question).textContent.trim(),route+a.hash);
+      return;
+    }
+    const example = a.hash.match(/^#ritual-example-[1-9]\d?$/);
+    if (example && a.origin===location.origin && a.pathname.includes('/services/')) {
+      const service=a.pathname.match(/\/services\/[a-z0-9-]+(?=\/)/)?.[0];
+      const subject=a.closest('.example-service')?.querySelector('h3')?.textContent.trim();
+      if(service && subject)track('example',subject,service+'/'+example[0]);
+    }
+    // Finish queued local writes before the current document is destroyed.
+    // Leave downloads, new tabs, modifiers and guests to native navigation.
+    if(e.button!==0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey ||
+       (a.target&&a.target!=='_self') || (!whatsapp&&a.origin!==location.origin) ||
+       !['https:','http:','file:'].includes(a.protocol) || !member?.hasPending())return;
+    e.preventDefault();
+    if(navigating)return;
+    navigating=true;
+    const href=a.href;
+    const proceed=()=>{
+      if(!navigating)return;
+      navigating=false;
+      location.assign(href);
+    };
+    const timeout=setTimeout(proceed,1200);
+    member.flush().finally(()=>{clearTimeout(timeout);proceed()});
   });
 })();

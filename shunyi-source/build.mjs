@@ -8,10 +8,11 @@ const out=resolve(process.env.SITE_OUTPUT||join(dir,pages?'../docs':'../shun-yi-
 const base=process.env.SITE_URL?.replace(/\/$/,'')||'';
 if(pages&&!base)throw Error('Set SITE_URL to the public GitHub Pages address.');
 const catalog=JSON.parse(readFileSync(join(dir,'catalog.json'),'utf8'));
-const write=(name,v)=>{const path=join(out,name);mkdirSync(dirname(path),{recursive:true});writeFileSync(path,v,'utf8')};
+let pageCount=0;
+const write=(name,v)=>{const path=join(out,name);mkdirSync(dirname(path),{recursive:true});writeFileSync(path,v,'utf8');if(name.endsWith('.html'))pageCount++};
 const assets=process.env.SITE_ASSETS?resolve(process.env.SITE_ASSETS):null;
 if(assets&&assets!==join(out,'assets'))cpSync(assets,join(out,'assets'),{recursive:true});
 cpSync(join(dir,'static'),out,{recursive:true,filter:src=>!pages||basename(src)!=='_headers'});
 if(pages)write('.nojekyll','');
-const urls=render(catalog,write,name=>existsSync(join(out,name)),base,{profile:pages?'pages':'template'});
-console.log('Built '+(urls.length+1)+' pages in '+out);
+render(catalog,write,name=>existsSync(join(out,name)),base,{profile:pages?'pages':'template'});
+console.log('Built '+pageCount+' pages in '+out);

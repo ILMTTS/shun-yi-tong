@@ -32,7 +32,7 @@ const serviceUrl=s=>'/services/'+s.id+'/';
 const exampleUrl=e=>'/examples/#'+e.id;
 const galleryNames=new Set(['hands','incense','garnet']);
 const isArt=p=>p.sample ?? (p.category!=='bracelet');
-const shopLink=(active,href,title,cls='')=>`<a href="${href}"${active===href?' aria-current="page"':''} class="${cls}">${title}</a>`;
+const shopLink=(active,href,title,cls='')=>`<a href="${href}"${active===href?' aria-current="page"':''}${href.startsWith('/collection/')?' data-category-path="'+href+'"':''} class="${cls}">${title}</a>`;
 const photoFile=(name,width)=>`/assets/photos/${name}-${width}.webp`;
 const imageSizes=name=>[560,name==='hands'?1120:960,...(!name.endsWith('-close')&&!galleryNames.has(name)&&has(photoFile(name,1440))?[1440]:[])];
 function photo(name,alt,sizes='(max-width: 700px) 94vw, 34vw',cls='',high=false){
@@ -53,7 +53,8 @@ function header(active){
  <div class="actions">
  <nav class="top-nav" aria-label="認識順意堂">${map(navigation.slice(4),([href,title])=>shopLink(active,href,title))}</nav>
  <button type="button" class="tools interactive" data-open="search" aria-label="搜尋選物及服務" aria-haspopup="dialog">${I('search')}</button>
- <button type="button" class="tools interactive" data-open="bag" aria-label="${savedLabel}" aria-haspopup="dialog">${I(savedIcon)}<span class="num" data-count hidden>0</span></button></div>
+ <button type="button" class="tools interactive" data-open="bag" aria-label="${savedLabel}" aria-haspopup="dialog">${I(savedIcon)}<span class="num" data-count hidden>0</span></button>
+ <a href="/members/" class="tools member-link" data-member-link aria-label="會員中心"${active==='/members/'?' aria-current="page"':''}>${I('user')}<span class="member-indicator" hidden></span></a></div>
  </div></header>
  <noscript><nav class="simple-nav">${map(navigation,([href,title])=>shopLink(active,href,title))}<a href="/contact/">聯絡我們</a></nav></noscript>`;
 }
@@ -73,7 +74,7 @@ const searchPrompt=`<div class="search-entry">${I('search')}<input type="search"
 function dialogs(active,film){
  return `${drawer('menu','選單',`<nav class="mobile-nav" aria-label="手機選單">${map(navigation,([href,title])=>shopLink(active,href,title+I('next')))}</nav>
  <div class="menu-sub">${map(C,c=>`<a href="${catUrl(c)}">${txt(c.name)}</a>`)}</div>
- ${button('/contact/','聯絡我們')}`)}
+ <div class="menu-actions">${button('/members/','會員中心','btn-border')}${button('/contact/','聯絡我們')}</div>`)}
  ${drawer('search','搜尋',searchPrompt,'search-window')}
  ${drawer('bag',savedLabel,`<div id="bag-items"></div>
  ${showcase?'<div class="bag-foot" hidden><p>收藏留在這部裝置，方便日後重看。</p><button class="copy-btn" type="button" data-close>繼續瀏覽</button></div>':`
@@ -90,7 +91,7 @@ function footer(){
  <div class="foot-top"><div class="foot-brand">${logo()}<p>一念清淨，萬事順遂。</p></div>
  <div><h2>結緣選物</h2>${map(C,c=>`<a href="${catUrl(c)}">${txt(c.name)}</a>`)}</div>
  <div><h2>祈福服務</h2>${map(S,t=>`<a href="${serviceUrl(t)}">${txt(t.name)}</a>`)}</div>
- <div><h2>認識順意堂</h2><a href="/about/">品牌故事</a><a href="/examples/">配搭範例</a><a href="/guide/">結緣指南</a></div>
+ <div><h2>認識順意堂</h2><a href="/about/">品牌故事</a><a href="/examples/">配搭範例</a><a href="/guide/">結緣指南</a><a href="/members/">會員中心</a></div>
  <div class="foot-contact"><h2>${showcase?'品牌聯絡':'查詢及預約'}</h2><a href="/contact/">聯絡我們</a><p class="foot-number">${txt(B.phoneLabel)}</p></div></div>
  <div class="foot-bottom">${showcase?'<p class="showcase-note">順意堂品牌展示與文化導覽 · 選物與祈福案例供示例參考</p>':''}<small>${txt(B.caution)}</small>
  <div class="legal"><span>© ${new Date().getFullYear()} ${brand} <span lang="en">Shun Yi Tong</span></span><a href="/privacy/">私隱政策</a><a href="/guide/#${showcase?'safety':'orders'}">結緣須知</a><a class="up" href="#top" aria-label="回到頁首">${I('up')}</a></div></div></div></footer>`
@@ -107,6 +108,7 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <title>${txt(titleLine)}</title>
  <meta name="theme-color" content="${home?'#10201b':'#faf8f2'}">
  <meta name="description" content="${txt(description)}">
+ ${showcase?`<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">`:''}
  ${noindex?'<meta name="robots" content="noindex">':''}
  <meta property="og:title" content="${txt(titleLine)}">
  <meta property="og:description" content="${txt(description)}">
@@ -116,12 +118,15 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=6">
+ <link rel="stylesheet" href="/assets/css/site.css?v=7">
+ ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=1">':''}
  <script src="/assets/scripts/load.js"></script>
- <script src="/assets/scripts/site.js?v=6" defer></script>
+ <script src="/assets/scripts/members.js?v=1" defer></script>
+ <script src="/assets/scripts/site.js?v=7" defer></script>
+ ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=1" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
-<body class="${home?'home':'inner'} ${kind}" id="top" data-phone="${txt(B.whatsapp)}" data-site-path="${prefix}" data-profile="${showcase?'pages':'template'}">
+<body class="${home?'home':'inner'} ${kind}" id="top" data-page="${path==='404.html'?'':path}" data-phone="${txt(B.whatsapp)}" data-site-path="${prefix}" data-profile="${showcase?'pages':'template'}">
 ${header(active)}
 <nav class="contact-shortcut" aria-label="快捷聯絡"><a class="contact-link" href="${whatsapp}" aria-label="用 WhatsApp 聯絡${brand}">${I('contact')}</a></nav>
 <main id="main" tabindex="-1">${inner}</main>
@@ -142,7 +147,7 @@ function card(p,priority=false){
  <div class="piece-picture">
  <a href="${href}" tabindex="-1" aria-hidden="true">${photo(name,alt,'(max-width: 690px) 47vw, (max-width: 970px) 44vw, 30vw','',priority)}</a>
  ${isArt(p)?'<span class="sample small-sample">款式示意</span>':''}
- <button type="button" class="quick-add interactive" data-add="${p.id}" aria-pressed="false" aria-label="加入${savedLabel}，${txt(p.name)}">${I(savedIcon) + I('tick')}</button></div>
+ <button type="button" class="quick-add interactive" data-add="${p.id}" data-item-name="${txt(p.name)}" aria-pressed="false" aria-label="加入${savedLabel}，${txt(p.name)}">${I(savedIcon) + I('tick')}</button></div>
  <div class="piece-text"><span class="piece-meta">${txt(c.name)}<i></i>${txt(get(M,p.meaning[0]).name)}</span>
  <h3><a href="${href}">${txt(p.name)}</a>${I('out')}</h3>
  ${p.price?priceText(p):''}<p>${txt(p.short)}</p></div>
@@ -187,7 +192,7 @@ function catalogueResults(list,collapsed=false){
  <div class="empty" hidden><p>這個分類暫時沒有符合心願的選物。</p><button type="button" class="text-link" data-reset>清除篩選 ${arr}</button></div>
  <p class="ref-note">${showcase?'材質、規格與示例價均供展示參考。':txt(B.note)}${list.some(isArt)?' 標有「款式示意」的圖片為設計參考。':''}</p></div>`;
 }
-const wishLinks=`<nav class="wish-row" aria-label="按心願選物"><span class="wish-label">按心願選物</span>${map(M,m=>`<a href="/collection/?wish=${m.id}">${I(m.icon)}<span>${txt(m.name)}</span></a>`)}</nav>`;
+const wishLinks=`<nav class="wish-row" aria-label="按心願選物"><span class="wish-label">按心願選物</span>${map(M,m=>`<a href="/collection/?wish=${m.id}" data-wish-link="${txt(m.name)}">${I(m.icon)}<span>${txt(m.name)}</span></a>`)}</nav>`;
 const categoryTiles=`<section class="shell collection-block section" id="catalog" data-series-browser>
  <div class="section-head">${secTitle('Collections','結緣選物')}</div>
  ${seriesTiles}${catalogueResults(allPieces,true)}${wishLinks}
@@ -248,9 +253,9 @@ function productPage(p){
  <div class="product-summary">${tag(c.english+'  /  '+p.code)}<h1>${txt(p.name)}</h1>
  <p class="product-en" lang="en">${txt(p.english)}</p>
  <div class="ask-line">${p.price?priceText(p):showcase?'':'<span>結緣價請查詢</span>'}<a href="/guide/#${txt(c.guide)}">${I('guide')}${txt(c.guideText)}</a></div>
- <div class="meanings">${map(p.meaning,id=>`<a href="/collection/?wish=${id}">${I(get(M,id).icon)}${txt(get(M,id).name)}</a>`)}</div>
+ <div class="meanings">${map(p.meaning,id=>`<a href="/collection/?wish=${id}" data-wish-link="${txt(get(M,id).name)}">${I(get(M,id).icon)}${txt(get(M,id).name)}</a>`)}</div>
  <p class="prose">${txt(p.description)}</p><dl class="facts">${map(p.facts,([name,val])=>`<div><dt>${txt(name)}</dt><dd>${txt(val)}</dd></div>`)}</dl>
- <div class="prod-buy">${showcase?'':contactButton(msg)}<button type="button" class="btn btn-border interactive" data-add="${p.id}" aria-pressed="false">${I(savedIcon)+I('tick')}<span data-add-label>${showcase?'加入收藏':'加入清單'}</span></button></div>
+ <div class="prod-buy">${showcase?'':contactButton(msg)}<button type="button" class="btn btn-border interactive" data-add="${p.id}" data-item-name="${txt(p.name)}" aria-pressed="false">${I(savedIcon)+I('tick')}<span data-add-label>${showcase?'加入收藏':'加入清單'}</span></button></div>
  <p class="fineprint">${showcase?(isArt(p)?'圖片及規格為設計範例。':'相片作系列展示，個別飾物的色澤及紋理或有不同。'):(isArt(p)?'圖片為款式設計示意，規格及供應以本店確認為準。':'相片只供參考，每件色澤及紋理或有不同。尺寸、材質及供應以本店確認為準。')}</p>
  ${faq([{id:'piece-care',name:c.id==='fragrance'?'使用及保存':'佩戴及保養',text:[p.care]},...(!showcase?[{id:'arrangement',name:'結緣及交收安排',text:get(G,'orders').text}]:[])])}
  ${appearances.length?`<div class="paired-with"><h2>這款的配搭範例</h2>${map(appearances,e=>textLink(exampleUrl(e),e.name))}</div>`:''}
@@ -334,9 +339,94 @@ page('/contact/','聯絡我們','/contact/',crumb([],'聯絡我們')+intro('Cont
  <dt>祈福預約</dt><dd>說明想了解的服務與大概日期。毋須在首次聯絡時傳送完整地址、身份資料或病歷。</dd>
  <dt>跟進安排</dt><dd>如已聯絡過，請回到原有 WhatsApp 對話補充資料，方便跟進。</dd></dl>
  ${textLink('/guide/','查看常見問題')}`}</div></section>`,{kind:'contact-page'});
+
+const memberAccess=`<section class="shell member-access" id="member-access" hidden>
+ <aside class="member-aside">
+ <div>${lotus}<h2>本機會員</h2>
+ <p>收藏與活動紀錄加密保存在此瀏覽器。換機前，記得先匯出加密備份。</p>
+ ${textLink('/privacy/#member-privacy','會員資料與私隱')}</div></aside>
+ <div class="member-form-panel">
+ <div class="member-modes" role="group" aria-label="會員操作">
+ <button type="button" data-member-mode="signin" aria-pressed="false">登入</button>
+ <button type="button" data-member-mode="register" aria-pressed="false">建立會員</button>
+ <button type="button" data-member-mode="restore" aria-pressed="false">匯入備份</button>
+ </div>
+ <form id="member-form" method="post" hidden>
+ <div class="member-field" id="member-name-field"><label for="member-name">會員名稱</label>
+ <input id="member-name" type="text" autocomplete="username" minlength="2" maxlength="32" autocapitalize="off" spellcheck="false">
+ <small id="member-name-help" hidden>2 至 32 個字，建議用暱稱。</small></div>
+ <div class="member-field" id="member-backup-field" hidden><label for="member-file">加密備份檔</label>
+ <input id="member-file" type="file" accept=".json,application/json" aria-describedby="member-file-help">
+ <small id="member-file-help">相同會員的活動及收藏會合併。請用匯出備份時的密碼。</small></div>
+ <div class="member-field"><label for="member-password" id="member-password-label">密碼</label>
+ <input id="member-password" type="password" autocomplete="current-password" maxlength="128" required>
+ <small id="member-password-help" hidden>至少 12 個字元。密碼無法重設，請妥善保管。</small></div>
+ <div class="member-field" id="member-confirm-field" hidden><label for="member-confirm-password">再輸入一次密碼</label>
+ <input id="member-confirm-password" type="password" autocomplete="new-password" maxlength="128"></div>
+ <div class="member-choices" id="member-create-options" hidden>
+ <label><input type="checkbox" id="member-optin"><span>啟用網站活動紀錄<small>包括瀏覽、收藏、篩選及聯絡點擊。可隨時暫停及清除。</small></span></label>
+ <label id="member-import-option" hidden><input type="checkbox" id="member-import-guest"><span>複製此瀏覽器的訪客收藏</span></label>
+ </div>
+ <button type="submit" class="btn btn-solid" id="member-submit">登入</button>
+ <p class="member-message" id="member-form-message" role="status"></p>
+ <p class="member-form-note">${I('lock')}<span>僅限此瀏覽器使用。登入有效期為 8 小時。</span></p>
+ </form>
+ </div></section>`;
+const memberDashboard=`<section class="shell member-dashboard" id="member-dashboard" hidden>
+ <div class="member-overview">
+ <div class="member-title"><span class="motif">${I('user')}</span><div><p>本機會員</p><h2 id="member-display-name" tabindex="-1"></h2></div></div>
+ <div class="member-overview-actions"><button class="btn btn-border" type="button" data-open="bag">${I(savedIcon)}${savedLabel}<span id="member-saved-total"></span></button>
+ <button class="btn btn-border" id="member-signout" type="button">登出</button></div></div>
+ <section class="member-recent" id="member-recent" hidden>
+ <h2>最近看過</h2><div id="member-recent-items"></div>
+ <template id="member-product-template">${map(P,p=>`<a data-recent-id="${p.id}" href="${productUrl(p)}"><img width="50" height="50" alt="" src="${photoFile(p.images[0][0],560)}" loading="lazy"><span>${txt(p.name)}</span></a>`)}</template></section>
+ <div class="member-columns">
+ <section class="member-timeline" aria-labelledby="member-activity-heading">
+ <div class="member-timeline-head">
+ <div><p class="micro" lang="en">Activity</p><h2 id="member-activity-heading">活動紀錄</h2></div>
+ <div class="member-activity-filter"><label class="sr" for="member-filter">篩選活動類別</label><select id="member-filter">
+ <option value="">所有活動</option><option value="browse">瀏覽及搜尋</option><option value="select">系列及篩選</option>
+ <option value="favorites">收藏</option><option value="media">相片及短片</option><option value="contact">聯絡</option><option value="account">登入及登出</option>
+ </select></div></div>
+ <p class="member-count" id="member-history-summary" aria-live="polite"></p>
+ <div id="member-history"></div>
+ <template id="member-remove-template"><button type="button" class="tools member-remove">${I('remove')}</button></template>
+ <button class="btn btn-border" id="member-more" type="button" hidden>顯示較早紀錄</button></section>
+ <aside class="member-settings" aria-labelledby="member-settings-heading">
+ <h2 id="member-settings-heading">紀錄設定</h2>
+ <label class="member-record-toggle"><input type="checkbox" id="member-recording"><span>記錄網站活動</span></label>
+ <p id="member-record-state">已暫停</p>
+ <button id="member-options" type="button" aria-controls="member-option-panel" aria-expanded="false">備份及管理${I('plus')}</button>
+ <div id="member-option-panel">
+ <p class="member-settings-note">保留最近 2,000 筆，隨時可暫停。搜尋字詞及 WhatsApp 對話不會記錄。</p>
+ <div class="member-settings-actions">
+ <button class="text-link" id="member-download" type="button">${I('download')}下載活動紀錄 CSV</button>
+ <button class="text-link" id="member-export" type="button">${I('lock')}匯出加密備份</button>
+ </div>
+ <p class="member-settings-note">CSV 可直接閱讀。換機請用加密備份，在新裝置選「匯入備份」。</p>
+ <details class="fold member-manage"><summary>管理會員資料${I('plus')}</summary>
+ <div><button class="text-link" id="member-clear" type="button">清除活動紀錄</button>
+ <button class="text-link member-destructive" id="member-delete" type="button">刪除本機會員</button></div></details></div>
+ <p class="member-message" id="member-panel-message" role="status"></p></aside>
+ </div></section>`;
+const memberConfirm=`<dialog class="member-confirm" id="member-confirm" aria-labelledby="member-confirm-title" aria-describedby="member-confirm-copy">
+ <form method="dialog"><h2 id="member-confirm-title"></h2><p id="member-confirm-copy"></p>
+ <div><button class="btn btn-border" value="cancel" autofocus>取消</button>
+ <button class="btn btn-solid member-confirm-action" value="confirm" id="member-confirm-go">確認</button></div></form></dialog>`;
+page('/members/','會員中心','/members/',crumb([],'會員中心')+
+ intro('Members','會員中心','重訪心儀選物，整理收藏與活動紀錄。')+
+ `<p class="shell member-start-status" id="member-start-status" role="status">正在開啟本機會員中心…</p>
+ <noscript><p class="shell member-start-status">請啟用 JavaScript，以使用本機會員及活動紀錄。</p></noscript>`+
+ memberAccess+memberDashboard+memberConfirm,{kind:'member-page',noindex:true,
+ description:'順意堂本機會員中心。查看或匯出在這部裝置的活動紀錄及收藏。'});
+
 page('/privacy/','私隱政策','',crumb([],'私隱政策')+intro('Privacy','私隱政策','這一頁說明順意堂網站如何處理'+savedLabel+'及聯絡資料。')+
  `<section class="shell section policy"><div>
  <h2>網站瀏覽與${savedLabel}</h2><p>網站可直接瀏覽。${savedLabel}存放於你正在使用的瀏覽器，可逐件移除，或清除瀏覽器的網站資料。</p>
+ <h2 id="member-privacy">本機會員及活動紀錄</h2><p>會員使用自選暱稱及密碼。啟用活動紀錄後，網站會保存最近 2,000 筆操作及時間，包括登入與登出、瀏覽頁面、切換系列、篩選、收藏、使用搜尋及開啟結果、查看相片及短片、閱讀指南，以及點擊聯絡連結。搜尋字詞、表格輸入內容及 WhatsApp 對話不會加入紀錄。</p>
+ <p>會員資料由你的瀏覽器加密保存，沒有雲端同步，店方亦沒有會員紀錄後台。登入金鑰暫存於目前分頁，登入有效期為 8 小時。請使用獨立密碼，在共用裝置用畢後登出。密碼無法重設。</p>
+ <p>在會員中心可暫停、逐筆刪除或清空紀錄，也可刪除整個會員。清除瀏覽器網站資料或關閉私人瀏覽環境，可能會失去本機會員。會員收藏與訪客收藏分開保存，複製訪客收藏後，原有訪客清單仍會保留。</p>
+ <p>下載的 CSV 包含可直接閱讀的活動資料，請小心保管。換瀏覽器或裝置前，可先匯出加密備份，再用原密碼匯入。匯入相同會員的備份會合併收藏及紀錄，包括之前刪除而仍在備份中的項目。刪除本機會員不會移除你另行下載的檔案。</p>
  <h2>WhatsApp 聯絡</h2><p>在聯絡頁選擇「開啟 WhatsApp」可發送訊息。順意堂會用你主動提供的聯絡資料回覆查詢。請勿提供病歷、身份證明或其他無關的個人資料。</p>
  <p>WhatsApp 依其<a href="https://www.whatsapp.com/legal/privacy-policy" rel="noopener">私隱政策</a>處理資料。${showcase?'網站由 GitHub Pages 託管，可查閱<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub 私隱聲明</a>。':'託管平台可能會處理網站運作與安全所需的記錄。'}</p>
  <h2>查閱及更正資料</h2><p>如對資料用途有疑問，或希望查閱、更正曾提供予本店的資料，可使用以下聯絡方式提出。</p>

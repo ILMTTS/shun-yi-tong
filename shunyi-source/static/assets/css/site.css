@@ -807,6 +807,29 @@ dialog::backdrop{background:#100c09a5;backdrop-filter:blur(5px)}
  .piece-text h3{font-size:.94rem}
  .text-link .arrowline{width:19px}
 }
+/* Balance the four header controls around the wordmark on small screens. */
+.member-link[aria-current]{color:var(--honey)}
+.member-indicator{position:absolute;right:5px;top:6px;width:8px;height:8px;border-radius:50%;background:#28624c;box-shadow:0 0 0 1.5px var(--canvas)}
+.home .mast:not(.is-raised) .member-indicator{background:#f4d39b;box-shadow:0 0 0 1.5px var(--deep)}
+.menu-actions{display:flex;flex-wrap:wrap;gap:.7rem}
+.menu-actions .btn{flex:1 0 7.4rem;gap:.6rem;padding-inline:.68rem}
+.menu-actions .arrowline{width:22px}
+@media(max-width:540px){
+ .topline{grid-template-columns:1fr auto 1fr;position:relative}
+ .mast .actions{display:contents}
+ .mast .tools{min-width:40px}
+ .mast .menu-open,.mast [data-open="search"]{grid-column:1;grid-row:1;justify-self:start}
+ .mast [data-open="search"]{margin-left:calc(40px - .58rem)}
+ .mast [data-open="bag"],.mast .member-link{grid-column:3;grid-row:1;justify-self:end}
+ .mast [data-open="bag"]{margin-right:calc(40px - .58rem)}
+ .mast .member-link{margin-right:-.58rem}
+ .member-indicator{right:4px}
+}
+@media(max-width:360px){
+ .topline{padding-inline:1rem}
+ .mast .wordmark .emblem{width:31px}
+ .mast .wordmark{gap:.25rem}
+}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}
 }
