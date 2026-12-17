@@ -153,7 +153,8 @@
         ]
       ],
       "care": "用柔軟乾布輕拭珠面，分袋存放。洗澡、運動或接觸香水前，建議先除下手鏈。",
-      "price": ""
+      "price": "HK$588",
+      "examplePrice": true
     },
     {
       "id": "citrine",
@@ -196,8 +197,9 @@
         ]
       ],
       "care": "避免長時間曝曬及與金屬飾物碰撞。用乾布清潔隔珠與晶面，讓手鏈自然風乾後收好。",
-      "price": "",
-      "featured": true
+      "price": "HK$388",
+      "featured": true,
+      "examplePrice": true
     },
     {
       "id": "red-beads",
@@ -240,7 +242,8 @@
         ]
       ],
       "care": "避免浸水、接觸酒精或香水。單獨用軟袋收納，佩戴時輕輕滾過手掌，避免拉扯串線。",
-      "price": ""
+      "price": "HK$288",
+      "examplePrice": true
     },
     {
       "id": "moonstone",
@@ -280,7 +283,8 @@
       ],
       "care": "月光石較容易因碰撞而崩裂。取下後以軟布輕拭，避免浸泡及與硬物同袋存放。",
       "sample": true,
-      "price": ""
+      "price": "HK$368",
+      "examplePrice": true
     },
     {
       "id": "obsidian",
@@ -320,7 +324,8 @@
       ],
       "care": "黑曜石屬天然玻璃，應避免跌落或撞擊。平日用軟布輕拭；如看到裂縫或尖邊，先停止佩戴。",
       "sample": true,
-      "price": ""
+      "price": "HK$268",
+      "examplePrice": true
     },
     {
       "id": "sandalwood",
@@ -363,7 +368,8 @@
         ]
       ],
       "care": "先用試香紙感受氣味。使用前確認成分，避開眼睛及受損皮膚，遠離火源與陽光。如有不適請停用。",
-      "price": ""
+      "price": "HK$428",
+      "examplePrice": true
     },
     {
       "id": "white-tea",
@@ -406,8 +412,9 @@
         ]
       ],
       "care": "可先在試香紙試聞，稍候再感受茶香變化。使用前確認成分，遠離眼睛、火源及高溫。如有不適請停用。",
-      "price": "",
-      "featured": true
+      "price": "HK$388",
+      "featured": true,
+      "examplePrice": true
     },
     {
       "id": "osmanthus",
@@ -449,7 +456,8 @@
         ]
       ],
       "care": "先確認香料成分。避開眼睛及受損皮膚，使用後蓋好瓶蓋，遠離火源。如有不適請停用。",
-      "price": ""
+      "price": "HK$398",
+      "examplePrice": true
     },
     {
       "id": "pine-rain",
@@ -493,7 +501,8 @@
       ],
       "care": "先用試香紙試聞；使用前核對成分。避免接觸眼睛及受損皮膚，並存放在陰涼處，遠離火源。如有不適請停用。",
       "sample": true,
-      "price": ""
+      "price": "HK$418",
+      "examplePrice": true
     },
     {
       "id": "rose-incense",
@@ -537,7 +546,8 @@
       ],
       "care": "試香時先感受拋開酒精後的中調。使用前確認成分，避免接觸眼睛及傷口，遠離高溫或明火。如有不適請停用。",
       "sample": true,
-      "price": ""
+      "price": "HK$448",
+      "examplePrice": true
     },
     {
       "id": "stillness",
@@ -576,7 +586,8 @@
         ]
       ],
       "care": "佩戴前檢查吊環及掛繩。閒置時用乾布輕拭，平放於潔淨乾爽的盒內。供請來源及儀式安排請先向本店查詢。",
-      "price": ""
+      "price": "HK$488",
+      "examplePrice": true
     },
     {
       "id": "jade-lotus",
@@ -615,8 +626,9 @@
         ]
       ],
       "care": "避免水氣、汗液與香水長時間接觸。定期檢查金屬配件，清潔時輕拭即可。供請來源及儀式安排請先查詢。",
-      "price": "",
-      "featured": true
+      "price": "HK$458",
+      "featured": true,
+      "examplePrice": true
     },
     {
       "id": "red-lotus",
@@ -655,7 +667,8 @@
         ]
       ],
       "care": "建議獨立收納，避免與其他金屬物件磨擦。佩戴前請確認掛繩扣妥，供請來源及儀式安排請先查詢。",
-      "price": ""
+      "price": "HK$468",
+      "examplePrice": true
     },
     {
       "id": "dharma-wheel",
@@ -695,7 +708,8 @@
       ],
       "care": "用乾布輕拭並獨立收納。佩戴前檢查吊環，避免接觸汗水或香水。圖案本身無法證明來源或加持紀錄。",
       "sample": true,
-      "price": ""
+      "price": "HK$528",
+      "examplePrice": true
     },
     {
       "id": "bodhi-leaf",
@@ -735,7 +749,8 @@
       ],
       "care": "用柔軟乾布擦拭，遠離水氣及磨擦。與硬物分開存放，佩戴前檢查吊環是否牢固。",
       "sample": true,
-      "price": ""
+      "price": "HK$438",
+      "examplePrice": true
     }
   ],
   "services": [

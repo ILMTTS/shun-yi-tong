@@ -81,8 +81,9 @@
       field(fields,'款式名稱',item,'name',1,20);field(fields,'結緣價（留空即「請查詢」）',item,'price',1,22,'例如 HK$680');
       fields=row();field(fields,'英文名稱',item,'english',1,52);field(fields,'款式代號',item,'code',1,16);
       let opts=group('顯示位置');
-      option(opts,'本堂精選',item.featured,input=>item.featured=input.checked);
+      option(opts,'在系列內優先顯示',item.featured,input=>item.featured=input.checked);
       option(opts,'款式示意',item.sample??item.category!=='bracelet',input=>item.sample=input.checked);
+      option(opts,'價格為示例',item.examplePrice,input=>item.examplePrice=input.checked);
       opts=group('對應心願');
       for(const m of catalog.intentions)option(opts,m.name,item.meaning.includes(m.id),b=>{
         if(b.checked)item.meaning.push(m.id);

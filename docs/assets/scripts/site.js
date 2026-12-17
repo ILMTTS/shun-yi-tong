@@ -228,36 +228,63 @@
 
   const catalog=$('#catalog');
   if(catalog) {
-    const pieces=$$('.piece',catalog), buttons=$$('[data-filter]',catalog);
-    const filters=buttons.map(button=>button.dataset.filter);
-    function applyFilter(key) {
-      const active=filters.includes(key)?key:'';
-      buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===active)));
+    const pieces=$$('.piece',catalog), filters=$$('[data-filter]',catalog);
+    const resultPanel=$('#series-results',catalog), heading=$('[data-series-heading]',catalog);
+    const categoryLinks=$$('.tabs a',catalog);
+    const seriesButtons=$$('a[data-series]',catalog).map(link=>{
+      const button=create('button',link.className);
+      button.type='button';
+      button.dataset.series=link.dataset.series;
+      button.dataset.seriesName=link.dataset.seriesName;
+      button.setAttribute('aria-controls',resultPanel.id);
+      button.setAttribute('aria-expanded','false');
+      button.append(...link.childNodes);
+      link.replaceWith(button);
+      return button;
+    });
+    function applyFilters(url) {
+      const selected=seriesButtons.find(b=>b.dataset.series===url.searchParams.get('series'));
+      const active=filters.find(b=>b.dataset.filter===url.searchParams.get('wish'))?.dataset.filter||'';
+      for(const button of seriesButtons)button.setAttribute('aria-expanded',String(button===selected));
+      if(heading){
+        resultPanel.hidden=!selected&&!active;
+        heading.textContent=selected?.dataset.seriesName||'符合心願的選物';
+      }
+      filters.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===active)));
       let length=0;
       pieces.forEach(piece=>{
-        const show=!active||piece.dataset.meanings.split(' ').includes(active);
+        const show=(!selected||piece.dataset.category===selected.dataset.series)&&
+          (!active||piece.dataset.meanings.split(' ').includes(active));
         piece.hidden=!show;
         if(show)length++;
       });
-      $('.result-count',catalog).textContent='共 '+length+' 款';
-      $('.empty',catalog).hidden=length!==0;
-      $$('.tabs a',catalog).forEach(a=>{
-        const url=new URL(a.href);
-        if(active)url.searchParams.set('wish',active);else url.searchParams.delete('wish');
-        a.href=url.pathname+url.search;
+      $('.result-count',resultPanel).textContent='共 '+length+' 款';
+      $('.empty',resultPanel).hidden=length!==0;
+      categoryLinks.forEach(a=>{
+        const linkUrl=new URL(a.href);
+        if(active)linkUrl.searchParams.set('wish',active);else linkUrl.searchParams.delete('wish');
+        a.href=linkUrl.href;
       });
     }
-    const fromURL=()=>applyFilter(new URL(location.href).searchParams.get('wish'));
+    function updateFilter(key,value){
+      const url=new URL(location.href);
+      if(value)url.searchParams.set(key,value);
+      else {
+        url.searchParams.delete(key);
+        if(key==='series')url.searchParams.delete('wish');
+      }
+      if(url.href!==location.href)history.pushState({},'',url);
+      applyFilters(url);
+    }
+    const fromURL=()=>applyFilters(new URL(location.href));
     fromURL();
     window.addEventListener('popstate',fromURL);
-    [...buttons,$('[data-reset]',catalog)].forEach(b=>b.addEventListener('click',()=>{
-      const next=b.dataset.filter||'';
-      const url=new URL(location.href);
-      if(next)url.searchParams.set('wish',next);
-      else url.searchParams.delete('wish');
-      if(url.href!==location.href)history.pushState({},'',url);
-      applyFilter(next);
-      if('reset' in b.dataset)buttons[0].focus();
+    seriesButtons.forEach(b=>b.addEventListener('click',()=>{
+      updateFilter('series',b.getAttribute('aria-expanded')==='true'?'':b.dataset.series);
+    }));
+    [...filters,$('[data-reset]',catalog)].forEach(b=>b.addEventListener('click',()=>{
+      updateFilter('wish',b.dataset.filter||'');
+      if('reset' in b.dataset)(resultPanel.hidden?seriesButtons[0]:filters[0]).focus();
     }));
   }
 

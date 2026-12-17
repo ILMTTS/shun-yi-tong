@@ -8,6 +8,8 @@
 
 電腦與手機瀏覽時，右下角的「聯絡」連結可直達聯絡頁，頁內提供 WhatsApp、二維碼與電話號碼。
 
+首頁與選物總覽會橫排展示三個系列，點擊選定的系列才展開款式。產品卡和詳情頁標示港幣示例價，可在內容編輯器調整。
+
 - [瀏覽配搭範例](https://ilmtts.github.io/shun-yi-tong/examples/)
 - [瀏覽祈福文化及情境](https://ilmtts.github.io/shun-yi-tong/services/)
 - [下載完整網站模板與離線內容編輯器](https://github.com/ILMTTS/shun-yi-tong/releases/latest)

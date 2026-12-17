@@ -15,7 +15,6 @@ let js=readText('assets/scripts/site.js')
    return path.replace(/(\\/)(?=[?#]|$)/,'$1index.html');
  }`)
  .replace('let indexData, loading, timer;',`let indexData=${JSON.stringify(resources)}, loading, timer;`)
- .replace("a.href=url.pathname+url.search;", "a.href=url.href;")
  .replace("if(url.href!==location.href)history.pushState({},'',url);", "if(url.href!==location.href){try{history.pushState({},'',url)}catch{}}");
 file('assets/scripts/site.js',js);
 const localCss=readText('assets/css/site.css').replace(/url\('\.\.\/(fonts\/[^']+\.woff2)'\)/g,(_m,f)=>"url('data:font/woff2;base64,"+read(join(web,'assets',f)).toString('base64')+"')");

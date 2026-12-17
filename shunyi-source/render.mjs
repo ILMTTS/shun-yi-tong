@@ -114,14 +114,14 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=4">
+ <link rel="stylesheet" href="/assets/css/site.css?v=5">
  <script src="/assets/scripts/load.js"></script>
- <script src="/assets/scripts/site.js?v=3" defer></script>
+ <script src="/assets/scripts/site.js?v=5" defer></script>
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
 <body class="${home?'home':'inner'} ${kind}" id="top" data-phone="${txt(B.whatsapp)}" data-site-path="${prefix}" data-profile="${showcase?'pages':'template'}">
 ${header(active)}
-${path==='/contact/'?'':'<a class="contact-link" href="/contact/" aria-label="聯絡順意堂">聯絡</a>'}
+${path==='/contact/'?'':'<nav class="contact-shortcut" aria-label="快捷聯絡"><a class="contact-link" href="/contact/" aria-label="聯絡順意堂">聯絡</a></nav>'}
 <main id="main" tabindex="-1">${inner}</main>
 ${footer()}
 ${dialogs(active,film)}
@@ -133,16 +133,17 @@ ${dialogs(active,film)}
    .replace(/\bsrcset="([^"]+)"/g,(_,set)=>'srcset="'+set.replace(/(^|,\s*)\/(?!\/)/g,'$1'+prefix+'/')+'"'):html;
  write(path==='404.html'?path:path.substring(1)+'index.html',resolved.replace(/[ \t]+$/gm,''))
 }
+const priceText=p=>`<span class="price">${showcase||p.examplePrice?'<small>示例價</small>':''}<span>${txt(p.price)}</span></span>`;
 function card(p,priority=false){
  const c=get(C,p.category),href=productUrl(p), [name,alt]=p.images[0];
- return `<article class="piece" data-id="${p.id}" data-meanings="${p.meaning.join(' ')}">
+ return `<article class="piece" data-id="${p.id}" data-category="${p.category}" data-meanings="${p.meaning.join(' ')}">
  <div class="piece-picture">
  <a href="${href}" tabindex="-1" aria-hidden="true">${photo(name,alt,'(max-width: 690px) 47vw, (max-width: 970px) 44vw, 30vw','',priority)}</a>
  ${isArt(p)?'<span class="sample small-sample">款式示意</span>':''}
  <button type="button" class="quick-add interactive" data-add="${p.id}" aria-pressed="false" aria-label="加入${savedLabel}，${txt(p.name)}">${I(savedIcon) + I('tick')}</button></div>
  <div class="piece-text"><span class="piece-meta">${txt(c.name)}<i></i>${txt(get(M,p.meaning[0]).name)}</span>
  <h3><a href="${href}">${txt(p.name)}</a>${I('out')}</h3>
- <p>${txt(p.short)}</p>${!showcase&&p.price?`<div class="price">${txt(p.price)}</div>`:''}</div>
+ <p>${txt(p.short)}</p>${p.price?priceText(p):''}</div>
  </article>`;
 }
 const crumb=(arr,last)=>`<nav aria-label="麵包屑" class="crumb shell"><a href="/">首頁</a>${map(arr,([url,name])=>`${I('next')}<a href="${url}">${txt(name)}</a>`)}${I('next')}<span aria-current="page">${txt(last)}</span></nav>`;
@@ -171,10 +172,22 @@ const carousel=`<section class="hero" data-interval="7000" aria-label="順意堂
  ${map(H,heroSlide)}
  <p class="sr" id="hero-instructions">拖曳主圖或用左右方向鍵切換系列。輕觸主圖或按空白鍵可暫停或繼續輪播。</p>
  <p class="sr" aria-live="polite" id="slide-status"></p></section>`;
-const categoryTiles=`<section class="shell collection-block section" id="collections">
- <div class="section-head">${secTitle('Collections','結緣選物')}${textLink('/collection/','瀏覽全部選物')}</div>
- <div class="tiles">${map(C,c=>`<a href="${catUrl(c)}" class="tile tile-${c.id}">${photo(c.image,c.alt,'(max-width: 680px) 90vw, 31vw')}
- <div class="tile-caption"><div><h3>${txt(c.name)}</h3><span class="micro" lang="en">${txt(c.english)}</span></div><span class="circle">${I('arrow')}</span></div></a>`)}</div>
+const seriesTiles=`<div class="tiles" role="group" aria-label="選擇系列">${map(C,c=>`<a href="${catUrl(c)}" class="tile tile-${c.id}" data-series="${c.id}" data-series-name="${txt(c.name)}">${photo(c.image,'','(max-width: 680px) 29vw, 31vw')}
+ <span class="tile-caption"><span><span class="tile-title">${txt(c.name)}</span><span class="micro" lang="en">${txt(c.english)}</span></span><span class="circle">${I('plus','series-icon')}</span></span></a>`)}</div>`;
+const byFeatured=(a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured));
+const allPieces=[...P].sort(byFeatured);
+function catalogueResults(list,collapsed=false){
+ return `<div id="series-results" class="catalog-results"${collapsed?' hidden':''}>
+ <h2 ${collapsed?'data-series-heading':'class="sr"'}>選物款式</h2>
+ <div class="filterbar interactive"><div class="filters" aria-label="按心願篩選" role="group"><span class="filter-label">${I('tune')}心願</span>
+ <button type="button" data-filter="" aria-pressed="true">全部</button>${map(M,m=>`<button type="button" data-filter="${m.id}" aria-pressed="false">${txt(m.name)}</button>`)}</div><span class="result-count" aria-live="polite">共 ${list.length} 款</span></div>
+ <div class="piece-grid">${map(list,(p,i)=>card(p,!collapsed&&i<3))}</div>
+ <div class="empty" hidden><p>這個分類暫時沒有符合心願的選物。</p><button type="button" class="text-link" data-reset>清除篩選 ${arr}</button></div>
+ <p class="ref-note">${showcase?'材質、規格與示例價均供展示參考。':txt(B.note)}${list.some(isArt)?' 標有「款式示意」的圖片為設計參考。':''}</p></div>`;
+}
+const categoryTiles=`<section class="shell collection-block section" id="catalog" data-series-browser>
+ <div class="section-head">${secTitle('Collections','結緣選物')}${textLink('/collection/','瀏覽選物系列')}</div>
+ ${seriesTiles}${catalogueResults(allPieces,true)}
  <div class="wish-row"><span class="wish-label">按心願選物</span>${map(M,m=>`<a href="/collection/?wish=${m.id}">${I(m.icon)}<span>${txt(m.name)}</span></a>`)}</div>
  </section>`;
 const homeServices=`<section class="home-service"><div class="home-service-image">${photo('incense','木桌上的銅香爐升起一縷輕煙','(max-width: 740px) 100vw, 49vw')}</div>
@@ -182,8 +195,6 @@ const homeServices=`<section class="home-service"><div class="home-service-image
  <p>為隨身之物、居所與牽掛的人，寄上一份祝願。</p>
  <div class="service-menu">${map(S,(s,i)=>`<a href="${serviceUrl(s)}"><span class="index">0${i+1}</span><span>${txt(s.name)}</span><small>${['隨身物品加持','傳統驅邪淨宅','病中關懷'][i]||''}</small>${arr}</a>`)}</div>
  ${textLink('/services/',showcase?'了解儀式與範例':'了解預約安排')}</div></section>`;
-const featured=`<section class="section shell feature" id="featured"><div class="section-head">${secTitle('Selected Pieces','本堂精選')}${textLink('/collection/','查看更多')}</div>
- <div class="piece-grid">${map(P.filter(p=>p.featured),p=>card(p))}</div></section>`;
 const homeStory=`<section class="home-story"><div class="shell story-inner"><div>${tag('Our Story')}
  <h2>把心意，繫在日常</h2><p>有人為遠行的家人挑一串手珠，有人想把一縷喜歡的香氣帶在身邊。順意堂從這些小小的心願出發，陪你挑一份自己願意日日用、時時戴的祝福。</p>${textLink('/about/','關於順意堂')}</div>
  <div class="story-image">${photo('hands','手心捧著三條紅、金手鏈','(max-width: 760px) 94vw, 49vw')}${clipTrigger('一念・隨身　00:15')}</div></div></section>`;
@@ -204,21 +215,17 @@ const homeExamples=E.length?`<section class="home-examples" aria-labelledby="hom
  </div></section>`:'';
 const homeQuestions=`<section class="shell section faq-home"><div>${secTitle('First Visit','初次結緣') }${textLink('/guide/','閱讀結緣指南')}</div>${faq([showcase?'layering':'orders','size','amulet','safety'].map(id=>get(G,id)).filter(Boolean))}</section>`;
 const showcaseBand=showcase?`<aside class="showcase-band"><div class="shell"><p>品牌展示 · 選物配搭與祈福文化</p>${textLink('/examples/','瀏覽生活範例')}</div></aside>`:'';
-page('/','','/',carousel+showcaseBand+categoryTiles+homeExamples+homeServices+featured+homeStory+homeQuestions+contactStrip(),{film:true,home:true,json:{'@type':'Organization',name:B.name,alternateName:B.english,telephone:'+'+B.whatsapp,description:siteDescription,...(base?{url:base+'/'}:{})}});
+page('/','','/',carousel+showcaseBand+categoryTiles+homeExamples+homeServices+homeStory+homeQuestions+contactStrip(),{film:true,home:true,json:{'@type':'Organization',name:B.name,alternateName:B.english,telephone:'+'+B.whatsapp,description:siteDescription,...(base?{url:base+'/'}:{})}});
 const categoryTabs=(cur)=>`<nav class="tabs" aria-label="選物種類">
  ${shopLink(cur,'/collection/','全部選物') }${map(C,c=>shopLink(cur,catUrl(c),txt(c.name)))}</nav>`;
 for(const c of [null,...C]){
  const path=c?catUrl(c):'/collection/',here=c?.name||'結緣選物';
- const list=c?P.filter(p=>p.category===c.id):P;
+ const list=c?allPieces.filter(p=>p.category===c.id):allPieces;
  const desc=c?.intro||'從喜歡的材質、氣味或一份心願開始，為自己或在意的人選一件隨身物。';
  page(path,here,'/collection/',
  crumb(c?[['/collection/','結緣選物']]:[],here)+intro(c?.english||'Collections',here,desc)+
- `<section id="catalog" class="shell catalogue">${categoryTabs(path)}
- <div class="filterbar interactive"><div class="filters" aria-label="按心願篩選" role="group"><span class="filter-label">${I('tune')}心願</span>
- <button data-filter="" aria-pressed="true">全部</button>${map(M,m=>`<button data-filter="${m.id}" aria-pressed="false">${txt(m.name)}</button>`)}</div><span class="result-count" aria-live="polite">共 ${list.length} 款</span></div>
- <h2 class="sr">選物款式</h2><div class="piece-grid">${map(list,(p,i)=>card(p,i<3))}</div>
- <div class="empty" hidden><p>這個分類暫時沒有符合心願的選物。</p><button type="button" class="text-link" data-reset>清除篩選 ${arr}</button></div>
- <p class="ref-note">${showcase?'材質與規格用作選物示範。':txt(B.note)}${list.some(isArt)?' 標有「款式示意」的圖片為設計參考。':''}</p>
+ `<section id="catalog" class="shell catalogue"${c?'':' data-series-browser'}>${c?categoryTabs(path):seriesTiles}
+ ${catalogueResults(list,!c)}
  <p class="catalogue-more">${textLink('/examples/','按場合看配搭範例')}</p>
  </section>`+contactStrip('想看看實物細節？','告訴我們款式名稱，先了解實物顏色、大小及結緣價。'),
  {kind:'browse',description:desc});
@@ -235,7 +242,7 @@ function productPage(p){
  <div class="product-summary">${tag(c.english+'  /  '+p.code)}<h1>${txt(p.name)}</h1>
  <p class="product-en" lang="en">${txt(p.english)}</p><div class="meanings">${map(p.meaning,id=>`<a href="/collection/?wish=${id}">${txt(get(M,id).name)}</a>`)}</div>
  <p class="prose">${txt(p.description)}</p><dl class="facts">${map(p.facts,([name,val])=>`<div><dt>${txt(name)}</dt><dd>${txt(val)}</dd></div>`)}</dl>
- <div class="ask-line">${showcase?'':`<span>${p.price?txt(p.price):'結緣價請查詢'}</span>`}<a href="/guide/#${txt(c.guide)}">${I('guide')}${txt(c.guideText)}</a></div>
+ <div class="ask-line">${p.price?priceText(p):showcase?'':'<span>結緣價請查詢</span>'}<a href="/guide/#${txt(c.guide)}">${I('guide')}${txt(c.guideText)}</a></div>
  <div class="prod-buy">${showcase?'':contactButton(msg)}<button type="button" class="btn btn-border interactive" data-add="${p.id}" aria-pressed="false">${I(savedIcon)+I('tick')}<span data-add-label>${showcase?'加入收藏':'加入清單'}</span></button></div>
  <p class="fineprint">${showcase?(isArt(p)?'圖片及規格為設計範例。':'相片作系列展示，個別飾物的色澤及紋理或有不同。'):(isArt(p)?'圖片為款式設計示意，規格及供應以本店確認為準。':'相片只供參考，每件色澤及紋理或有不同。尺寸、材質及供應以本店確認為準。')}</p>
  ${faq([{id:'piece-care',name:c.id==='fragrance'?'使用及保存':'佩戴及保養',text:[p.care]},...(!showcase?[{id:'arrangement',name:'結緣及交收安排',text:get(G,'orders').text}]:[])])}
