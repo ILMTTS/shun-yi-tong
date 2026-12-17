@@ -321,6 +321,12 @@
   }
   const hero=$('.hero');
   if(hero){
+    // The masthead sits on the photograph until the reader starts scrolling.
+    const mast=$('.mast');
+    const tintMast=()=>mast.classList.toggle('is-raised',scrollY>32);
+    tintMast();
+    window.addEventListener('scroll',tintMast,{passive:true});
+    window.addEventListener('pageshow',tintMast);
     const slides=$$('[data-slide]',hero);
     const delay=Number(hero.dataset.interval);
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -347,9 +353,11 @@
       schedule();
     }
     function shift(by,manual=true) {
+      const previous=active;
       active=(active+by+slides.length)%slides.length;
       slides.forEach((el,i)=>{
         el.classList.toggle('is-current',i===active);
+        el.classList.toggle('is-leaving',i===previous&&i!==active);
         el.setAttribute('aria-hidden',String(i!==active));
         el.inert=i!==active;
       });
@@ -357,6 +365,11 @@
       if(manual)$('#slide-status').textContent='第 '+(active+1)+' 個系列，'+$('.hero-sign',slides[active]).textContent;
       schedule();
     }
+    hero.addEventListener('transitionend',e=>{
+      if(e.propertyName==='opacity'&&e.target===slides[active]){
+        $('.is-leaving',hero)?.classList.remove('is-leaving');
+      }
+    });
     hero.addEventListener('keydown',e=>{
       if(e.key==='ArrowLeft'||e.key==='ArrowRight') {
         e.preventDefault();
