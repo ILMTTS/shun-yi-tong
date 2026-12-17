@@ -116,9 +116,9 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css">
+ <link rel="stylesheet" href="/assets/css/site.css?v=2">
  <script src="/assets/scripts/load.js"></script>
- <script src="/assets/scripts/site.js" defer></script>
+ <script src="/assets/scripts/site.js?v=2" defer></script>
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
 <body class="${home?'home':'inner'} ${kind}" id="top" data-phone="${txt(B.whatsapp)}" data-site-path="${prefix}" data-profile="${showcase?'pages':'template'}">
@@ -168,12 +168,13 @@ const heroSlide=(slide,i)=>{
  <div class="hero-ctas">${button(slide.to,slide.cta,'btn-gold')}${slide.play?clipTrigger():''}</div></div>
  </div></article>`;
 }
-const carousel=`<section class="hero" aria-label="順意堂精選系列" aria-roledescription="輪播">
+const carousel=`<section class="hero" data-interval="7000" aria-label="順意堂精選系列" aria-describedby="hero-instructions" aria-roledescription="輪播" tabindex="0">
  ${map(H,heroSlide)}
  <div class="hero-base shell">
- <div class="hero-counter interactive" aria-hidden="true"><span id="slide-count">01</span><span class="track"><i></i></span><span>${String(H.length).padStart(2,'0')}</span></div>
+ <div class="hero-controls interactive"><div class="hero-counter" aria-hidden="true"><span id="slide-count">01</span><span class="track"><i></i></span><span>${String(H.length).padStart(2,'0')}</span></div>
+ <p class="hero-gesture" id="hero-instructions">左右拖動切換<span class="sr">，也可使用左右方向鍵。</span></p></div>
  <a href="#collections" class="scroll-hint" aria-label="Scroll 向下瀏覽結緣選物"><span lang="en">SCROLL</span><i></i></a>
- <div class="hero-buttons interactive"><button type="button" class="circle" data-shift="-1" aria-label="上一個系列">${I('left')}</button><button type="button" class="circle" data-shift="1" aria-label="下一個系列">${I('arrow')}</button></div></div><p class="sr" aria-live="polite" id="slide-status"></p></section>`;
+ <div class="hero-buttons interactive"><button type="button" class="circle hero-rotation" data-rotation aria-label="暫停自動輪播" title="暫停自動輪播">${I('pause','rotation-pause')}${I('play','rotation-play')}</button></div></div><p class="sr" aria-live="polite" id="slide-status"></p></section>`;
 const categoryTiles=`<section class="shell collection-block section" id="collections">
  <div class="section-head">${secTitle('Collections','結緣選物')}${textLink('/collection/','瀏覽全部選物')}</div>
  <div class="tiles">${map(C,c=>`<a href="${catUrl(c)}" class="tile tile-${c.id}">${photo(c.image,c.alt,'(max-width: 680px) 90vw, 31vw')}
@@ -232,7 +233,7 @@ function productPage(p){
  const msg=`你好，想查詢順意堂「${p.name}」（${p.code}）的結緣價、實物相及${p.category==='bracelet'?'手圍尺寸':p.category==='fragrance'?'香調與成分':'供請安排'}，謝謝。`;
  const appearances=E.filter(e=>e.products.includes(p.id));
  const itemBody=`<section class="product-shell shell"><div class="gallery">
- <button class="large-image js-zoom" type="button" aria-label="放大${txt(p.name)}圖片" aria-haspopup="dialog">${photo(...p.images[0],'(max-width: 790px) 92vw, 48vw','main-photo',true)}<span class="zoom-icon interactive">${I('zoom')}</span>${isArt(p)?'<span class="sample">款式示意</span>':''}</button>
+ <button class="large-image js-zoom" type="button" aria-label="${isArt(p)?'款式示意，':''}放大${txt(p.name)}圖片" aria-haspopup="dialog">${photo(...p.images[0],'(max-width: 790px) 92vw, 48vw','main-photo',true)}<span class="zoom-icon interactive">${I('zoom')}</span>${isArt(p)?'<span class="sample">款式示意</span>':''}</button>
  <div class="thumbs interactive" role="group" aria-label="產品相片">${map(p.images,([name,alt],i)=>`<button aria-label="顯示第 ${i+1} 張相片" type="button" data-photo="${name}" aria-pressed="${i===0}">${photo(name,alt,'92px')}</button>`)}</div>
  </div>
  <div class="product-summary">${tag(c.english+'  /  '+p.code)}<h1>${txt(p.name)}</h1>

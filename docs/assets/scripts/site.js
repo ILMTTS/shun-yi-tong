@@ -84,6 +84,7 @@
     dialogs.forEach(o=>{if(o.open)o.close()});
     d.showModal();
     document.body.classList.add('is-modal');
+    document.dispatchEvent(new Event('shunyi:dialogchange'));
     if(id==='search') {form.value='';form.focus({preventScroll:true});renderSearch()}
     if(id==='bag') renderBag();
     if(id==='film') {
@@ -98,6 +99,7 @@
     });
     d.addEventListener('close',()=>{
       if(!dialogs.some(o=>o.open))document.body.classList.remove('is-modal');
+      document.dispatchEvent(new Event('shunyi:dialogchange'));
       const video=$('video',d);
       if(video){video.pause();video.currentTime=0}
     });
@@ -292,9 +294,35 @@
   }
   const hero=$('.hero');
   if(hero){
-    let active=0;
     const slides=$$('[data-slide]',hero);
-    function shift(by) {
+    const toggle=$('[data-rotation]',hero);
+    const delay=Number(hero.dataset.interval);
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+    let active=0, rotationTimer, choice=null, over=false, inView=true, drag=null;
+    const playing=()=>choice ?? !reduce.matches;
+    function clearRotation(){
+      clearTimeout(rotationTimer);
+      rotationTimer=undefined;
+    }
+    const canRotate=()=>slides.length>1&&playing()&&!over&&!drag&&inView&&!document.hidden&&
+      !document.activeElement?.closest('.hero-slide')&&!dialogs.some(d=>d.open);
+    function schedule(){
+      clearRotation();
+      if(!canRotate())return;
+      rotationTimer=setTimeout(()=>{
+        const rect=hero.getBoundingClientRect();
+        const shown=Math.min(innerHeight,rect.bottom)-Math.max(0,rect.top);
+        if(canRotate()&&shown>=rect.height*.25)shift(1,false);
+      },delay);
+    }
+    function updateRotation(){
+      const label=playing()?'暫停自動輪播':'開始自動輪播';
+      toggle.setAttribute('aria-label',label);
+      toggle.title=label;
+      toggle.toggleAttribute('data-paused',!playing());
+      schedule();
+    }
+    function shift(by,manual=true) {
       active=(active+by+slides.length)%slides.length;
       slides.forEach((el,i)=>{
         el.classList.toggle('is-current',i===active);
@@ -303,16 +331,63 @@
       });
       hero.dataset.active=String(active);
       $('#slide-count').textContent=String(active+1).padStart(2,'0');
-      $('#slide-status').textContent='第 '+(active+1)+' 個系列，'+$('.hero-sign',slides[active]).textContent;
+      if(manual)$('#slide-status').textContent='第 '+(active+1)+' 個系列，'+$('.hero-sign',slides[active]).textContent;
+      schedule();
     }
-    $$('[data-shift]',hero).forEach(b=>b.addEventListener('click',()=>shift(Number(b.dataset.shift))));
+    toggle.addEventListener('click',()=>{choice=!playing();updateRotation()});
     hero.addEventListener('keydown',e=>{
       if(e.key==='ArrowLeft'||e.key==='ArrowRight') {
-        const amount=e.key==='ArrowRight'?1:-1;
-        shift(amount);$('[data-shift="'+amount+'"]',hero).focus({preventScroll:true});
+        e.preventDefault();
+        hero.focus({preventScroll:true});
+        shift(e.key==='ArrowRight'?1:-1);
       }
     });
-    swipe(hero,shift);
+    hero.addEventListener('dragstart',e=>e.preventDefault());
+    hero.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0||e.target.closest('a,button'))return;
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+      hero.setPointerCapture(e.pointerId);
+      schedule();
+    });
+    hero.addEventListener('pointermove',e=>{
+      if(drag?.id!==e.pointerId)return;
+      const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+      if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.28)return;
+      if(!reduce.matches){
+        const limit=Math.min(15,hero.clientWidth*.015);
+        hero.classList.add('is-dragging');
+        hero.style.setProperty('--drag-offset',Math.max(-limit,Math.min(limit,dx*.18))+'px');
+      }
+    });
+    function finishDrag(e,commit){
+      if(drag?.id!==e.pointerId)return;
+      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      drag=null;
+      hero.classList.remove('is-dragging');
+      hero.style.removeProperty('--drag-offset');
+      if(commit&&Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.28)shift(dx<0?1:-1);
+      else schedule();
+    }
+    hero.addEventListener('pointerup',e=>finishDrag(e,true));
+    hero.addEventListener('pointercancel',e=>finishDrag(e,false));
+    hero.addEventListener('lostpointercapture',e=>finishDrag(e,false));
+    hero.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){over=true;schedule()}});
+    hero.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'){over=false;schedule()}});
+    hero.addEventListener('focusin',schedule);
+    hero.addEventListener('focusout',()=>queueMicrotask(schedule));
+    document.addEventListener('visibilitychange',schedule);
+    document.addEventListener('shunyi:dialogchange',schedule);
+    window.addEventListener('pagehide',clearRotation);
+    window.addEventListener('pageshow',schedule);
+    reduce.addEventListener('change',()=>{choice=null;updateRotation()});
+    if('IntersectionObserver' in window){
+      const observer=new IntersectionObserver(([entry])=>{
+        inView=entry.isIntersecting&&entry.intersectionRatio>=.25;
+        schedule();
+      },{threshold:.25});
+      observer.observe(hero);
+    }
+    updateRotation();
   }
   const gallery=$('.gallery');
   if(gallery) {
