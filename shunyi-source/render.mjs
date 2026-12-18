@@ -1,7 +1,7 @@
 import {lotus, stamp, icon as I, longArrow as arr} from './icons.mjs';
 
 export function render(catalog, write, has, base="", {profile='template'}={}) {
-const {brand:B,categories:C,products:P,intentions:M,services:S,guides:G,slides:H,examples:E=[],occasions:O=[]}=catalog;
+const {brand:B,faith:[F],categories:C,products:P,intentions:M,services:S,guides:G,slides:H,examples:E=[],occasions:O=[]}=catalog;
 const showcase=profile==='pages';
 const txt=(v='')=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const map=(a,cb)=>a.map(cb).join('');
@@ -15,9 +15,11 @@ for(let p of P)if(!get(C,p.category)||!p.meaning.every(x=>get(M,x))||!p.images.l
 for(const e of E)if(!get(O,e.occasion)||e.products.length!==2||e.products.some(id=>!get(P,id)))throw Error('Invalid pairing '+e.id);
 if(base&&!/^https:\/\/[a-z0-9.-]+(?:\/[a-z0-9_.-]+)*$/i.test(base))throw Error('Set SITE_URL to the HTTPS site address without a trailing slash.');
 const prefix=base?new URL(base).pathname.replace(/\/$/,''):'';
-const siteDescription=showcase?'順意堂品牌與文化導覽。探索水晶手鏈、香水、佛牌、生活配搭及祈福儀式示例。':B.description;
+const siteDescription=showcase?'順意堂尊奉天蓬元帥。探索水晶手鏈、香水與佛牌承載的庇佑與力量，認識物品開光、淨宅祈安及安康祈福。':B.description;
+const faithPath='/tianpeng/';
+const faithName=txt(F.name);
 const brand=txt(B.name),whatsapp='https://wa.me/'+B.whatsapp;
-const wa=(msg='你好，想向順意堂查詢結緣選物及祈福服務。')=>whatsapp+(showcase?'':'?text='+encodeURIComponent(msg));
+const wa=(msg='你好，想向順意堂查詢產品系列及祈福服務。')=>whatsapp+(showcase?'':'?text='+encodeURIComponent(msg));
 const savedLabel=showcase?'收藏清單':'結緣清單';
 const savedIcon=showcase?'bookmark':'bag';
 const waAttrs=msg=>`href="${wa(msg)}" target="_blank" rel="noopener noreferrer"`;
@@ -29,12 +31,17 @@ const tag=(en)=>`<div class="kicker" lang="en"><i></i>${txt(en)}</div>`;
 const productUrl=p=>'/products/'+p.id+'/';
 const catUrl=c=>'/collection/'+c.id+'/';
 const serviceUrl=s=>'/services/'+s.id+'/';
+const ritualArt=s=>`<img class="ritual-art" src="/assets/icons/${s.id}.svg" alt="" width="480" height="290" loading="lazy">`;
+const stars=`<img class="star-map" src="/assets/icons/northern-dipper.svg" alt="" width="560" height="560">`;
+const constellation=`<svg class="constellation" viewBox="0 0 84 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 35 19 23 31 22 45 16 70 5 78 23 55 32 45 16"/>${[[5,35],[19,23],[31,22],[45,16],[70,5],[78,23],[55,32]].map(([cx,cy],i)=>`<circle cx="${cx}" cy="${cy}" r="${i===0||i===4?3.6:2.65}" stroke="none" fill="currentColor"/>`).join('')}</svg>`;
 const exampleUrl=e=>'/examples/#'+e.id;
 const galleryNames=new Set(['hands','incense','garnet']);
 const isArt=p=>p.sample ?? (p.category!=='bracelet');
 const shopLink=(active,href,title,cls='')=>`<a href="${href}"${active===href?' aria-current="page"':''}${href.startsWith('/collection/')?' data-category-path="'+href+'"':''} class="${cls}">${title}</a>`;
 const photoFile=(name,width)=>`/assets/photos/${name}-${width}.webp`;
-const imageSizes=name=>[560,name==='hands'?1120:960,...(!name.endsWith('-close')&&!galleryNames.has(name)&&has(photoFile(name,1440))?[1440]:[])];
+const uploads=new Map(P.filter(p=>p.images[0][0]==='new-'+p.id&&p.photoWidths?.length).map(p=>[p.images[0][0],p.photoWidths]));
+const imageSizes=name=>uploads.get(name)||[560,name==='hands'?1120:960,...(!name.endsWith('-close')&&!galleryNames.has(name)&&has(photoFile(name,1440))?[1440]:[])];
+const previewImage=p=>photoFile(p.images[0][0],imageSizes(p.images[0][0])[0]);
 function photo(name,alt,sizes='(max-width: 700px) 94vw, 34vw',cls='',high=false){
  const sizesList=imageSizes(name);
  for(const width of sizesList)if(!has(photoFile(name,width)))throw Error('Missing image '+name+' '+width)
@@ -43,15 +50,17 @@ function photo(name,alt,sizes='(max-width: 700px) 94vw, 34vw',cls='',high=false)
 function logo(active){
  return `<a class="wordmark" href="/" aria-label="${brand} ${txt(B.english)} 首頁"${active==='/'?' aria-current="page"':''}>${lotus}<span><span class="zh">${brand}</span><span class="en" lang="en">${txt(B.english)}</span></span></a>`;
 }
-const navigation=[['/','首頁'],['/collection/','結緣選物'],['/examples/','配搭範例'],['/services/','祈福服務'],['/about/','關於順意堂'],['/guide/','結緣指南']];
+const departments=[['/collection/','產品系列'],['/services/','祈福服務'],[faithPath,faithName]];
+const secondary=[['/about/','關於順意堂'],['/guide/','結緣指南']];
+const navigation=[['/','首頁'],...departments,['/examples/','配搭範例'],...secondary];
 function header(active){
  return `<a class="skip" href="#main">跳至主要內容</a>
  <header class="mast"><div class="topline shell">
  <button type="button" class="tools menu-open interactive" data-open="menu" aria-label="開啟選單" aria-haspopup="dialog">${I('menu')}</button>
  ${logo(active)}
- <nav class="top-nav" aria-label="主選單">${map(navigation.slice(1,4),([href,title])=>shopLink(active,href,title))}</nav>
+ <nav class="top-nav department-nav" aria-label="主選單">${map(departments,([href,title])=>shopLink(active,href,title))}</nav>
  <div class="actions">
- <nav class="top-nav" aria-label="認識順意堂">${map(navigation.slice(4),([href,title])=>shopLink(active,href,title))}</nav>
+ <nav class="top-nav" aria-label="認識順意堂">${map(secondary,([href,title])=>shopLink(active,href,title))}</nav>
  <button type="button" class="tools interactive" data-open="search" aria-label="搜尋選物及服務" aria-haspopup="dialog">${I('search')}</button>
  <button type="button" class="tools interactive" data-open="bag" aria-label="${savedLabel}" aria-haspopup="dialog">${I(savedIcon)}<span class="num" data-count hidden>0</span></button>
  <a href="/members/" class="tools member-link" data-member-link aria-label="會員中心"${active==='/members/'?' aria-current="page"':''}>${I('user')}<span class="member-indicator" hidden></span></a></div>
@@ -69,11 +78,13 @@ const sideContact=()=>`<div class="contact-card">
 const closeBtn=(label='關閉')=>`<button type="button" class="tools close" data-close aria-label="${label}">${I('close')}</button>`;
 const drawer=(id,title,content,cls='')=>`<dialog id="${id}" class="drawer ${cls}" aria-labelledby="${id}-title"><div class="dialog-body"><div class="dialog-title"><h2 id="${id}-title">${title}</h2>${closeBtn()}</div>${content}</div></dialog>`;
 const searchPrompt=`<div class="search-entry">${I('search')}<input type="search" id="keyword" enterkeyhint="search" maxlength="60" placeholder="搜尋水晶、香水、佛牌或服務" autocomplete="off" aria-label="輸入搜尋字詞"></div>
- <div class="suggestion"><span>常用搜尋</span>${map(['金髮晶','平安','檀香','開光'],x=>`<button type="button" data-query="${x}">${x}</button>`)}</div>
+ <div class="suggestion"><span>常用搜尋</span>${map([F.name,'金髮晶','檀香','開光'],x=>`<button type="button" data-query="${txt(x)}">${txt(x)}</button>`)}</div>
  <div id="search-results" aria-live="polite"></div>`;
 function dialogs(active,film){
- return `${drawer('menu','選單',`<nav class="mobile-nav" aria-label="手機選單">${map(navigation,([href,title])=>shopLink(active,href,title+I('next')))}</nav>
- <div class="menu-sub">${map(C,c=>`<a href="${catUrl(c)}">${txt(c.name)}</a>`)}</div>
+ return `${drawer('menu','選單',`<nav class="mobile-nav" aria-label="手機選單">
+ <div class="menu-department">${shopLink(active,'/collection/','產品系列'+I('next'))}<div class="menu-sub">${map(C,c=>`<a href="${catUrl(c)}">${txt(c.name)}</a>`)}</div></div>
+ <div class="menu-department menu-service">${shopLink(active,'/services/','祈福服務'+I('next'))}<div class="menu-sub">${map(S,s=>`<a href="${serviceUrl(s)}">${txt(s.name)}</a>`)}</div></div>
+ ${map([[faithPath,faithName],['/examples/','配搭範例'],...secondary,['/','首頁']],([href,title])=>shopLink(active,href,title+I('next')))}</nav>
  <div class="menu-actions">${button('/members/','會員中心','btn-border')}${button('/contact/','聯絡我們')}</div>`)}
  ${drawer('search','搜尋',searchPrompt,'search-window')}
  ${drawer('bag',savedLabel,`<div id="bag-items"></div>
@@ -89,17 +100,17 @@ function dialogs(active,film){
 function footer(){
  return `<footer class="foot"><div class="shell">
  <div class="foot-top"><div class="foot-brand">${logo()}<p>一念清淨，萬事順遂。</p></div>
- <div><h2>結緣選物</h2>${map(C,c=>`<a href="${catUrl(c)}">${txt(c.name)}</a>`)}</div>
- <div><h2>祈福服務</h2>${map(S,t=>`<a href="${serviceUrl(t)}">${txt(t.name)}</a>`)}</div>
- <div><h2>認識順意堂</h2><a href="/about/">品牌故事</a><a href="/examples/">配搭範例</a><a href="/guide/">結緣指南</a><a href="/members/">會員中心</a></div>
+ <div><h2><a href="/collection/">產品系列</a></h2>${map(C,c=>`<a href="${catUrl(c)}">${txt(c.name)}</a>`)}<a href="/examples/">配搭範例</a></div>
+ <div><h2><a href="/services/">祈福服務</a></h2>${map(S,t=>`<a href="${serviceUrl(t)}">${txt(t.name)}</a>`)}<a href="/examples/#ritual-scenes">祈福範例</a></div>
+ <div><h2>認識順意堂</h2><a href="${faithPath}">${faithName}</a><a href="/about/">品牌故事</a><a href="/guide/">結緣指南</a><a href="/members/">會員中心</a></div>
  <div class="foot-contact"><h2>${showcase?'品牌聯絡':'查詢及預約'}</h2><a href="/contact/">聯絡我們</a><p class="foot-number">${txt(B.phoneLabel)}</p></div></div>
  <div class="foot-bottom">${showcase?'<p class="showcase-note">順意堂品牌展示與文化導覽 · 選物與祈福案例供示例參考</p>':''}<small>${txt(B.caution)}</small>
  <div class="legal"><span>© ${new Date().getFullYear()} ${brand} <span lang="en">Shun Yi Tong</span></span><a href="/privacy/">私隱政策</a><a href="/guide/#${showcase?'safety':'orders'}">結緣須知</a><a class="up" href="#top" aria-label="回到頁首">${I('up')}</a></div></div></div></footer>`
 }
 const urls=[];
 function page(path,title,active,inner,{description=siteDescription,film=false,kind='',image='',json=null,noindex=false,home=false}={}){
- const titleLine=title?title+' ︱ '+B.name:B.name+' ︱ 水晶手鏈、香水、佛牌與祈福服務';
- const share=base+(image?photoFile(image,imageSizes(image)[1]):'/assets/photos/share.jpg');
+ const titleLine=title?title+' ︱ '+B.name:B.name+' ︱ 天蓬元帥庇佑・水晶手鏈、香水、佛牌與祈福服務';
+ const share=base+(image?photoFile(image,imageSizes(image)[1]||imageSizes(image)[0]):'/assets/photos/share.jpg');
  const html=`<!doctype html>
 <html lang="zh-Hant-HK">
 <head>
@@ -117,12 +128,12 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  ${base&&!noindex?`<link rel="canonical" href="${base+path}"><meta property="og:url" content="${base+path}">`:''}
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
- <link rel="preload" href="/assets/fonts/ming.woff2" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=7">
+ <link rel="preload" href="/assets/fonts/ming.woff2?v=8" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="/assets/css/site.css?v=8">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=1">':''}
  <script src="/assets/scripts/load.js"></script>
  <script src="/assets/scripts/members.js?v=1" defer></script>
- <script src="/assets/scripts/site.js?v=7" defer></script>
+ <script src="/assets/scripts/site.js?v=8" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=1" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
@@ -155,7 +166,7 @@ function card(p,priority=false){
 }
 const crumb=(arr,last)=>`<nav aria-label="麵包屑" class="crumb shell"><a href="/">首頁</a>${map(arr,([url,name])=>`${I('next')}<a href="${url}">${txt(name)}</a>`)}${I('next')}<span aria-current="page">${txt(last)}</span></nav>`;
 const guides=showcase?G.filter(g=>!['orders','changes'].includes(g.id)):G;
-const faq=(list=guides)=>`<div class="faq-list">${map(list,k=>`<details class="fold" id="${k.id}"><summary>${txt(k.name)}${I('plus')}</summary><div>${map(k.text,t=>`<p>${txt(t)}</p>`)}</div></details>`)}</div>`;
+const faq=(list=guides)=>`<div class="faq-list">${map(list,k=>`<details class="fold" id="${k.id}"><summary>${txt(k.name)}${I('plus')}</summary><div>${map(k.text,t=>`<p>${txt(t)}</p>`)}${k.id==='tianpeng-blessing'?textLink(faithPath,'認識天蓬元帥'):''}</div></details>`)}</div>`;
 const contactStrip=(heading='想先聊聊你的心願？',detail='告訴我們你感興趣的款式或服務，讓我們為你介紹。')=>showcase?'':`<section class="inquiry-band">
  <div class="shell"><div><h2>${heading}</h2><p>${detail}</p></div>${contactButton(undefined,'WhatsApp 聯絡我們','btn-gold')}</div></section>`;
 const intro=(eyebrow,title,description)=>`<section class="intro shell">${tag(eyebrow)}<h1>${txt(title)}</h1><p>${txt(description)}</p></section>`;
@@ -179,6 +190,12 @@ const carousel=`<section class="hero" data-interval="5000" aria-label="順意堂
  ${map(H,heroSlide)}
  <p class="sr" id="hero-instructions">拖曳主圖或用左右方向鍵切換系列。輕觸主圖或按空白鍵可暫停或繼續輪播。</p>
  <p class="sr" aria-live="polite" id="slide-status"></p></section>`;
+const entrances=`<nav class="entrances" aria-label="首頁分區">
+ <div class="entrance-inner shell">
+ <a href="#catalog">${I('bracelet')}<span><strong>產品系列</strong><small>${C.map(c=>txt(c.name)).join('　·　')}</small></span>${I('down')}</a>
+ <a href="#rituals">${I('censer')}<span><strong>祈福服務</strong><small>${S.map(s=>txt(s.name)).join('　·　')}</small></span>${I('down')}</a>
+ </div></nav>`;
+const faithNote=(message=F.summary)=>`<a class="faith-note" href="${faithPath}">${constellation}<span>${txt(message)}</span>${I('next')}</a>`;
 const seriesTiles=`<div class="tiles" role="group" aria-label="選擇系列">${map(C,c=>`<a href="${catUrl(c)}" class="tile tile-${c.id}" data-series="${c.id}" data-series-name="${txt(c.name)}"><span class="tile-art">${photo(c.image,'','(max-width: 680px) 29vw, 29vw')}</span>
  <span class="tile-caption"><span><span class="tile-title">${txt(c.name)}</span><span class="micro" lang="en">${txt(c.english)}</span></span><span class="circle">${I('plus','series-icon')}</span></span></a>`)}</div>`;
 const byFeatured=(a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured));
@@ -193,17 +210,18 @@ function catalogueResults(list,collapsed=false){
  <p class="ref-note">${showcase?'材質、規格與示例價均供展示參考。':txt(B.note)}${list.some(isArt)?' 標有「款式示意」的圖片為設計參考。':''}</p></div>`;
 }
 const wishLinks=`<nav class="wish-row" aria-label="按心願選物"><span class="wish-label">按心願選物</span>${map(M,m=>`<a href="/collection/?wish=${m.id}" data-wish-link="${txt(m.name)}">${I(m.icon)}<span>${txt(m.name)}</span></a>`)}</nav>`;
-const categoryTiles=`<section class="shell collection-block section" id="catalog" data-series-browser>
- <div class="section-head">${secTitle('Collections','結緣選物')}</div>
+const categoryTiles=`<section class="shell collection-block section" id="catalog" aria-label="產品系列" data-series-browser>
+ <div class="section-head">${secTitle('Collections','產品系列')}</div>
+ <p class="collection-origin">${txt(F.summary)}<a href="${faithPath}">認識${faithName}${I('next')}</a></p>
  ${seriesTiles}${catalogueResults(allPieces,true)}${wishLinks}
  </section>`;
-const homeServices=`<section class="home-service"><div class="home-service-image">${photo('incense','木桌上的銅香爐升起一縷輕煙','(max-width: 740px) 100vw, 49vw')}</div>
+const homeServices=`<section class="home-service dark" id="rituals" aria-label="祈福服務"><div class="home-service-image">${photo('incense','木桌上的銅香爐升起一縷輕煙','(max-width: 740px) 100vw, 49vw')}</div>
  <div class="home-service-info section">${secTitle('Rituals & Blessings','祈福服務')}
- <p>為隨身之物、居所與牽掛的人，寄上一份祝願。</p>
- <div class="service-menu">${map(S,(s,i)=>`<a href="${serviceUrl(s)}"><span class="index">0${i+1}</span><span>${txt(s.name)}</span><small>${['隨身物品加持','傳統驅邪淨宅','病中關懷'][i]||''}</small>${arr}</a>`)}</div>
- ${textLink('/services/',showcase?'了解儀式與範例':'了解預約安排')}</div></section>`;
-const homeStory=`<section class="home-story"><div class="shell story-inner"><div>${tag('Our Story')}
- <h2>把心意，繫在日常</h2><p>有人為遠行的家人挑一串手珠，有人想把一縷喜歡的香氣帶在身邊。順意堂從這些小小的心願出發，陪你挑一份自己願意日日用、時時戴的祝福。</p>${textLink('/about/','關於順意堂')}</div>
+ <p>為隨身物、新居或親友，選一份合適的祝福。</p>
+ <div class="service-menu">${map(S,s=>`<a href="${serviceUrl(s)}"><span class="index">${I(s.id==='consecration'?'censer':s.icon)}</span><span>${txt(s.name)}</span><small>${txt(s.focus)}</small>${arr}</a>`)}</div>
+ ${textLink('/services/',showcase?'了解服務與準備事項':'了解服務與預約安排')}</div></section>`;
+const homeStory=`<section class="home-story"><div class="shell story-inner"><div>${tag('Our Faith')}
+ <h2>天蓬元帥的庇佑</h2><p>${txt(F.home)}</p>${textLink(faithPath,'認識天蓬元帥')}</div>
  <div class="story-image">${photo('hands','手心捧著三條紅、金手鏈','(max-width: 760px) 94vw, 49vw')}${clipTrigger('一念・隨身　00:15')}</div></div></section>`;
 function pairingCard(example,preview=false){
  const pieces=example.products.map(id=>get(P,id));
@@ -222,21 +240,23 @@ function pairingCard(example,preview=false){
  </div></article>`;
 }
 const homeExamples=E.length?`<section class="home-examples" aria-labelledby="home-example-heading"><div class="shell section">
- <div class="section-head"><div class="section-title"><p class="micro" lang="en">Pairing Notes</p><h2 id="home-example-heading">配搭靈感</h2></div>${textLink('/examples/','看全部配搭')}</div>
+ <div class="section-head"><div class="section-title"><p class="micro" lang="en">Pairing Notes</p><h2 id="home-example-heading">產品配搭</h2></div>${textLink('/examples/','看全部配搭')}</div>
  <div class="pair-grid pair-preview">${map(O.map(o=>E.find(e=>e.occasion===o.id)).filter(Boolean),e=>pairingCard(e,true))}</div>
  </div></section>`:'';
-const homeQuestions=`<section class="shell section faq-home"><div>${secTitle('First Visit','初次結緣') }${textLink('/guide/','閱讀結緣指南')}</div>${faq([showcase?'layering':'orders','size','amulet','safety'].map(id=>get(G,id)).filter(Boolean))}</section>`;
-page('/','','/',carousel+categoryTiles+homeServices+homeExamples+homeStory+homeQuestions+contactStrip(),{film:true,home:true,json:{'@type':'Organization',name:B.name,alternateName:B.english,telephone:'+'+B.whatsapp,description:siteDescription,...(base?{url:base+'/'}:{})}});
+const homeQuestions=`<section class="shell section faq-home"><div>${secTitle('First Visit','初次結緣') }${textLink('/guide/','閱讀結緣指南')}</div>${faq(['blessing-and-ritual',showcase?'layering':'orders','size','amulet','safety'].map(id=>get(G,id)).filter(Boolean))}</section>`;
+page('/','','/',carousel+entrances+categoryTiles+homeExamples+homeServices+homeStory+homeQuestions+contactStrip(),{film:true,home:true,json:{'@type':'Organization',name:B.name,alternateName:B.english,telephone:'+'+B.whatsapp,description:siteDescription,...(base?{url:base+'/'}:{})}});
 const categoryTabs=(cur)=>`<nav class="tabs" aria-label="選物種類">
- ${shopLink(cur,'/collection/','全部選物') }${map(C,c=>shopLink(cur,catUrl(c),txt(c.name)))}</nav>`;
+ ${shopLink(cur,'/collection/','產品總覽') }${map(C,c=>shopLink(cur,catUrl(c),txt(c.name)))}</nav>`;
 for(const c of [null,...C]){
- const path=c?catUrl(c):'/collection/',here=c?.name||'結緣選物';
+ const path=c?catUrl(c):'/collection/',here=c?.name||'產品系列';
  const list=c?allPieces.filter(p=>p.category===c.id):allPieces;
- const desc=c?.intro||'從喜歡的材質、氣味或一份心願開始，為自己或在意的人選一件隨身物。';
+ const desc=c?.intro||'從手鏈的紋理、香水的氣息，到佛牌的圖案，選一件與日常相伴的心意。';
  page(path,here,'/collection/',
- crumb(c?[['/collection/','結緣選物']]:[],here)+intro(c?.english||'Collections',here,desc)+
+ crumb(c?[['/collection/','產品系列']]:[],here)+intro(c?.english||'Collections',here,desc)+
  `<section id="catalog" class="shell catalogue"${c?'':' data-series-browser'}>${c?categoryTabs(path):seriesTiles}
+ ${c?faithNote():''}
  ${catalogueResults(list,!c)}${c?'':wishLinks}
+ ${c?'':faithNote()}
  <p class="catalogue-more">${textLink('/examples/','按場合看配搭範例')}</p>
  </section>`+contactStrip('想看看實物細節？','告訴我們款式名稱，先了解實物顏色、大小及結緣價。'),
  {kind:'browse',description:desc});
@@ -254,15 +274,17 @@ function productPage(p){
  <p class="product-en" lang="en">${txt(p.english)}</p>
  <div class="ask-line">${p.price?priceText(p):showcase?'':'<span>結緣價請查詢</span>'}<a href="/guide/#${txt(c.guide)}">${I('guide')}${txt(c.guideText)}</a></div>
  <div class="meanings">${map(p.meaning,id=>`<a href="/collection/?wish=${id}" data-wish-link="${txt(get(M,id).name)}">${I(get(M,id).icon)}${txt(get(M,id).name)}</a>`)}</div>
- <p class="prose">${txt(p.description)}</p><dl class="facts">${map(p.facts,([name,val])=>`<div><dt>${txt(name)}</dt><dd>${txt(val)}</dd></div>`)}</dl>
+ <p class="prose">${txt(p.description)}</p>
+ <a href="${faithPath}" class="product-blessing">${constellation}<span><strong>${faithName}的庇佑與力量</strong><span>${txt(p.blessing||c.blessing)}</span></span>${I('next')}</a>
+ <dl class="facts">${map(p.facts,([name,val])=>`<div><dt>${txt(name)}</dt><dd>${txt(val)}</dd></div>`)}</dl>
  <div class="prod-buy">${showcase?'':contactButton(msg)}<button type="button" class="btn btn-border interactive" data-add="${p.id}" data-item-name="${txt(p.name)}" aria-pressed="false">${I(savedIcon)+I('tick')}<span data-add-label>${showcase?'加入收藏':'加入清單'}</span></button></div>
  <p class="fineprint">${showcase?(isArt(p)?'圖片及規格為設計範例。':'相片作系列展示，個別飾物的色澤及紋理或有不同。'):(isArt(p)?'圖片為款式設計示意，規格及供應以本店確認為準。':'相片只供參考，每件色澤及紋理或有不同。尺寸、材質及供應以本店確認為準。')}</p>
- ${faq([{id:'piece-care',name:c.id==='fragrance'?'使用及保存':'佩戴及保養',text:[p.care]},...(!showcase?[{id:'arrangement',name:'結緣及交收安排',text:get(G,'orders').text}]:[])])}
+ ${faq([{id:'piece-care',name:c.id==='fragrance'?'使用及保存':'佩戴及保養',text:[p.care]},get(G,c.id==='amulet'?'amulet-symbols':'blessing-and-ritual'),...(!showcase?[{id:'arrangement',name:'結緣及交收安排',text:get(G,'orders').text}]:[])])}
  ${appearances.length?`<div class="paired-with"><h2>這款的配搭範例</h2>${map(appearances,e=>textLink(exampleUrl(e),e.name))}</div>`:''}
  </div></section>
  <dialog class="lightbox" id="zoom" aria-label="${txt(p.name)}大圖"><div class="zoom-inner">${closeBtn('關閉大圖')}<img alt="${txt(p.images[0][1])}"><div class="zoom-controls"><button class="circle" data-cycle="-1" type="button" aria-label="上一張圖片">${I('left')}</button><span id="image-count"></span><button class="circle" data-cycle="1" type="button" aria-label="下一張圖片">${I('arrow')}</button></div></div></dialog>
  <section class="section shell related">${secTitle('You May Also Like','也許你會喜歡')}<div class="piece-grid">${map(similar(p),q=>card(q))}</div></section>`;
- page(path,p.name,'/collection/',crumb([['/collection/','結緣選物'],[catUrl(c),c.name]],p.name)+itemBody,{description:p.description,image:p.images[0][0],kind:'product-page'});
+ page(path,p.name,'/collection/',crumb([['/collection/','產品系列'],[catUrl(c),c.name]],p.name)+itemBody,{description:p.description+F.summary,image:p.images[0][0],kind:'product-page'});
 }
 P.forEach(productPage);
 
@@ -283,29 +305,40 @@ page('/examples/','配搭範例','/examples/',
  {description:'從清晨出門到新居入伙，探索水晶手鏈、香水、佛牌的生活配搭，並閱讀開光、淨宅與安康祈福的虛構情境。',kind:'examples-page'});
 
 const servicesNav=`<div class="ritual-cards">${map(S,s=>`<article class="ritual-card">
- <a href="${serviceUrl(s)}" class="ritual-img" tabindex="-1" aria-hidden="true">${photo(s.image,s.alt)}</a>
- <div class="ritual-body"><span class="motif">${I(s.icon)}</span><h2><a href="${serviceUrl(s)}">${txt(s.name)}</a></h2><p class="micro" lang="en">${txt(s.english)}</p><p>${txt(s.short)}</p>${textLink(serviceUrl(s),'查看服務')}</div></article>`)}</div>`;
+ <a class="service-choice" href="${serviceUrl(s)}">
+ <div class="ritual-img">${ritualArt(s)}</div>
+ <div class="ritual-body">
+ <p class="micro" lang="en">${txt(s.english)}</p><h2>${txt(s.name)}</h2>
+ <p>${txt(s.short)}</p><span class="service-more">了解服務${arr}</span></div></a></article>`)}</div>`;
+const serviceMenu=(active)=>`<nav class="ritual-tabs" aria-label="祈福服務分類">${map(S,s=>shopLink(active,serviceUrl(s),txt(s.name)))}</nav>`;
+const serviceIntro=`<section class="ritual-heading">
+ <div class="shell">${tag('Rituals & Blessings')}<h1>祈福服務</h1>
+ <p>想為珍藏的飾物、新居或親友祈安？先了解各項儀式的意義與準備。</p>
+ </div></section>`;
 const ritualProcess=showcase?[
- ['說明心願','例如為舊有隨身物寄託一份平安，或為入伙及家人安康留一句祝願。'],
- ['了解習俗','先了解儀式所用物件、家中環境與相關人士的意願。不同傳統的流程各有做法。'],
- ['揀適合的方式','可以從祝願、無煙儀式與簡單紀念中，找到適合自己和家人的方式。'],
+ ['說明心願','可以為一件珍藏的隨身物祈安，也可以在入伙時，為一家人送上一份祝願。'],
+ ['了解習俗','了解儀式所用的物品，考慮家居環境和家人的意願。各家習俗也會影響儀式的安排。'],
+ ['選擇合適方式','例如家中不宜燃香，可以先詢問無煙儀式的安排，或用一句祝禱表達心意。'],
 ]:[
  ['選擇服務','可先閱讀服務內容及準備事項。若未確定需要哪一項，歡迎直接聯絡。'],
  ['WhatsApp 查詢','告訴我們想了解的服務和大概時間。需要補充資料時，本店會逐一說明。'],
  ['確認安排','待本店回覆儀式方式、費用、日期及交收細節，再確認預約。'],
 ];
 page('/services/','祈福服務','/services/',crumb([],'祈福服務')+
- intro('Rituals & Blessings','祈福服務','物品開光、傳統淨宅與安康祈福。先了解安排，再決定是否適合自己。')+
- `<section class="shell section ritual-index">${servicesNav}</section>
+ serviceIntro+
+ `<section class="shell section ritual-index" aria-label="三項祈福服務">${servicesNav}
+ <div class="service-distinction">${constellation}<p><strong>想了解產品的庇佑？</strong>按本堂信仰，每件產品都蒙${faithName}庇佑，無須另行預約祈福服務。</p>${textLink(faithPath,'認識本堂信仰')}</div></section>
  <section class="process section"><div class="shell">${showcase?secTitle('Before a Ritual','認識儀式安排'):secTitle('How to Enquire','怎樣預約')}
  <ol>${map(ritualProcess,([label,detail])=>`<li><strong>${label}</strong><p>${detail}</p></li>`)}</ol>
  <div class="catalogue-more">${textLink('/examples/#ritual-scenes','瀏覽祈福情境範例')}</div>
- </div></section>`+contactStrip('想了解合適的祈福安排？','歡迎先問清楚時間、方式與費用。'),{kind:'services-page'});
+ </div></section>`+contactStrip('想了解合適的祈福安排？','歡迎先問清楚時間、方式與費用。'),{kind:'services-page',image:'incense',description:'認識順意堂的物品開光、淨宅祈安和安康祈福服務，查看儀式內容、準備事項與具體情境。'});
 for(const s of S){
  const msg='你好，'+s.ask;
  page(serviceUrl(s),s.name,'/services/',crumb([['/services/','祈福服務']],s.name)+`<section class="shell ritual-detail">
- <div class="ritual-portrait">${photo(s.image,s.alt,'(max-width: 790px) 94vw, 47vw','',true)}</div>
+ <div class="ritual-panel dark"><div class="ritual-portrait">${ritualArt(s)}</div>
+ <div class="ritual-panel-copy">${tag('Rituals & Blessings')}<p>${txt(s.context)}</p></div>${serviceMenu(serviceUrl(s))}</div>
  <div class="ritual-text">${tag(s.english)}<h1>${txt(s.name)}</h1><p class="lead">${txt(s.short)}</p><p class="prose">${txt(showcase?(s.overview||s.description):s.description)}</p>
+ ${s.id==='consecration'?`<p class="ritual-connection"><a href="${faithPath}#products-and-rituals">產品的庇佑與物品開光有何分別？${I('next')}</a></p>`:''}
  <h2>${showcase?'儀式前可先了解':'查詢前可先準備'}</h2><ol>${map(showcase?(s.preparation||s.before):s.before,l=>`<li>${txt(l)}</li>`)}</ol>
  <div class="ritual-note"><p>${txt(showcase?(s.guidance||s.note):s.note)}</p></div>
  ${showcase?'':contactButton(msg,'WhatsApp 查詢預約')}</div></section>
@@ -315,13 +348,40 @@ for(const s of S){
  ${textLink('/examples/#ritual-scenes','看其他祈福範例')}</div></section>`:''}
  <section class="shell section other-services">${secTitle('Other Rituals','其他祈福服務')}
  <div>${map(S.filter(x=>x.id!==s.id),x=>`<a href="${serviceUrl(x)}"><span class="motif">${I(x.icon)}</span><span><strong>${txt(x.name)}</strong><small>${txt(x.short)}</small></span>${arr}</a>`)}</div></section>`,
- {description:s.description,image:s.image,kind:'service-detail'});
+ {description:showcase?s.overview:s.description,image:'incense',kind:'service-detail'});
 }
+const faithSources=['太上九天延祥滌厄四聖妙經','太上洞淵北帝天蓬護命消災神呪妙經'];
+page(faithPath,F.name,faithPath,crumb([],F.name)+
+ `<section class="faith-hero dark">
+ <div class="shell faith-hero-inner"><div class="faith-heading">${tag('Our Faith')}
+ <h1>${faithName}${stamp}</h1>
+ <p class="faith-vow">${txt(F.caption)}</p>
+ <p class="faith-intro">${txt(F.belief)}</p></div>
+ <div class="faith-sky" aria-hidden="true">${stars}</div></div></section>
+ <section class="shell section faith-reading" aria-labelledby="origin-title"><div class="faith-source">
+ ${tag('Tradition')}<h2 id="origin-title">北極四聖之一</h2>
+ <p class="prose">${txt(F.tradition)}</p>
+ <details class="fold"><summary>道教典籍與參考資料${I('plus')}</summary>
+ <div><p>道教文化中心資料庫收錄了兩篇經典介紹，分別記述北極四聖的名號，以及天蓬元帥護持眾生的信仰。</p>
+ ${map(faithSources,t=>`<a class="faith-source-link" href="https://zh.daoinfo.org/wiki/${encodeURIComponent(t)}" target="_blank" rel="noopener noreferrer"><span>《${txt(t)}》</span>${I('out')}<span class="sr">於新分頁開啟</span></a>`)}</div></details></div>
+ <div class="faith-daily">${tag('Shun Yi Tong')}<h2>把祝願帶在身邊</h2>
+ <p class="prose">${txt(F.story)}</p>${textLink('/about/','關於順意堂')}</div></section>
+ <section class="faith-products" aria-labelledby="faith-collections"><div class="shell section">
+ <div class="section-head"><div class="section-title"><p class="micro" lang="en">Blessings</p><h2 id="faith-collections">三個系列，一份庇佑</h2></div></div>
+ <div class="faith-grid">${map(C,c=>`<a href="${catUrl(c)}" class="faith-piece">${photo(c.image,c.alt,'(max-width: 760px) 32vw, 24vw')}
+ <div><h3>${txt(c.name)}${arr}</h3><p>${txt(c.blessing)}</p></div></a>`)}</div>
+ </div></section>
+ <section id="products-and-rituals" class="shell section faith-questions"><div>${secTitle('In Practice','庇佑與開光')}
+ ${map(get(G,'blessing-and-ritual').text,t=>`<p>${txt(t)}</p>`)}
+ ${textLink('/services/','了解祈福服務')}</div>
+ <div>${faq(['amulet-symbols','safety'].map(id=>get(G,id)))}</div></section>`,
+ {description:F.summary+'認識天蓬元帥的道教護法傳統，以及這份信仰在順意堂的意義。',image:'offering',kind:'faith-page',
+ json:{'@type':'AboutPage',name:F.name+'與順意堂',inLanguage:'zh-Hant-HK',description:F.summary,...(base?{url:base+faithPath}:{})}});
 page('/about/','關於順意堂','/about/',crumb([],'關於順意堂')+`<section class="shell about-lead">
  <div>${tag('Shun Yi Tong')}<h1>關於${brand}</h1><p class="lead">一念清淨，萬事順遂。</p>
  <p class="prose">順意堂從一串手珠開始。雙手奉持的時候，最珍貴的，往往是心裏掛念着誰。有人把手珠當作遠行的祝福，有人想為每天留下一點喜歡的氣味，也有人用佛牌提醒自己，遇事先把心定下來。</p>
- <p class="prose">我們把這些隨身物編成「一念・隨身」系列。歡迎慢慢看，揀一件與自己的生活相合的選物，或為關心的人留一句祝願。</p>
- ${textLink('/collection/','探索結緣選物')}</div><figure>${photo('offering','雙掌奉持三條手鏈','(max-width: 790px) 94vw, 48vw','',true)}<figcaption>一念・隨身 <span lang="en">YAT NIM</span></figcaption></figure></section>
+ <p class="prose">${txt(F.belief)}</p>
+ <div class="about-links">${textLink(faithPath,'認識天蓬元帥')}${textLink('/collection/','探索產品系列')}</div></div><figure>${photo('offering','雙掌奉持三條手鏈','(max-width: 790px) 94vw, 48vw','',true)}<figcaption>一念・隨身 <span lang="en">YAT NIM</span></figcaption></figure></section>
  <section class="in-focus section"><div class="shell focus-grid"><div class="about-clip">
  <img src="/assets/media/yat-nim-poster.webp" alt="一念・隨身短片封面，香爐及三條手鏈" width="720" height="1280" loading="lazy">${clipTrigger('播放 15 秒短片')}</div>
  <div>${secTitle('YAT NIM / Film','一念・隨身')}<p>由香爐微煙，到金髮晶與黃水晶，再到雙手奉持。「一念・隨身」十五秒短片記錄了這一刻。</p>
@@ -329,13 +389,14 @@ page('/about/','關於順意堂','/about/',crumb([],'關於順意堂')+`<section
  <a class="noscript-film text-link" href="/assets/media/yat-nim.mp4">開啟短片 ${arr}</a>
  </div></div></section>`+contactStrip(),{film:true,kind:'about-page'});
 const guideTabs=`<nav class="guide-nav" aria-label="結緣指南章節">
- <a href="#size">量度手圍</a><a href="#care">水晶保養</a><a href="#fragrance">香水試香</a><a href="#amulet">佛牌供請</a><a href="#stone-variation">分辨晶珠紋理</a><a href="#layering">配搭手鏈、香水與佛牌</a>${showcase?'':'<a href="#orders">查詢及交收</a>'}<a href="#safety">祈福須知</a></nav>`;
-page('/guide/','結緣指南','/guide/',crumb([],'結緣指南')+intro('The Guide','結緣指南','量度手圍、挑選香氣與供請佛牌，從幾個簡單問題開始。')+
+ <a href="#tianpeng-blessing">天蓬元帥庇佑</a><a href="#blessing-and-ritual">庇佑與開光</a><a href="#amulet-symbols">佛牌圖案</a>
+ <a href="#size">量度手圍</a><a href="#care">水晶保養</a><a href="#fragrance">香水試香</a><a href="#amulet">佛牌供請</a><a href="#stone-variation">分辨晶珠紋理</a><a href="#layering">產品配搭</a>${showcase?'':'<a href="#orders">查詢及交收</a>'}<a href="#safety">祈福須知</a></nav>`;
+page('/guide/','結緣指南','/guide/',crumb([],'結緣指南')+intro('The Guide','結緣指南','認識天蓬元帥的庇佑，了解產品挑選、日常保養與祈福儀式。')+
  `<section class="shell section guide-layout"><aside>${guideTabs}</aside><div>${faq()}</div></section>`+contactStrip('想請我們幫忙挑選？','告訴我們你的手圍、喜歡的香調，或想送出的祝願。'),{kind:'guide-page'});
-page('/contact/','聯絡我們','/contact/',crumb([],'聯絡我們')+intro('Contact','聯絡我們',showcase?'歡迎透過 WhatsApp 聯絡順意堂。':'結緣選物、實物照片、開光、淨宅與祈福預約，歡迎透過 WhatsApp 查詢。')+
+page('/contact/','聯絡我們','/contact/',crumb([],'聯絡我們')+intro('Contact','聯絡我們',showcase?'歡迎透過 WhatsApp 聯絡順意堂。':'產品款式、實物照片、開光、淨宅與祈福預約，歡迎透過 WhatsApp 查詢。')+
  `<section class="shell section direct-contact">${sideContact()}<div>${showcase?`<h2>認識順意堂</h2><p class="prose">對手鏈、香調或民俗有疑問？結緣指南整理了常見問題，你也可以將想了解的款式名稱或文章傳給我們。</p>
  <p class="catalogue-more">${textLink('/guide/','閱讀結緣指南')}${textLink('/examples/','看生活配搭')}</p>`:`<h2>查詢時可以告訴我們</h2>
- <dl><dt>結緣選物</dt><dd>告訴我們款式名稱，或從「結緣清單」一次查詢多款。若要挑選手鏈，可附上手圍。</dd>
+ <dl><dt>產品查詢</dt><dd>告訴我們款式名稱，或從「結緣清單」一次查詢多款。若要挑選手鏈，可附上手圍。</dd>
  <dt>祈福預約</dt><dd>說明想了解的服務與大概日期。毋須在首次聯絡時傳送完整地址、身份資料或病歷。</dd>
  <dt>跟進安排</dt><dd>如已聯絡過，請回到原有 WhatsApp 對話補充資料，方便跟進。</dd></dl>
  ${textLink('/guide/','查看常見問題')}`}</div></section>`,{kind:'contact-page'});
@@ -379,7 +440,7 @@ const memberDashboard=`<section class="shell member-dashboard" id="member-dashbo
  <button class="btn btn-border" id="member-signout" type="button">登出</button></div></div>
  <section class="member-recent" id="member-recent" hidden>
  <h2>最近看過</h2><div id="member-recent-items"></div>
- <template id="member-product-template">${map(P,p=>`<a data-recent-id="${p.id}" href="${productUrl(p)}"><img width="50" height="50" alt="" src="${photoFile(p.images[0][0],560)}" loading="lazy"><span>${txt(p.name)}</span></a>`)}</template></section>
+ <template id="member-product-template">${map(P,p=>`<a data-recent-id="${p.id}" href="${productUrl(p)}"><img width="50" height="50" alt="" src="${previewImage(p)}" loading="lazy"><span>${txt(p.name)}</span></a>`)}</template></section>
  <div class="member-columns">
  <section class="member-timeline" aria-labelledby="member-activity-heading">
  <div class="member-timeline-head">
@@ -431,12 +492,13 @@ page('/privacy/','私隱政策','',crumb([],'私隱政策')+intro('Privacy','私
  <p>WhatsApp 依其<a href="https://www.whatsapp.com/legal/privacy-policy" rel="noopener">私隱政策</a>處理資料。${showcase?'網站由 GitHub Pages 託管，可查閱<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub 私隱聲明</a>。':'託管平台可能會處理網站運作與安全所需的記錄。'}</p>
  <h2>查閱及更正資料</h2><p>如對資料用途有疑問，或希望查閱、更正曾提供予本店的資料，可使用以下聯絡方式提出。</p>
  ${button('/contact/','聯絡順意堂')}</div></section>`,{kind:'policy-page'});
-page('404.html','找不到頁面','',`<section class="shell missing"><div>${lotus}${tag('404')}<h1>找不到這一頁</h1><p>連結可能已更改。你可以返回首頁，或瀏覽所有結緣選物。</p><div>${button('/','返回首頁')}${button('/collection/','瀏覽選物','btn-border')}</div></div></section>`,{noindex:true,kind:'not-found'});
+page('404.html','找不到頁面','',`<section class="shell missing"><div>${lotus}${tag('404')}<h1>找不到這一頁</h1><p>連結可能已更改。你可以返回首頁，或瀏覽產品系列。</p><div>${button('/','返回首頁')}${button('/collection/','產品系列','btn-border')}</div></div></section>`,{noindex:true,kind:'not-found'});
 const searchIndex=[
- ...mapItems(P,p=>({id:p.id,type:get(C,p.category).name,title:p.name,to:productUrl(p),short:p.short,art:isArt(p),img:photoFile(p.images[0][0],560),terms:[p.english,p.code,...p.facts.flat(), ...p.meaning.map(id=>get(M,id).name),get(C,p.category).english,p.category==='bracelet'?'手串 開光加持 水晶手鍊':'' , p.category==='fragrance'?'香氛 淡香精 香味':'' ]})),
- ...mapItems(S,s=>({id:s.id,title:s.name,type:'祈福服務',to:serviceUrl(s),short:s.short,img:photoFile(s.image,560),terms:[s.english,showcase?(s.overview||s.short):s.description,s.id==='home-blessing'?'驅邪 化煞 淨化 入伙 新居':s.id==='wellbeing'?'醫病 健康 病中 病痛 康復':'師傅 加持 物件 法事']})),
- ...mapItems(E,e=>({id:e.id,title:e.name,type:'配搭範例',to:exampleUrl(e),short:e.short,img:photoFile(get(P,e.products[0]).images[0][0],560),terms:[get(O,e.occasion).name,e.detail,...e.products.map(id=>get(P,id).name)]})),
- ...S.flatMap(s=>(s.examples||[]).map((c,i)=>({id:s.id+'-case-'+(i+1),title:c.name,type:'祈福情境',to:serviceUrl(s)+'#ritual-example-'+(i+1),short:c.situation,img:photoFile(s.image,560),terms:[s.name,s.english,...c.steps]}))),
+ {id:'tianpeng',title:F.name,type:'本堂信仰',to:faithPath,short:F.summary,img:'/assets/icons/northern-dipper.svg',terms:[F.tradition,F.belief,'天蓬 天篷 天蓬元帅 北極四聖 護法神 天蓬大元帥 保佑 庇佑 加持 由來 信仰 Tianpeng']},
+ ...mapItems(P,p=>({id:p.id,type:get(C,p.category).name,title:p.name,to:productUrl(p),short:p.short,art:isArt(p),img:previewImage(p),terms:[p.english,p.code,p.blessing,'天蓬元帥庇佑 產品系列',...p.facts.flat(), ...p.meaning.map(id=>get(M,id).name),get(C,p.category).english,p.category==='bracelet'?'手串 開光加持 水晶手鍊':'' , p.category==='fragrance'?'香氛 淡香精 香味':'' ]})),
+ ...mapItems(S,s=>({id:s.id,title:s.name,type:'祈福服務',to:serviceUrl(s),short:s.short,img:'/assets/icons/'+s.id+'.svg',terms:[s.english,s.focus,s.context,showcase?(s.overview||s.short):s.description,s.id==='home-blessing'?'驅邪 化煞 淨化 入伙 新居':s.id==='wellbeing'?'醫病 健康 病中 病痛 康復':'師傅 加持 物件 法事']})),
+ ...mapItems(E,e=>({id:e.id,title:e.name,type:'配搭範例',to:exampleUrl(e),short:e.short,img:previewImage(get(P,e.products[0])),terms:[get(O,e.occasion).name,e.detail,...e.products.map(id=>get(P,id).name)]})),
+ ...S.flatMap(s=>(s.examples||[]).map((c,i)=>({id:s.id+'-case-'+(i+1),title:c.name,type:'祈福情境',to:serviceUrl(s)+'#ritual-example-'+(i+1),short:c.situation,img:'/assets/icons/'+s.id+'.svg',terms:[s.name,s.english,...c.steps]}))),
  ...mapItems(guides,g=>({id:g.id,title:g.name,type:'結緣指南',to:'/guide/#'+g.id,short:g.text[0],terms:g.text}))
 ];
 function mapItems(list,fn){return list.map(fn)}

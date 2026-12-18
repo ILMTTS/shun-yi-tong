@@ -93,7 +93,7 @@
   });
   async function loadIndex() {
     if (indexData) return indexData;
-    if (!loading) loading = fetch(sitePath('/assets/search-index.json'))
+    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=8'))
       .then(r=>{ if(!r.ok)throw Error('Unavailable');return r.json() })
       .then(records=>{
         indexData=records;
@@ -164,7 +164,7 @@
     if(!removable)a.addEventListener('click',()=>track('result',r.title,r.to));
     if(r.img){const img=create('img');img.alt='';img.src=sitePath(r.img);img.width=65;img.height=70;a.append(img)}
     const text=create('span');
-    text.append(create('strong','',r.title), create('small','',r.type+' · '+r.short));
+    text.append(create('strong','',r.title), create('small','',r.type===resultGroup(r)?r.short:r.type+' · '+r.short));
     a.append(text);
     row.append(a);
     if(removable) {
@@ -246,7 +246,14 @@
   }
 
   const clean = value=>value.normalize('NFKC').toLowerCase().replace(/[·・\s\-，。、《》]/g,'');
-  const syn = text=>text.replace(/链|鍊/g,'鏈').replace(/发/g,'髮').replace(/开/g,'開').replace(/护/g,'護').replace(/黄/g,'黃').replace(/静/g,'靜').replace(/驱/g,'驅').replace(/净/g,'淨').replace(/缘/g,'緣').replace(/疗/g,'療').replace(/医/g,'醫').replace(/钱包|購物車/g,'清單');
+  const syn = text=>text.replace(/链|鍊/g,'鏈').replace(/发/g,'髮').replace(/开/g,'開').replace(/护/g,'護').replace(/黄/g,'黃').replace(/静/g,'靜').replace(/驱/g,'驅').replace(/净/g,'淨').replace(/缘/g,'緣').replace(/疗/g,'療').replace(/医/g,'醫').replace(/帅/g,'帥').replace(/天篷/g,'天蓬').replace(/钱包|購物車/g,'清單');
+  function resultGroup(record) {
+    if(record.to.startsWith('/products/'))return '產品系列';
+    if(record.to.startsWith('/services/'))return '祈福服務';
+    if(record.to.startsWith('/tianpeng/'))return '本堂信仰';
+    if(record.to.startsWith('/examples/'))return '產品配搭';
+    return '結緣指南';
+  }
   async function renderSearch() {
     const box=$('#search-results');
     let list;
@@ -255,7 +262,8 @@
     const query=form.value.trim();
     const words=query.split(/\s+/).map(w=>syn(clean(w))).filter(Boolean);
     let matches=[];
-    if(!words.length) matches=list.filter(x=>['golden-rutile','sandalwood','stillness','consecration'].includes(x.id));
+    if(!words.length) matches=list.filter(x=>['golden-rutile','sandalwood','stillness','consecration','home-blessing','wellbeing','tianpeng'].includes(x.id))
+      .sort((a,b)=>Number(a.id==='tianpeng')-Number(b.id==='tianpeng'));
     else {
       matches=list.filter(r=>{
         const full=syn(clean([r.type,r.title,r.short,...r.terms].join(' ')));
@@ -264,7 +272,8 @@
       const score = item => {
         const exactType=syn(clean(item.type))===words.join('');
         const inName=syn(clean(item.title)).includes(words[0]);
-        return (exactType?6:0)+(inName?4:0)+(item.to.startsWith('/guide/')?0:2);
+        const direct=syn(clean(item.title))===words.join('');
+        return (direct?10:0)+(exactType?6:0)+(inName?4:0)+(item.to.startsWith('/guide/')?0:2);
       };
       matches.sort((a,b)=>score(b)-score(a));
     }
@@ -272,7 +281,22 @@
       box.replaceChildren(notice('未找到相關結果','可以試試「月光石」、「桂花」或「入伙」。','瀏覽配搭範例','/examples/'));
       return;
     }
-    box.replaceChildren(create('p','results-group',!words.length?'精選選物及服務':'找到 '+matches.length+' 個結果'),...matches.map(x=>result(x)));
+    const groups=new Map();
+    for(const match of matches){
+      const label=resultGroup(match);
+      if(!groups.has(label))groups.set(label,[]);
+      groups.get(label).push(match);
+    }
+    const content=document.createDocumentFragment();
+    if(words.length)content.append(create('p','search-total','找到 '+matches.length+' 個結果'));
+    for(const [label,items] of groups){
+      const group=create('section','search-section');
+      const head=create('h3','results-group',label);
+      head.append(create('span','',String(items.length)));
+      group.append(head,...items.map(r=>result(r)));
+      content.append(group);
+    }
+    box.replaceChildren(content);
   }
   form.addEventListener('input',renderSearch);
   form.addEventListener('keydown',e=>{
@@ -432,7 +456,7 @@
       active=(active+by+slides.length)%slides.length;
       slides.forEach((el,i)=>{
         el.classList.toggle('is-current',i===active);
-        el.classList.toggle('is-leaving',i===previous&&i!==active);
+        el.classList.toggle('is-leaving',!reduce.matches&&i===previous&&i!==active);
         el.setAttribute('aria-hidden',String(i!==active));
         el.inert=i!==active;
       });
@@ -499,7 +523,11 @@
     document.addEventListener('shunyi:dialogchange',schedule);
     window.addEventListener('pagehide',clearRotation);
     window.addEventListener('pageshow',schedule);
-    reduce.addEventListener('change',()=>{choice=null;schedule()});
+    reduce.addEventListener('change',()=>{
+      if(reduce.matches)$('.is-leaving',hero)?.classList.remove('is-leaving');
+      choice=null;
+      schedule();
+    });
     if('IntersectionObserver' in window){
       const observer=new IntersectionObserver(([entry])=>{
         inView=entry.isIntersecting&&entry.intersectionRatio>=.25;
@@ -581,6 +609,7 @@
     }
     if(a.closest('.tabs'))track('series',a.textContent.trim(),a.dataset.categoryPath||'/collection/');
     if(a.hash && a.pathname===location.pathname && a.search===location.search){
+      if(a.hash==='#catalog'||a.hash==='#rituals')track('visit',a.hash==='#catalog'?'產品系列':'祈福服務',route+a.hash);
       const question=document.getElementById(a.hash.slice(1));
       if(question?.matches('.faq-list details'))track('faq',$('summary',question).textContent.trim(),route+a.hash);
       return;

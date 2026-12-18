@@ -1,4 +1,4 @@
-@font-face{font-family:Ming;src:url('../fonts/ming.woff2') format('woff2');font-style:normal;font-weight:350 800;font-display:swap}
+@font-face{font-family:Ming;src:url('../fonts/ming.woff2?v=8') format('woff2');font-style:normal;font-weight:350 800;font-display:swap}
 @font-face{font-family:Cinzel;src:url('../fonts/Cinzel-500.woff2') format('woff2');font-style:normal;font-weight:500;font-display:swap}
 
 :root{
@@ -830,6 +830,295 @@ dialog::backdrop{background:#100c09a5;backdrop-filter:blur(5px)}
  .mast .wordmark .emblem{width:31px}
  .mast .wordmark{gap:.25rem}
 }
+
+/* Primary routes, mobile directory and search */
+.department-nav a:first-child,.department-nav a:nth-child(2){font-weight:610}
+.department-nav a:last-child{font-weight:500}
+.department-nav a:is(:nth-child(2),:nth-child(3))::before{content:"";position:absolute;right:calc(100% + clamp(.75rem,1.275vw,1.625rem));width:1px;height:.88rem;opacity:.38;background:currentColor}
+.foot-top>div:not(.foot-brand) h2 a{margin:0;letter-spacing:.09em;font-size:inherit}
+.mobile-nav>a{font-size:1.02rem;padding:.8rem 0}
+.mobile-nav .menu-department>a{font-weight:620;padding:.65rem 0 .3rem;border:0;color:var(--pine);font-size:1.15rem}
+.mobile-nav .menu-department>a svg{color:var(--honey)}
+.menu-department{padding-bottom:.45rem;border-bottom:1px solid var(--border)}
+.menu-department+.menu-department{padding-top:.54rem;margin-bottom:.34rem}
+.mobile-nav .menu-sub{justify-content:flex-start;margin:0;gap:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mobile-nav .menu-sub a{padding:.45rem .1rem;border:0;font:480 .9rem/1.6 var(--sans);letter-spacing:.04em;min-height:42px;color:#665336}
+.mobile-nav a:hover,.mobile-nav .menu-department>a[aria-current]{color:#875320}
+#menu .menu-actions{margin-block:1.8rem 1rem}
+#menu .dialog-title{margin-bottom:.7rem}
+.search-total{font:460 .79rem/1.5 var(--sans);color:var(--text)}
+.search-section .results-group{display:flex;align-items:center;gap:.58rem;border-bottom:1px solid #b9a680;margin:1.5rem 0 0;padding-bottom:.68rem;color:var(--pine);font-size:1.03rem}
+.search-section .results-group span{font:500 .78rem/1.4 var(--latin);color:var(--honey)}
+.result img[src$=".svg"]{background:var(--deep);object-fit:contain;aspect-ratio:1;width:65px;height:65px}
+.result img[src$="northern-dipper.svg"]{padding:5px}
+#search-results .result img[src$=".svg"]:not([src$="northern-dipper.svg"]){object-fit:cover}
+@media(max-width:1149px){
+ .department-nav a:nth-child(n+2)::before{right:calc(100% + .775rem)}
+}
+@media(max-width:385px){
+ .mobile-nav .menu-sub a{font-size:.82rem;letter-spacing:.01em}
+}
+
+/* Show the two ways in immediately below the cover photograph. */
+.entrances{--rail:clamp(86px,10.5svh,106px);background:#f2ecdf;color:var(--ink);border-bottom:1px solid #d7c7ae;position:relative}
+.entrance-inner{max-width:1420px;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;min-height:var(--rail);padding-right:max(6.7vw,5.2rem);padding-left:max(6.7vw,5.2rem)}
+.entrance-inner a{display:flex;align-items:center;gap:clamp(.85rem,1.65vw,1.8rem);position:relative;justify-content:center;padding:1.1rem .6rem;transition:color .25s}
+.entrance-inner a+a::before{content:"";position:absolute;top:24%;bottom:24%;width:1px;left:0;background:linear-gradient(#ccaf7600,#b9a076 16% 84%,#ccaf7600)}
+.entrance-inner .ico{stroke-width:1.35;color:#896333}
+.entrance-inner .ico:first-child{width:31px;height:31px}
+.entrance-inner .ico:last-child{width:18px;height:18px;transition:transform .28s var(--ease)}
+.entrance-inner a:hover{color:#885421}
+.entrance-inner a:hover .ico:last-child{transform:translateY(3px)}
+.entrance-inner strong{font:600 clamp(1.12rem,1.44vw,1.32rem)/1.5 var(--serif);letter-spacing:.1em;white-space:nowrap}
+.entrance-inner small{display:block;font:460 .815rem/1.5 var(--sans);letter-spacing:.04em;margin-top:.25rem;color:#695840}
+.entrance-inner span{min-width:0}
+.entrance-inner a:focus-visible{outline-offset:-5px}
+.collection-block .section-head{margin-bottom:1.1rem}
+.collection-origin{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.4rem 1.25rem;color:var(--text);font-size:.97rem;letter-spacing:.068em;line-height:1.92;text-align:center;margin:0 auto clamp(1.8rem,3vw,3.4rem);text-wrap:balance}
+.collection-origin a,.ritual-connection a{display:inline-flex;align-items:center;color:var(--honey);font-weight:620;gap:.44rem;letter-spacing:.055em;font-size:.89rem;border-bottom:1px solid #b2976b}
+.collection-origin a:hover,.ritual-connection a:hover{color:var(--pine)}
+.collection-origin .ico,.ritual-connection .ico{width:14px;height:14px}
+.home-examples>.shell{position:relative;padding-top:clamp(2rem,3.35vw,3.6rem);padding-bottom:clamp(3rem,5.95vw,6rem)}
+.home-examples>.shell::before{content:"";position:absolute;inset:0 var(--gutter) auto;border-top:1px solid var(--border)}
+.home-examples .section-title h2{font-size:clamp(1.5rem,2.1vw,2.14rem)}
+.home-examples .section-head{margin-bottom:clamp(1.3rem,2.1vw,2rem)}
+.home .collection-block{padding-bottom:clamp(2.25rem,3.85vw,4rem)}
+.home .service-menu a{min-height:72px;padding-block:1rem}
+.service-menu .index .ico{width:24px;height:24px;stroke-width:1.25}
+.home .service-menu small{font-size:.88rem;letter-spacing:.085em}
+.home .service-menu a>span:nth-child(2){font-size:clamp(1.05rem,1.37vw,1.4rem);letter-spacing:.12em}
+.home .home-service-info>p{line-height:1.95;max-width:28em;text-wrap:pretty}
+.home-story .story-inner p{max-width:29em}
+@media(min-width:1400px){
+ .entrance-inner a>span{display:flex;align-items:center;gap:1.6rem}
+ .entrance-inner small{margin-top:0;font-size:.8rem}
+}
+@media(max-width:1000px){
+ .entrances{--rail:88px}
+ .entrance-inner{padding-inline:4.5rem;max-width:880px}
+ .entrance-inner small{font-size:.73rem;letter-spacing:0}
+}
+@media(max-width:760px){
+ .entrances{--rail:clamp(72px,10.2svh,86px)}
+ .entrance-inner{padding-inline:var(--gutter) 4rem}
+ .entrance-inner a{gap:.6rem;padding:.88rem .3rem}
+ .entrance-inner a>span{display:block}
+ .entrance-inner strong{font-size:1.02rem;letter-spacing:.077em}
+ .entrance-inner .ico:first-child{width:24px;height:24px}
+ .entrance-inner .ico:last-child{height:16px;width:16px}
+ .entrance-inner small{display:none}
+ .collection-origin{display:block;max-width:28em;font-size:.9rem;letter-spacing:.035em}
+ .collection-origin a{width:max-content;display:flex;margin:.54rem auto auto;font-size:.84rem}
+ .home .service-menu a{min-height:66px}
+ .home .service-menu small{font-size:.81rem}
+ .home .service-menu .index .ico{height:21px;width:21px}
+}
+@media(max-width:460px){
+ .entrance-inner{padding-left:.56rem;grid-template-columns:1fr 1fr}
+ .entrance-inner a{gap:.5rem;padding-inline:.1rem}
+ .entrance-inner strong{font-size:.96rem;letter-spacing:.075em}
+ .entrance-inner .ico:last-child{width:13px;height:13px}
+ .entrance-inner .ico:first-child{width:22px;height:22px}
+}
+@media(max-width:365px){
+ .entrance-inner a{gap:.36rem}
+ .entrance-inner strong{font-size:.9rem;letter-spacing:.045em}
+ .entrance-inner .ico:first-child{width:20px;height:20px}
+ .entrance-inner .ico:last-child{width:12px;height:12px}
+}
+
+.guide-layout .fold .text-link{margin-top:.82rem}
+@media(max-width:790px){
+ .guide-nav{align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .guide-nav a{display:grid;place-items:center;min-height:44px;line-height:1.55}
+ .guide-nav a:last-child:nth-child(odd){grid-column:1/-1}
+}
+
+
+/* The constellation identifies the shared blessing throughout the catalogue. */
+.constellation{display:block;width:47px;height:auto;color:#956a30}
+.faith-note,.product-blessing,.service-distinction{display:flex;align-items:center;gap:1.16rem;padding:1.25rem 1.55rem;color:var(--pine);background:#f1ede0;border-block:1px solid #d9cca9;transition:background-color .3s}
+.faith-note{justify-content:center;margin:1.4rem auto 1.55rem;font-size:.94rem;letter-spacing:.055em;line-height:1.83}
+.catalogue[data-series-browser] .faith-note{margin-top:clamp(2.2rem,4vw,4.6rem)}
+.faith-note .ico,.product-blessing .ico{width:16px;height:16px;color:var(--honey);transition:transform .27s}
+.faith-note:hover,.product-blessing:hover{background:#eee5d1}
+.faith-note:hover .ico,.product-blessing:hover .ico{transform:translateX(3px)}
+.product-blessing{margin:1.26rem 0 1.12rem;gap:1rem;padding:1.05rem 1.16rem}
+.product-blessing .constellation{width:42px}
+.product-blessing>span{flex:1;min-width:0}
+.product-blessing strong{display:block;font-size:1rem;font-weight:620;letter-spacing:.084em;color:#5d421f}
+.product-blessing>span span{display:block;margin-top:.26rem;font-size:.9rem;letter-spacing:.046em;color:var(--ink);line-height:1.85;text-wrap:pretty}
+.product-summary .facts{border-top:0;margin-top:0;padding-top:.19rem}
+.about-links{display:flex;flex-wrap:wrap;gap:0 1.6rem}
+@media(max-width:690px){
+ .faith-note,.product-blessing{font-size:.86rem;gap:.68rem;padding:.95rem .8rem}
+ .faith-note .constellation,.product-blessing .constellation{width:31px}
+ .product-blessing .constellation{align-self:flex-start;margin-top:.26rem}
+ .product-blessing strong{font-size:.94rem;letter-spacing:.03em}
+ .product-blessing>span span{font-size:.858rem;letter-spacing:.02em}
+ .product-blessing .ico,.faith-note .ico{width:13px;height:13px}
+ .about-links{gap:0 .9rem}
+ .about-links .text-link{font-size:.85rem;gap:.42rem}
+ .about-links .arrowline{width:24px}
+}
+
+
+/* The ritual directory uses line illustrations, distinct from product photography. */
+.ritual-panel,.faith-hero{background:radial-gradient(ellipse at 43% 35%,#22483d,#122e27 55%,#0f251f 100%);color:#fcf4df;isolation:isolate;position:relative;overflow:hidden}
+.ritual-panel::before,.faith-hero::before{content:"";position:absolute;inset:auto 0 0;height:70%;background:url('../icons/hills.svg') bottom center/100% 100% no-repeat;opacity:.21;z-index:-1;pointer-events:none}
+.ritual-heading{background:transparent;color:var(--ink);text-align:center}
+.ritual-heading .shell{padding-block:clamp(1rem,2.85vw,3.4rem) clamp(1.6rem,3.6vw,4.15rem)}
+.ritual-heading .kicker{justify-content:center;gap:1rem}
+.ritual-heading .kicker::after{content:"";width:2rem;height:1px;background:currentColor}
+.ritual-heading p{max-width:36em;text-wrap:balance;margin-inline:auto;color:var(--text);font-size:1rem;letter-spacing:.06em;line-height:1.92}
+.ritual-card{min-width:0;position:relative}
+.ritual-index{padding-top:0}
+.ritual-index .ritual-cards{gap:clamp(.9rem,2.2vw,2.3rem)}
+.service-choice{display:flex;flex-direction:column;height:100%;background:var(--paper);border:1px solid #d8cdb7;isolation:isolate;transition:border-color .3s}
+.service-choice:hover{border-color:#a78c59}
+.ritual-card .ritual-img{background:radial-gradient(ellipse at top,#2f5144,#18372d 61%,#102620);aspect-ratio:1.57;position:relative}
+.ritual-card:nth-child(2) .ritual-img{background:radial-gradient(ellipse at top,#37534b,#1e3834 60%,#122925)}
+.ritual-card:nth-child(3) .ritual-img{background:radial-gradient(ellipse at top,#334b3b,#233b2f 60%,#182c22)}
+.ritual-card .ritual-img::after{content:"";position:absolute;inset:10px;pointer-events:none;border:1px solid #ebcd8e47}
+.ritual-card .ritual-art{object-fit:contain;position:absolute;inset:4%;width:92%;height:92%;transition:transform .65s var(--ease)}
+.ritual-card .service-choice:hover .ritual-art,.ritual-card .service-choice:focus-visible .ritual-art{transform:scale(1.055)}
+.ritual-card .ritual-body{padding:clamp(1.14rem,2vw,2.2rem);display:flex;flex-direction:column;flex:1}
+.ritual-card .ritual-body .micro{font-size:clamp(.61rem,.88vw,.75rem);letter-spacing:.18em;margin-bottom:.66rem}
+.ritual-card .ritual-body h2{font-size:clamp(1.41rem,2.05vw,2rem);letter-spacing:.12em;margin-bottom:.15rem}
+.ritual-card .ritual-body p:not(.micro){margin:.42rem 0 1.4rem;text-wrap:pretty}
+.service-more{display:flex;justify-content:space-between;align-items:center;gap:.6rem;border-top:1px solid var(--border);padding-top:1.05rem;margin-top:auto;color:var(--honey);font-weight:580;font-size:.9rem;letter-spacing:.06em}
+.service-more .arrowline{width:32px}
+.service-choice:hover .arrowline{transform:translateX(.26rem)}
+.service-distinction{margin-top:clamp(1.6rem,3.3vw,3.4rem);padding:1.45rem clamp(1rem,2.3vw,2.6rem);gap:clamp(1rem,2.6vw,2.3rem)}
+.service-distinction p{font-size:.94rem;color:var(--text);line-height:1.9;letter-spacing:.045em}
+.service-distinction strong{color:var(--ink);display:block;margin-bottom:.25rem;font-size:1.12rem;font-weight:590;letter-spacing:.075em}
+.service-distinction .text-link{margin-left:auto;flex:none}
+.service-detail .ritual-panel{border:1px solid #745836;align-self:start;display:grid;padding:clamp(1.6rem,3vw,3rem)}
+.service-detail .ritual-panel::after{content:"";position:absolute;inset:.98rem;border:1px solid #c5a76c65;pointer-events:none}
+.service-detail .ritual-portrait{aspect-ratio:1.55;overflow:visible;width:100%}
+.service-detail .ritual-portrait .ritual-art{object-fit:contain;object-position:50% 50%}
+.ritual-panel-copy{padding:.1rem .2rem 2.1rem;text-align:center}
+.ritual-panel-copy .kicker{justify-content:center;color:var(--champagne);font-size:.74rem;letter-spacing:.17em}
+.ritual-panel-copy .kicker i{display:none}
+.ritual-panel-copy p{font-size:clamp(1.04rem,1.63vw,1.55rem);line-height:1.65;margin-top:.63rem;letter-spacing:.08em}
+.ritual-tabs{display:flex;align-items:center;justify-content:space-evenly;border-top:1px solid #bba57664;gap:.5rem;padding-top:.8rem}
+.ritual-tabs a{position:relative;display:block;font-size:clamp(.86rem,1.08vw,1rem);letter-spacing:.065em;padding:.65rem .15rem}
+.ritual-tabs a:hover,.ritual-tabs a[aria-current]{color:#f2cf8d}
+.ritual-tabs a[aria-current]::after{content:"";position:absolute;width:6px;height:6px;transform:rotate(45deg);top:calc(-.8rem - 3px);left:calc(50% - 3px);background:#f7d493}
+.ritual-connection{margin:.8rem 0 0;text-wrap:pretty}
+.ritual-connection a{font-size:.89rem}
+@media(max-width:960px){
+ .ritual-card .ritual-body{padding:1.17rem}
+ .ritual-card .ritual-body p:not(.micro){font-size:.89rem}
+ .ritual-card .ritual-body .micro{letter-spacing:.13em}
+ .ritual-card .ritual-img{aspect-ratio:1.28}
+}
+@media(max-width:790px){
+ .service-detail .ritual-panel{padding:1.45rem 1rem 1.2rem}
+ .service-detail .ritual-panel::after{inset:.55rem}
+ .service-detail .ritual-portrait{height:clamp(8.3rem,37vw,13.2rem);aspect-ratio:auto}
+ .ritual-panel-copy{padding-bottom:1rem}
+ .ritual-panel-copy .kicker{display:none}
+ .ritual-panel-copy p{margin-top:.15rem;font-size:1.07rem}
+ .ritual-tabs{padding-top:.25rem;margin-inline:.55rem}
+ .ritual-tabs a[aria-current]::after{top:calc(-.25rem - 3px)}
+ .ritual-heading p{font-size:.94rem}
+ .ritual-index .ritual-cards{grid-template-columns:1fr;gap:1.08rem}
+ .service-choice{display:grid;grid-template-columns:36% 1fr}
+ .ritual-card .ritual-img{aspect-ratio:auto;min-height:145px;height:100%}
+ .ritual-card .ritual-art{inset:5% auto auto -10%;width:120%;height:90%;max-width:none;object-fit:contain;object-position:center}
+ .ritual-card .ritual-img::after{inset:.5rem}
+ .ritual-card .ritual-body .micro{font-size:.64rem;margin-bottom:.3rem;letter-spacing:.12em}
+ .ritual-card .ritual-body h2{font-size:1.35rem;letter-spacing:.09em}
+ .ritual-card .ritual-body p:not(.micro){margin:.28rem 0 .8rem;line-height:1.74;letter-spacing:.025em}
+ .service-more{justify-content:flex-start;gap:.8rem;font-size:.83rem;padding-top:.65rem}
+ .service-distinction{display:grid;grid-template-columns:auto 1fr;column-gap:.88rem;row-gap:.14rem;align-items:start;padding:1.2rem}
+ .service-distinction strong{font-size:1.01rem}
+ .service-distinction .constellation{width:33px;margin-top:.38rem}
+ .service-distinction .text-link{margin:.36rem 0 0;grid-column:2}
+ .service-distinction p{font-size:.89rem}
+}
+@media(max-width:520px){
+ .ritual-heading .shell{padding-bottom:1.65rem}
+ .ritual-heading p{font-size:.9rem}
+ .service-choice{grid-template-columns:35% 1fr}
+ .ritual-card .ritual-body{padding:.98rem}
+ .ritual-card .ritual-body .micro{font-size:.565rem;line-height:1.5;letter-spacing:.11em}
+ .ritual-card .ritual-body h2{font-size:1.25rem;margin-bottom:0}
+ .ritual-card .ritual-body p:not(.micro){font-size:.82rem;margin-bottom:.62rem;line-height:1.68}
+ .ritual-card .ritual-art{width:136%;left:-18%}
+ .ritual-card .ritual-img::after{inset:.37rem}
+ .service-more{font-size:.8rem;padding-top:.54rem}
+ .service-more .arrowline{width:24px}
+}
+@media(max-width:365px){
+ .ritual-card .ritual-body{padding:.77rem}
+ .ritual-card .ritual-body .micro{font-size:.53rem;letter-spacing:.04em}
+ .ritual-card .ritual-body p:not(.micro){font-size:.795rem}
+ .ritual-tabs a{font-size:.8rem;letter-spacing:.04em}
+}
+
+
+/* Northern sky and cultural notes */
+.faith-hero{background:radial-gradient(ellipse at 69% 23%,#245147 0,#18372f 31%,#112a23 64%,#0d221d 100%)}
+.faith-hero::before{height:52%;opacity:.29}
+.faith-hero-inner{display:grid;grid-template-columns:1.08fr 1fr;align-items:center;padding-block:clamp(2.2rem,4vw,5rem);gap:clamp(2rem,5vw,5rem)}
+.faith-heading{padding-left:clamp(0px,3.9vw,4.6rem)}
+.faith-heading .kicker{color:var(--champagne);gap:1rem}
+.faith-hero .faith-heading h1{width:max-content;max-width:100%;color:#fff6e0;font-size:clamp(3rem,5.2vw,5.42rem);letter-spacing:.19em;margin:.2em 0 .32em;font-weight:485;line-height:1.35}
+.faith-heading .seal{margin-left:.12em;vertical-align:.16em}
+.faith-vow{font-size:clamp(1.05rem,1.54vw,1.42rem);line-height:1.8;letter-spacing:.08em;color:#eed0a2;text-wrap:balance}
+.faith-intro{max-width:31em;margin-top:1.25rem;line-height:2.15;letter-spacing:.08em;color:#f3ebd8;text-wrap:pretty;font-size:clamp(.95rem,1.16vw,1.1rem)}
+.faith-sky{display:grid;place-items:center}
+.star-map{height:auto;width:min(100%,510px);filter:drop-shadow(0 3px 12px #07181038)}
+.faith-reading,.faith-questions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(2.8rem,7vw,8rem);align-items:start}
+.faith-reading h2,.faith-questions h2{font-size:clamp(1.71rem,2.34vw,2.55rem);line-height:1.46;margin:.36em 0 .6em;letter-spacing:.085em}
+.faith-reading .fold{margin-top:1.6rem;border-top:1px solid var(--border)}
+.faith-reading .prose{font-size:1rem}
+.faith-reading summary{font-size:.91rem;color:var(--pine)}
+.faith-source-link{display:flex;align-items:center;gap:.55rem;font-size:.87rem;color:var(--honey);text-decoration:underline;text-underline-offset:.3em;text-decoration-color:#b3a080;min-height:44px;padding-block:.39rem}
+.faith-source-link .ico{width:14px;height:14px;flex:none}
+.faith-reading .text-link,.faith-questions .text-link{margin-top:1.25rem}
+.faith-products{background:#efede3}
+.faith-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.4rem,2.7vw,2.7rem)}
+.faith-piece{display:block}
+.faith-piece img{aspect-ratio:1.1;width:100%;transition:filter .3s}
+.faith-piece:hover img{filter:brightness(1.07)}
+.faith-piece h3{display:flex;justify-content:space-between;align-items:center;margin:1.2rem 0 .44rem;font-size:clamp(1.26rem,1.69vw,1.7rem);letter-spacing:.13em}
+.faith-piece .arrowline{color:var(--honey);width:29px}
+.faith-piece:hover .arrowline{transform:translateX(4px)}
+.faith-piece p,.faith-questions>div>p{color:var(--text);font-size:.94rem;line-height:1.95;letter-spacing:.045em;text-wrap:pretty}
+.faith-questions>div>p{max-width:28em}
+.faith-questions>div>p+p{margin-top:.65rem}
+@media(max-width:1000px){
+ .faith-heading{padding-left:0}
+ .faith-hero-inner{grid-template-columns:1.1fr 1fr;gap:2rem}
+ .faith-reading,.faith-questions{gap:2.1rem}
+}
+@media(max-width:760px){
+ .faith-hero-inner{grid-template-columns:1fr;text-align:center;gap:1.34rem;padding-block:1.36rem 2.5rem}
+ .faith-hero::before{height:44%;background-size:auto 100%}
+ .faith-heading .kicker{justify-content:center;font-size:.68rem}
+ .faith-heading .kicker i{display:none}
+ .faith-hero .faith-heading h1{font-size:clamp(2.45rem,9.8vw,3.5rem);margin-inline:auto;letter-spacing:.125em}
+ .faith-hero .faith-heading .seal{width:.32em}
+ .faith-sky{grid-row:1}
+ .star-map{width:clamp(178px,52vw,268px)}
+ .faith-intro{margin:.65rem auto auto;font-size:.91rem;line-height:1.95;letter-spacing:.04em;text-wrap:balance}
+ .faith-vow{font-size:clamp(.94rem,3.9vw,1.09rem);letter-spacing:.045em}
+ .faith-reading,.faith-questions{grid-template-columns:1fr;gap:2.2rem}
+ .faith-reading .prose{font-size:.93rem}
+ .faith-grid{grid-template-columns:1fr;gap:0}
+ .faith-piece{display:grid;grid-template-columns:30% 1fr;align-items:center;gap:5%;padding-block:1.1rem;border-bottom:1px solid #ccbfaa}
+ .faith-piece:first-child{padding-top:0}
+ .faith-piece:last-child{border-bottom:0;padding-bottom:0}
+ .faith-piece img{aspect-ratio:.9}
+ .faith-piece h3{font-size:1.16rem;margin:0 0 .35rem}
+ .faith-piece p{font-size:.86rem;line-height:1.75}
+ .faith-products h2{font-size:clamp(1.48rem,6.3vw,2.1rem);letter-spacing:.065em}
+ .faith-questions .fold summary{font-size:.92rem}
+}
+
 @media(prefers-reduced-motion:reduce){
- *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}
+ *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}
 }

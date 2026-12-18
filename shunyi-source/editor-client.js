@@ -43,30 +43,39 @@
     const holder=make('div','','photobox'),img=make('img'),info=make('div');
     const label=make('label','更新產品主圖'),input=make('input');
     input.type='file';input.accept='image/jpeg,image/png,image/webp';label.append(input);
-    const use=()=>{const key=photoPath(item.images[0][0],560);img.src='data:image/webp;base64,'+(photos[key]||template[key]);img.alt=item.images[0][1]};
+    const use=()=>{const key=photoPath(item.images[0][0],item.photoWidths?.[0]||560);img.src='data:image/webp;base64,'+(photos[key]||template[key]);img.alt=item.images[0][1]};
     use();holder.append(img,info);info.append(label,make('p','建議直幅相片。上載後會以此相片取代這款選物的舊相簿，其他產品及分類主圖保持原樣。'));
     form.append(holder);
     input.addEventListener('change',async()=>{
       const file=input.files[0];if(!file)return;
       lock(true);
+      let source;
       try{
         if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>28*1024*1024)throw Error('請選擇 28 MB 以內的 JPG、PNG 或 WebP 相片。');
-        const source=await createImageBitmap(file);
+        source=await createImageBitmap(file);
         if(Math.min(source.width,source.height)<360)throw Error('相片較小，請改用至少 360 像素的版本。');
         const stem='new-'+item.id;
         const cv=document.createElement('canvas'), pending={};
-        for(const w of [560,960,1440]){
+        // Keep the original aspect ratio and skip near-duplicate sizes and enlargements.
+        const largest=Math.min(source.width,1440);
+        const widths=[560,960].filter(w=>w*1.18<largest).concat(largest);
+        for(const w of widths){
           cv.width=w;cv.height=Math.round(w*source.height/source.width);
           if(cv.height>6400)throw Error('圖片過長，請先裁切。');
           const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(source,0,0,cv.width,cv.height);
-          const file=cv.toDataURL('image/webp',.88);
+          const file=cv.toDataURL('image/webp',.84);
           if(!file.startsWith('data:image/webp'))throw Error('請以 Chrome 或 Edge 開啟編輯器。');
           pending[photoPath(stem,w)]=file.split(',')[1];
         }
-        source.close();Object.assign(photos,pending);
+        const prefix='assets/photos/'+stem+'-';
+        for(const key of Object.keys(photos)){
+          if(key.startsWith(prefix)&&/^\d+\.webp$/.test(key.slice(prefix.length)))delete photos[key];
+        }
+        Object.assign(photos,pending);
+        item.photoWidths=widths;
         item.images=[[stem,item.name+'實物相']];item.sample=false;changed();redraw();
         msg('主圖已更新。請核對相片說明和「款式示意」選項，再另存編輯檔。');
-      }catch(err){msg(err.message,true)}finally{lock(false)}
+      }catch(err){msg(err.message,true)}finally{source?.close();lock(false)}
     });
     field(form,'相片說明',item.images[0],1,1,90);
   }
@@ -92,10 +101,12 @@
       });
       field(form,'一行簡介',item,'short',1,44);
       field(form,'款式故事與寓意',item,'description',5,460);
+      field(form,'這款產品的祝願',item,'blessing',2,90);
       item.facts.forEach((fact,i)=>{const r=row();field(r,'規格名稱 '+(i+1),fact,0,1,12);field(r,'規格內容',fact,1,1,80)});
       field(form,'保養或使用方法',item,'care',4,340);
     } else if(topic.value==='services'){
       const r=row();field(r,'服務名稱',item,'name',1,12);field(r,'英文名稱',item,'english',1,50);
+      const detail=row();field(detail,'首頁服務短標',item,'focus',1,6);field(detail,'服務插畫配文',item,'context',1,22);
       field(form,'一行簡介',item,'short',2,72);field(form,'內容',item,'description',5,400);
       item.before.forEach((x,i)=>field(form,'準備事項 '+(i+1),item.before,i,2,120));
       field(form,'須知',item,'note',4,300);field(form,'WhatsApp 預填查詢',item,'ask',2,160);
@@ -137,11 +148,21 @@
     } else if(topic.value==='categories'){
       const r=row();field(r,'分類名稱',item,'name',1,6);field(r,'英文名稱',item,'english',1,28);
       field(form,'簡介',item,'intro',4,140);
+      field(form,'系列祝願',item,'blessing',3,100);
+    } else if(topic.value==='faith'){
+      field(form,'全線產品信念',item,'summary',2,84);
+      field(form,'首頁信仰介紹',item,'home',4,160);
+      field(form,'介紹頁祝願',item,'caption',2,60);
+      field(form,'本堂信仰',item,'belief',3,180);
+      field(form,'道教傳統',item,'tradition',5,280);
+      field(form,'生活中的祝願',item,'story',5,280);
+      form.append(make('p','個別款式的祝願可在「產品系列」修改，三個系列的祝願則在「分類簡介」。相關問答收錄於「結緣指南」。'));
     } else {
       field(form,'問題',item,'name',2,56);item.text.forEach((a,i)=>field(form,'答案 '+(i+1),item.text,i,4,300));
     }
   }
   function validate(){
+    if(Object.values(catalog.faith[0]).some(value=>!value.trim()))throw Error('請填妥天蓬元帥介紹。');
     for(const item of [...catalog.products,...catalog.services,...catalog.guides,...catalog.categories,...catalog.examples]){
       if(!item.name.trim())throw Error('請填妥款式、服務、配搭、指南及分類名稱。');
     }

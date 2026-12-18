@@ -17,7 +17,7 @@ let js=readText('assets/scripts/site.js')
  .replace('let indexData, loading, timer;',`let indexData=${JSON.stringify(resources)}, loading, timer;`)
  .replace("if(url.href!==location.href)history.pushState({},'',url);", "if(url.href!==location.href){try{history.pushState({},'',url)}catch{}}");
 file('assets/scripts/site.js',js);
-const localCss=readText('assets/css/site.css').replace(/url\('\.\.\/(fonts\/[^']+\.woff2)'\)/g,(_m,f)=>"url('data:font/woff2;base64,"+read(join(web,'assets',f)).toString('base64')+"')");
+const localCss=readText('assets/css/site.css').replace(/url\('\.\.\/(fonts\/[^']+\.woff2)(?:\?v=\d+)?'\)/g,(_m,f)=>"url('data:font/woff2;base64,"+read(join(web,'assets',f)).toString('base64')+"')");
 file('assets/css/site.css',localCss);
 const pages=list(web,{recursive:true}).filter(name=>name.endsWith('.html'));
 for (const filename of pages){

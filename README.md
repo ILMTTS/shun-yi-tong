@@ -2,16 +2,19 @@
 
 [打開順意堂網站](https://ilmtts.github.io/shun-yi-tong/)
 
-順意堂的品牌、選物與祈福文化展示。網站包括 15 款水晶手鏈、香水與佛牌、6 組生活配搭，以及物品開光、淨宅祈安、安康祈福的情境範例。手鏈系列為「一念・隨身 | YAT NIM」，品牌聯絡為 WhatsApp +852 6272 8891。
+順意堂尊奉天蓬元帥，相信每一件產品都承載元帥賦予的庇佑與力量。手鏈系列為「一念・隨身 | YAT NIM」，品牌聯絡為 WhatsApp +852 6272 8891。
+
+- [天蓬元帥](https://ilmtts.github.io/shun-yi-tong/tianpeng/) 介紹北極四聖、順意堂的信仰與全線產品的祝願，並附道教文化中心資料庫的經典介紹。
+- [產品系列](https://ilmtts.github.io/shun-yi-tong/collection/) 包括水晶手鏈、香水及佛牌。每款產品都有獨立祝願，可按「天蓬元帥的庇佑與力量」了解信仰背景。
+- [祈福服務](https://ilmtts.github.io/shun-yi-tong/services/) 分為物品開光、淨宅祈安及安康祈福。每項都有準備事項及情境範例。按本堂信仰，全線產品均承載天蓬元帥的庇佑，不必額外預約。
 
 首頁主圖每 5 秒自動輪播。以手指左右滑動、滑鼠拖動畫面或使用鍵盤方向鍵切換。輕點主圖，或聚焦輪播後按空白鍵，可暫停或繼續。偏好減少動態效果時，預設手動切換。
 
 電腦與手機瀏覽時，右下角的 WhatsApp 圖示會直達順意堂對話。聯絡頁亦提供二維碼與電話號碼。
 
-首頁與選物總覽會橫排展示三個系列，點擊選定的系列才展開款式。產品卡和詳情頁標示港幣示例價，可在內容編輯器調整。
+首頁主圖下方提供「產品系列」和「祈福服務」兩個入口，搜尋也會按內容分類。三個產品系列會橫排展示，按下才展開，每個系列有 5 款。產品卡和詳情頁標示港幣示例價，可在內容編輯器調整。
 
-- [瀏覽配搭範例](https://ilmtts.github.io/shun-yi-tong/examples/)
-- [瀏覽祈福文化及情境](https://ilmtts.github.io/shun-yi-tong/services/)
+- [瀏覽 6 組日常及送禮配搭](https://ilmtts.github.io/shun-yi-tong/examples/)
 - [下載完整網站模板與離線內容編輯器](https://github.com/ILMTTS/shun-yi-tong/releases/latest)
 
 ## 會員中心
@@ -28,6 +31,10 @@
 
 ## 修改內容
 
+- 選「天蓬元帥介紹」可修改首頁、信仰專頁及產品系列的共用介紹。相關問答可在「結緣指南」修改。
+- 選「產品系列」可改每款的祝願及示例價，選「分類簡介」可改三個系列的祝願。選「祈福服務與情境」可更新首頁服務短標、插畫配文、儀式內容及情境範例。
+- 新上載的主圖會按原有比例產生不同尺寸，最大寬度為 1,440 像素。更換多張相片後若網站超過限制，請先縮小新相再匯出。編輯檔內含素材，毋須放入網站 ZIP。
+
 - 文字、規格、香調、寓意與例子可在 [catalog.json](shunyi-source/catalog.json) 修改。標示為「款式示意」的產品相片及規格為設計範例。
 - 改好後，可用離線編輯器匯出 GitHub 展示版 ZIP，解壓到本項目的 docs 資料夾，再提交至 main。請保留壓縮檔內的 .nojekyll。
 - WhatsApp 如有變動，請一併更新聯絡文字、QR 碼、字幕及短片片尾。
@@ -41,7 +48,7 @@ PowerShell
     $env:SITE_URL = "https://ilmtts.github.io/shun-yi-tong"
     node shunyi-source/build.mjs --pages
 
-GitHub Pages 從 main 的 docs 目錄發佈。完整網站模板另外提供可編輯的結緣查詢內容，供獨立託管時使用。Pages 上線版本是資訊展示與文化導覽。 [GitHub Pages 使用限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+請保留 docs/assets 裏的相片、影片與字型。GitHub Pages 從 main 的 docs 目錄發佈。完整網站模板另外提供可編輯的結緣查詢內容，供獨立託管時使用。Pages 上線版本是資訊展示與文化導覽。 [GitHub Pages 使用限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
 
 如需從原始碼重建完整模板與離線編輯器，可先執行 npm install，然後把現有媒體加入完整網站的建置。
 

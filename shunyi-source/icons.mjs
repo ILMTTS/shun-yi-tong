@@ -6,6 +6,8 @@ export const lotus = `<svg class="emblem" aria-hidden="true" viewBox="0 0 68 66"
  <circle cx="34" cy="6.5" r="1.6" fill="currentColor" stroke="none"/>
 </svg>`;
 const paths = {
+ bracelet:'<circle cx="12" cy="3.5" r="2.1"/><circle cx="17.5" cy="5.5" r="2"/><circle cx="20.5" cy="10.5" r="2"/><circle cx="19.5" cy="16.2" r="2"/><circle cx="15" cy="20" r="2"/><circle cx="9" cy="20" r="2"/><circle cx="4.5" cy="16.2" r="2"/><circle cx="3.5" cy="10.5" r="2"/><circle cx="6.5" cy="5.5" r="2"/>',
+ censer:'<path d="M4.5 11h15M6.5 11Q7 8 12 8t5.5 3M5 12c-2 4 1.4 7 7 7s9-3 7-7M7 18l-1 3h2l1-2m8-1 1 3h-2l-1-2M5 15Q1 14 2.4 10M19 15q4-1 2.6-5M11 8l1-2 1 2M12 4.5c3-2-2-1.5.7-3"/>',
  arrow:'<path d="M3 12h18m-7-7 7 7-7 7"/>',
  left:'<path d="M21 12H3m7-7-7 7 7 7"/>',
  up:'<path d="M12 21V3m-7 7 7-7 7 7"/>',
