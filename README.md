@@ -1,6 +1,10 @@
 # 順意堂 · 一念・隨身
 
-[打開順意堂網站](https://ilmtts.github.io/shun-yi-tong/)
+[繁體中文](https://ilmtts.github.io/shun-yi-tong/?lang=zh) · [English](https://ilmtts.github.io/shun-yi-tong/?lang=en)
+
+按頁頂「EN」或「中文」即可切換語言，瀏覽器會記住選擇。搜尋支援中文和英文，切換時保留目前頁面、篩選及收藏。
+
+Use **EN** or **中文** at the top of any page to switch languages. Your browser remembers your choice. You can search in either language.
 
 順意堂尊奉天蓬元帥，相信每一件產品都承載元帥賦予的庇佑與力量。手鏈系列為「一念・隨身 | YAT NIM」，品牌聯絡為 WhatsApp +852 6272 8891。
 
@@ -30,6 +34,8 @@
 - 會員資料在目前的瀏覽器加密保存，沒有店方會員後台或自動跨裝置同步。要在獨立網站使用會員功能，請透過 HTTPS 託管。
 
 ## 修改內容
+
+現有英文譯文收錄在 [english.js](shunyi-source/static/assets/scripts/english.js)。新增或修改中文文案時，請同步更新對應譯文並重新建置。未有譯文的內容會保留原文。
 
 - 選「天蓬元帥介紹」可修改首頁、信仰專頁及產品系列的共用介紹。相關問答可在「結緣指南」修改。
 - 選「產品系列」可改每款的祝願及示例價，選「分類簡介」可改三個系列的祝願。選「祈福服務與情境」可更新首頁服務短標、插畫配文、儀式內容及情境範例。

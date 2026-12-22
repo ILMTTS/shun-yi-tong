@@ -807,26 +807,14 @@ dialog::backdrop{background:#100c09a5;backdrop-filter:blur(5px)}
  .piece-text h3{font-size:.94rem}
  .text-link .arrowline{width:19px}
 }
-/* Balance the four header controls around the wordmark on small screens. */
+/* Account status and mobile menu */
 .member-link[aria-current]{color:var(--honey)}
 .member-indicator{position:absolute;right:5px;top:6px;width:8px;height:8px;border-radius:50%;background:#28624c;box-shadow:0 0 0 1.5px var(--canvas)}
 .home .mast:not(.is-raised) .member-indicator{background:#f4d39b;box-shadow:0 0 0 1.5px var(--deep)}
 .menu-actions{display:flex;flex-wrap:wrap;gap:.7rem}
 .menu-actions .btn{flex:1 0 7.4rem;gap:.6rem;padding-inline:.68rem}
 .menu-actions .arrowline{width:22px}
-@media(max-width:540px){
- .topline{grid-template-columns:1fr auto 1fr;position:relative}
- .mast .actions{display:contents}
- .mast .tools{min-width:40px}
- .mast .menu-open,.mast [data-open="search"]{grid-column:1;grid-row:1;justify-self:start}
- .mast [data-open="search"]{margin-left:calc(40px - .58rem)}
- .mast [data-open="bag"],.mast .member-link{grid-column:3;grid-row:1;justify-self:end}
- .mast [data-open="bag"]{margin-right:calc(40px - .58rem)}
- .mast .member-link{margin-right:-.58rem}
- .member-indicator{right:4px}
-}
 @media(max-width:360px){
- .topline{padding-inline:1rem}
  .mast .wordmark .emblem{width:31px}
  .mast .wordmark{gap:.25rem}
 }
@@ -1117,6 +1105,72 @@ dialog::backdrop{background:#100c09a5;backdrop-filter:blur(5px)}
  .faith-piece p{font-size:.86rem;line-height:1.75}
  .faith-products h2{font-size:clamp(1.48rem,6.3vw,2.1rem);letter-spacing:.065em}
  .faith-questions .fold summary{font-size:.92rem}
+}
+
+/* Language control and English typography */
+.translating body{visibility:hidden}
+.mast .language-switch{font:600 .82rem/1 var(--sans);letter-spacing:.04em;white-space:nowrap}
+.mast .language-switch:lang(zh){font:600 .8rem/1 var(--serif);letter-spacing:.05em}
+html[lang=en]{--serif:Georgia,'Times New Roman',serif}
+html[lang=en] .wordmark .zh,html[lang=en] .language-switch{font-family:Ming,'Noto Serif TC',serif}
+html[lang=en] :is(h1,h2,h3,strong,p,small,summary,dd,dt,li,label,button,.text-link,.btn,.tile-title,.top-nav a,.tabs a,.mobile-nav a,.entrance-inner strong,.hero-ctas .btn){letter-spacing:.012em}
+html[lang=en] :is(h1,h2,h3){line-height:1.2;text-wrap:balance}
+html[lang=en] :is(.btn,.text-link,.copy-btn){white-space:normal}
+html[lang=en] :is(.product-en,.tile .micro,.hero-sign span:not([lang]),.ritual-card .micro,.section-title .micro,.intro .kicker){display:none}
+html[lang=en] .hero-sign span[lang]{padding:0;border:none}
+html[lang=en] .hero-title{font-size:clamp(2rem,4.3vw,4.7rem);letter-spacing:-.025em;line-height:1.09}
+html[lang=en] .hero-desc{max-width:27em;line-height:1.48;letter-spacing:.015em;text-wrap:balance}
+html[lang=en] .faith-heading{min-width:0}
+html[lang=en] .faith-hero .faith-heading h1{font-size:clamp(2rem,4.2vw,4.9rem);letter-spacing:-.02em}
+html[lang=en] .hero-ctas .btn{min-width:0}
+html[lang=en] .top-nav a{font-size:clamp(.94rem,1.13vw,1.15rem)}
+html[lang=en] .section-title h2{margin-top:0}
+html[lang=en] .section-head{flex-wrap:wrap;gap:1rem}
+html[lang=en] .tile-title{font-size:clamp(1.05rem,1.7vw,1.72rem)}
+html[lang=en] .mobile-nav .menu-sub{display:flex;flex-wrap:wrap;gap:0 1rem}
+html[lang=en] .member-overview-actions{flex-wrap:wrap}
+@media(max-width:1149px){
+ .actions .top-nav{gap:1.1rem;margin-right:0}
+ .actions{gap:.12rem}
+}
+@media(max-width:690px){
+ html[lang=en] .faith-hero .faith-heading h1{font-size:clamp(1.86rem,8.8vw,3.32rem)}
+ html[lang=en] .tile-title{font-size:clamp(.82rem,3.6vw,1.1rem)}
+ html[lang=en] .tile-caption{flex-direction:column;gap:.36rem;justify-content:space-between}
+ html[lang=en] .tabs{gap:.54rem}
+ html[lang=en] .tabs a{padding-inline:0;font-size:.87rem}
+ html[lang=en] .ritual-card .ritual-art{left:0;width:100%}
+ html[lang=en] .prod-buy{grid-template-columns:1fr}
+}
+@media(max-width:550px), (max-width:760px) and (orientation:portrait){
+ html[lang=en] .hero-copy{padding-top:calc(var(--mast) + clamp(1.3rem,7vw,3rem))}
+ html[lang=en] .hero-title{flex-direction:column;font-size:clamp(2rem,9.3vw,3.45rem);line-height:1.02}
+ html[lang=en] .hero-title span:first-child::after{display:none}
+ html[lang=en] .hero-desc{max-width:22em;margin-top:.78rem;text-wrap:balance}
+ html[lang=en] .hero-sign{margin-bottom:.84rem}
+ html[lang=en] .hero-ctas{gap:.95rem}
+ html[lang=en] .hero-ctas .btn{padding-inline:.82rem;gap:.65rem}
+}
+@media(max-width:550px){
+ .mast .topline{display:flex;gap:0;padding-inline:2vw;--tap:min(10vw,44px)}
+ .mast .actions{display:contents}
+ .mast .tools{margin:0;min-width:0;width:var(--tap);padding-inline:0;flex:none}
+ .mast .menu-open{order:1}
+ .mast [data-open="search"]{order:2;margin-left:0}
+ .mast .language-switch{order:3}
+ .mast .wordmark{order:4;margin-inline:auto}
+ .mast [data-open="bag"]{order:5;margin-left:calc(var(--tap) * .7);margin-right:calc(var(--tap) * .3)}
+ .mast .member-link{order:6;margin-right:0}
+ html[lang=en] .entrance-inner strong{letter-spacing:0}
+ html[lang=en] .member-modes button{font-size:.87rem}
+}
+@media(max-width:410px){
+ html[lang=en] .tabs{display:grid;grid-template-columns:1fr 1fr;gap:.25rem .5rem}
+ html[lang=en] .tabs a{padding-block:.6rem}
+}
+@media(max-width:345px){
+ .mast .language-switch{padding-inline:2px}
+ .mast .wordmark .emblem{width:27px}
 }
 
 @media(prefers-reduced-motion:reduce){

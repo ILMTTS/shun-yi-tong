@@ -4,7 +4,11 @@ import {dirname, resolve, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'), web=join(root,'shun-yi-tong'), local=join(root,'shunyi-preview');
 mkdir(local,{recursive:true});
-copy(join(web,'assets'),join(local,'assets'),{recursive:true});
+// A preview open on Windows can keep unchanged fonts locked.
+copy(join(web,'assets'),join(local,'assets'),{recursive:true,filter:(from,to)=>{
+ if(!from.endsWith('.woff2'))return true;
+ try{return !read(from).equals(read(to))}catch{return true}
+}});
 const file=(name,data)=>{const dest=join(local,name);mkdir(dirname(dest),{recursive:true});write(dest,data,'utf8')};
 const readText=name=>read(join(web,name),'utf8');
 const resources=JSON.parse(readText('assets/search-index.json'));
@@ -26,7 +30,8 @@ for (const filename of pages){
    .replace(/href="\/(?!assets\/)([^"?#]*)([?#][^"]*)?"/g,(all,slug,post='')=>'href="'+prefix+slug+'index.html'+post+'"')
    .replaceAll('/assets/',prefix+'assets/')
    .replace('<body class=', '<body data-relative="'+prefix+'" class=')
-   .replace(/<track (.*?)>/g,()=>'<track kind="captions" src="data:text/vtt;base64,'+read(join(web,'assets/media/yat-nim.vtt')).toString('base64')+'" srclang="zh-Hant" label="繁體中文">');
+   .replace(/<track [^>]*>/g,tag=>tag.replace(/src="[^"]*\/media\/(yat-nim(?:-en)?\.vtt)"/,
+     (_match,name)=>'src="data:text/vtt;base64,'+read(join(web,'assets/media',name)).toString('base64')+'"'));
  file(filename,page);
 }
 console.log('Local preview created', pages.length, 'pages.');

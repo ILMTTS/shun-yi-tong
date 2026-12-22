@@ -61,6 +61,7 @@ function header(active){
  <nav class="top-nav department-nav" aria-label="主選單">${map(departments,([href,title])=>shopLink(active,href,title))}</nav>
  <div class="actions">
  <nav class="top-nav" aria-label="認識順意堂">${map(secondary,([href,title])=>shopLink(active,href,title))}</nav>
+ <button type="button" class="tools language-switch interactive" data-language-switch lang="en" aria-label="EN – Switch to English" title="English">EN</button>
  <button type="button" class="tools interactive" data-open="search" aria-label="搜尋選物及服務" aria-haspopup="dialog">${I('search')}</button>
  <button type="button" class="tools interactive" data-open="bag" aria-label="${savedLabel}" aria-haspopup="dialog">${I(savedIcon)}<span class="num" data-count hidden>0</span></button>
  <a href="/members/" class="tools member-link" data-member-link aria-label="會員中心"${active==='/members/'?' aria-current="page"':''}>${I('user')}<span class="member-indicator" hidden></span></a></div>
@@ -93,7 +94,7 @@ function dialogs(active,film){
  <a class="btn btn-solid" id="bag-wa" ${waAttrs()}>${I('contact')}WhatsApp 查詢清單</a>
  <button class="copy-btn" type="button" data-close>繼續選物</button></div>`}`)}
  ${film?`<dialog id="film" class="cinema" aria-label="順意堂一念隨身短片"><div class="film-inner">${closeBtn('關閉短片')}
- <video controls playsinline preload="none" poster="/assets/media/yat-nim-poster.webp" aria-label="一念隨身，十五秒短片"><source data-src="/assets/media/yat-nim.mp4" type="video/mp4"><track kind="captions" src="/assets/media/yat-nim.vtt" srclang="zh-Hant" label="繁體中文"></video>
+ <video controls playsinline preload="none" poster="/assets/media/yat-nim-poster.webp" aria-label="一念隨身，十五秒短片"><source data-src="/assets/media/yat-nim.mp4" type="video/mp4"><track kind="captions" src="/assets/media/yat-nim.vtt" srclang="zh-Hant" label="繁體中文"><track kind="captions" src="/assets/media/yat-nim-en.vtt" srclang="en" label="English"></video>
  </div></dialog>`:''}
  <div class="toast" role="status" aria-live="polite"></div>`
 }
@@ -129,12 +130,14 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=8" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=8">
+ <link rel="stylesheet" href="/assets/css/site.css?v=9">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=1">':''}
- <script src="/assets/scripts/load.js"></script>
+ <script src="/assets/scripts/load.js?v=9"></script>
+ <script src="/assets/scripts/english.js?v=9" defer></script>
+ <script src="/assets/scripts/language.js?v=9" defer></script>
  <script src="/assets/scripts/members.js?v=1" defer></script>
- <script src="/assets/scripts/site.js?v=8" defer></script>
- ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=1" defer></script>':''}
+ <script src="/assets/scripts/site.js?v=9" defer></script>
+ ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=2" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
 <body class="${home?'home':'inner'} ${kind}" id="top" data-page="${path==='404.html'?'':path}" data-phone="${txt(B.whatsapp)}" data-site-path="${prefix}" data-profile="${showcase?'pages':'template'}">
@@ -484,6 +487,7 @@ page('/members/','會員中心','/members/',crumb([],'會員中心')+
 page('/privacy/','私隱政策','',crumb([],'私隱政策')+intro('Privacy','私隱政策','這一頁說明順意堂網站如何處理'+savedLabel+'及聯絡資料。')+
  `<section class="shell section policy"><div>
  <h2>網站瀏覽與${savedLabel}</h2><p>網站可直接瀏覽。${savedLabel}存放於你正在使用的瀏覽器，可逐件移除，或清除瀏覽器的網站資料。</p>
+ <p>瀏覽器會記住你選擇的顯示語言。你可隨時在頁頂更改，或清除瀏覽器的網站資料以重設。</p>
  <h2 id="member-privacy">本機會員及活動紀錄</h2><p>會員使用自選暱稱及密碼。啟用活動紀錄後，網站會保存最近 2,000 筆操作及時間，包括登入與登出、瀏覽頁面、切換系列、篩選、收藏、使用搜尋及開啟結果、查看相片及短片、閱讀指南，以及點擊聯絡連結。搜尋字詞、表格輸入內容及 WhatsApp 對話不會加入紀錄。</p>
  <p>會員資料由你的瀏覽器加密保存，沒有雲端同步，店方亦沒有會員紀錄後台。登入金鑰暫存於目前分頁，登入有效期為 8 小時。請使用獨立密碼，在共用裝置用畢後登出。密碼無法重設。</p>
  <p>在會員中心可暫停、逐筆刪除或清空紀錄，也可刪除整個會員。清除瀏覽器網站資料或關閉私人瀏覽環境，可能會失去本機會員。會員收藏與訪客收藏分開保存，複製訪客收藏後，原有訪客清單仍會保留。</p>

@@ -32,7 +32,7 @@
   const deleteMember = byId('member-delete');
   const confirmPanel = byId('member-confirm');
   const pageSize = 25;
-  const calendar = new Intl.DateTimeFormat('zh-HK', {dateStyle:'long'});
+  window.addEventListener('shunyi:language',()=>{if(member.snapshot())renderHistory()});
   const clock = new Intl.DateTimeFormat('zh-HK', {hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const modeLabels = {signin:'登入', register:'建立本機會員', restore:'匯入加密備份'};
   const categories = {
@@ -137,6 +137,7 @@
   }
 
   function renderHistory() {
+    const calendar = new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en-GB':'zh-HK', {dateStyle:'long'});
     const events = member.events();
     const visited = new Set();
     for (const event of events) {
@@ -329,7 +330,7 @@
     const records = [['時間（UTC）', '活動', '詳細資料', '站內頁面'], ...member.events().map(event => [
       new Date(event.at).toISOString(), member.labels[event.type], event.subject, event.path,
     ])];
-    download('\uFEFF' + records.map(row => row.map(csvCell).join(',')).join('\r\n'), 'shun-yi-tong-activity.csv', 'text/csv;charset=utf-8');
+    download('\uFEFF' + records.map(row => row.map((v,i)=>csvCell(i<3?window.shunyiI18n.t(v):v)).join(',')).join('\r\n'), 'shun-yi-tong-activity.csv', 'text/csv;charset=utf-8');
     message(panelMessage, '活動紀錄已下載，可以用試算表開啟。');
   });
   exportBackup.addEventListener('click',async () => {

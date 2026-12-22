@@ -10,7 +10,8 @@
   const sitePath = url => document.body.dataset.sitePath + url;
   const member = window.shunyiMember;
   const route = document.body.dataset.page;
-  const title = route==='/' ? '順意堂首頁' : document.title.split('︱')[0].trim();
+  const {t,english,originalText,source,title:pageTitle} = window.shunyiI18n;
+  const title = route==='/' ? '順意堂首頁' : pageTitle.split('︱')[0].trim();
   const track = (...args) => member?.record(...args);
   const create = (tag, cls='', text='') => {
     const e = document.createElement(tag);
@@ -83,7 +84,8 @@
     if(!route || route==='/members/')return;
     const target = document.getElementById(location.hash.slice(1));
     const detail = target?.matches('.pair-card, .ritual-example, .faq-list details') ? target : null;
-    const subject = detail?.querySelector('h3,summary')?.textContent.trim() || title;
+    const heading=detail?.querySelector('h3,summary');
+    const subject=heading?originalText(heading):title;
     track('visit',subject,route+(detail?'#'+detail.id:''));
   }
   Promise.resolve(member?.ready).then(()=>{
@@ -151,7 +153,7 @@
     const text=b.dataset.copy;
     if(b.dataset.busy)return;
     b.dataset.busy="1";
-    const original=[...b.childNodes].map(n=>n.cloneNode(true));
+    const original=[...b.childNodes];
     try {await navigator.clipboard.writeText(text);b.textContent='電話號碼已複製';track('copy','順意堂','/contact/')}
     catch {b.textContent=text+'（長按或選取以複製）';const r=document.createRange();r.selectNodeContents(b);window.getSelection()?.removeAllRanges();window.getSelection()?.addRange(r)}
     setTimeout(()=>{b.replaceChildren(...original);delete b.dataset.busy},3200);
@@ -239,13 +241,21 @@
     }
     box.replaceChildren(...selected.map(r=>result(r,true)));
     if(!showcase){
-      const list=selected.map((r,i)=>(i+1)+'. '+r.type+' ｜ '+r.title).join('\n');
-      $('#bag-wa').href=target('順意堂你好，我想了解以下選物的結緣價、實物相及供應情況。\n\n'+list+'\n\n謝謝。');
+      const list=selected.map((r,i)=>(i+1)+'. '+t(r.type)+' ｜ '+t(r.title)).join('\n');
+      $('#bag-wa').href=target(document.documentElement.lang==='en'?
+        'Hello Shun Yi Tong, could you send prices, photos and availability for the following pieces?\n\n'+list+'\n\nThank you.':
+        '順意堂你好，我想了解以下選物的結緣價、實物相及供應情況。\n\n'+list+'\n\n謝謝。');
     }
     foot.hidden=false;
   }
 
   const clean = value=>value.normalize('NFKC').toLowerCase().replace(/[·・\s\-，。、《》]/g,'');
+  const categoryNames = {
+    '香水':['perfume','perfumes','fragrance','scent'],
+    '佛牌':['amulet','Buddhist amulet','pendant'],
+    '水晶手鏈':['crystal','crystal bracelet','bracelet','bracelets'],
+  };
+  const types = r=>[r.type,english(r.type),...(categoryNames[r.type]||[])];
   const syn = text=>text.replace(/链|鍊/g,'鏈').replace(/发/g,'髮').replace(/开/g,'開').replace(/护/g,'護').replace(/黄/g,'黃').replace(/静/g,'靜').replace(/驱/g,'驅').replace(/净/g,'淨').replace(/缘/g,'緣').replace(/疗/g,'療').replace(/医/g,'醫').replace(/帅/g,'帥').replace(/天篷/g,'天蓬').replace(/钱包|購物車/g,'清單');
   function resultGroup(record) {
     if(record.to.startsWith('/products/'))return '產品系列';
@@ -266,13 +276,15 @@
       .sort((a,b)=>Number(a.id==='tianpeng')-Number(b.id==='tianpeng'));
     else {
       matches=list.filter(r=>{
-        const full=syn(clean([r.type,r.title,r.short,...r.terms].join(' ')));
+        const terms=[r.title,r.short,...r.terms].flatMap(v=>[v,english(v)]);
+        const full=syn(clean([r.id,...types(r),...terms].join(' ')));
         return words.every(w=>full.includes(w));
       });
       const score = item => {
-        const exactType=syn(clean(item.type))===words.join('');
-        const inName=syn(clean(item.title)).includes(words[0]);
-        const direct=syn(clean(item.title))===words.join('');
+        const exactType=types(item).some(v=>syn(clean(v))===words.join(''));
+        const names=[item.title,english(item.title)].map(v=>syn(clean(v)));
+        const inName=names.some(v=>v.includes(words[0]));
+        const direct=names.includes(words.join(''));
         return (direct?10:0)+(exactType?6:0)+(inName?4:0)+(item.to.startsWith('/guide/')?0:2);
       };
       matches.sort((a,b)=>score(b)-score(a));
@@ -304,7 +316,7 @@
     if(e.key==='Escape'){e.preventDefault();search.close()}
     if(e.key==='Enter')$('#search-results .result-link')?.click();
   });
-  $$('[data-query]').forEach(b=>b.addEventListener('click',()=>{form.value=b.dataset.query;form.focus();renderSearch()}));
+  $$('[data-query]').forEach(b=>b.addEventListener('click',()=>{form.value=t(b.dataset.query);form.focus();renderSearch()}));
 
   const catalog=$('#catalog');
   if(catalog) {
@@ -375,7 +387,7 @@
     }));
     [...filters,$('[data-reset]',catalog)].forEach(b=>b.addEventListener('click',()=>{
       updateFilter('wish',b.dataset.filter||'');
-      track('filter',b.dataset.filter?b.textContent.trim():'全部心願',filterPath());
+      track('filter',b.dataset.filter?originalText(b):'全部心願',filterPath());
       if('reset' in b.dataset)(resultPanel.hidden?seriesButtons[0]:filters[0]).focus();
     }));
   }
@@ -393,7 +405,7 @@
     filters.forEach(b=>b.addEventListener('click',()=>{
       const key=b.dataset.occasionFilter;
       filterOccasion(key);
-      track('pairing',b.textContent.trim(),route+(key?'?occasion='+key:''));
+      track('pairing',originalText(b),route+(key?'?occasion='+key:''));
     }));
     window.addEventListener('hashchange',()=>{
       const card=document.getElementById(location.hash.slice(1));
@@ -462,7 +474,7 @@
       });
       hero.dataset.active=String(active);
       if(manual){
-        const series=$('.hero-sign span',slides[active]).textContent;
+        const series=originalText($('.hero-sign span',slides[active]));
         $('#slide-status').textContent='第 '+(active+1)+' 個系列，'+series;
         track('slide',series);
       }
@@ -548,11 +560,11 @@
       if(log)track(!absolute && by===0?'zoom':'photo',title+' · 第 '+(selected+1)+' 張',route+'?photo='+(selected+1));
       main.srcset=src.srcset;
       main.src=src.src;
-      main.alt=src.alt;
+      main.alt=source(src,'alt');
       thumbs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
       if(zoom.open){
         big.src=src.srcset.split(',').at(-1).trim().split(/\s/)[0];
-        big.alt=src.alt;
+        big.alt=source(src,'alt');
         $('#image-count').textContent=(selected+1)+' / '+thumbs.length;
       }
     }
@@ -593,7 +605,7 @@
   $$('.fold:not(.member-manage) summary').forEach(summary=>{
     summary.addEventListener('click',()=>{
       const detail=summary.parentElement;
-      track(detail.open?'details':'faq',summary.textContent.trim(),route+(detail.id?'#'+detail.id:''));
+      track(detail.open?'details':'faq',originalText(summary),route+(detail.id?'#'+detail.id:''));
     });
   });
   let navigating=false;
@@ -605,19 +617,20 @@
     if(a.dataset.wishLink || a.classList.contains('pair-link')){
       const wish=new URL(a.href).searchParams.get('wish');
       if(a.dataset.wishLink && validId(wish))track('filter',a.dataset.wishLink,'/collection/?wish='+wish);
-      if(a.classList.contains('pair-link')&&validId(a.hash.slice(1)))track('example',$('h3',a).textContent.trim(),'/examples/'+a.hash);
+      if(a.classList.contains('pair-link')&&validId(a.hash.slice(1)))track('example',originalText($('h3',a)),'/examples/'+a.hash);
     }
-    if(a.closest('.tabs'))track('series',a.textContent.trim(),a.dataset.categoryPath||'/collection/');
+    if(a.closest('.tabs'))track('series',originalText(a),a.dataset.categoryPath||'/collection/');
     if(a.hash && a.pathname===location.pathname && a.search===location.search){
       if(a.hash==='#catalog'||a.hash==='#rituals')track('visit',a.hash==='#catalog'?'產品系列':'祈福服務',route+a.hash);
       const question=document.getElementById(a.hash.slice(1));
-      if(question?.matches('.faq-list details'))track('faq',$('summary',question).textContent.trim(),route+a.hash);
+      if(question?.matches('.faq-list details'))track('faq',originalText($('summary',question)),route+a.hash);
       return;
     }
     const example = a.hash.match(/^#ritual-example-[1-9]\d?$/);
     if (example && a.origin===location.origin && a.pathname.includes('/services/')) {
       const service=a.pathname.match(/\/services\/[a-z0-9-]+(?=\/)/)?.[0];
-      const subject=a.closest('.example-service')?.querySelector('h3')?.textContent.trim();
+      const heading=a.closest('.example-service')?.querySelector('h3');
+      const subject=heading&&originalText(heading);
       if(service && subject)track('example',subject,service+'/'+example[0]);
     }
     // Finish queued local writes before the current document is destroyed.
