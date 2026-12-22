@@ -20,6 +20,20 @@ for(const [name,digest] of Object.entries(originals)){
   if(publish[key]&&createHash('sha256').update(publish[key]).digest('hex')===digest)
     publish[key]=read(join(src,'export-photos',name));
 }
+// The downloadable site and editor use fixed-weight subsets to fit the 10 MB cap.
+const variableFonts={
+  'ming.woff2':'ddd919c408b036b391bb0163698a6b2f8e86dc53040de54003f8e22719c98052',
+  'ming-sc.woff2':'0724adba821f95ba007217691e61cb0ac81b4f269221912ea4ea77dd3e9d4c5d'
+};
+for(const [name,digest] of Object.entries(variableFonts)){
+  const key='assets/fonts/'+name;
+  if(!publish[key]||createHash('sha256').update(publish[key]).digest('hex')!==digest)continue;
+  publish[key]=read(join(src,'export-fonts',name));
+  const css='assets/css/site.css';
+  publish[css]=Buffer.from(publish[css].toString().split('\n').map(line=>
+    line.startsWith('@font-face')&&line.includes('/'+name+'?') ? line.replace('font-weight:350 800','font-weight:450') : line
+  ).join('\n'));
+}
 const packed=zip.zipSync(publish,{level:6});
 if(packed.length>=10_000_000)throw Error('ZIP must be less than 10 MB. Reduce media size before exporting.');
 write(join(root,'shun-yi-tong.zip'),packed);

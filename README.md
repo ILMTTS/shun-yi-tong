@@ -81,4 +81,4 @@ PowerShell
     node shunyi-source/package.mjs
     node shunyi-source/offline.mjs
 
-Noto Serif TC 與 Cinzel 的字型授權存於 docs/assets/fonts。新字若超出字型子集，網站會使用後備中文字型。
+繁體使用 Noto Serif TC，簡體使用 Noto Serif SC。ZIP 及編輯器匯出版採用固定字重以縮小檔案。兩款中文字型及 Cinzel 的授權存於 docs/assets/fonts。新字若超出字型子集，網站會使用後備中文字型。
