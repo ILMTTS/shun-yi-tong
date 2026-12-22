@@ -1,4 +1,10 @@
 window.shunyiEnglish = {
+  "行善與積德": "Everyday kindness",
+  "為甚麼祈福後仍覺得「不靈」？": "Why does it feel as though my prayers have gone unanswered?",
+  "順意堂相信，祈求天蓬元帥庇佑，也要從自己做起，先行善、改過，日積月累，廣結善緣。": "At Shun Yi Tong, we believe that asking Marshal Tianpeng for protection begins with our own actions. We can start by doing good and making amends. Over time, these acts of kindness strengthen our ties with others.",
+  "民間信仰裏常說「業障隨身」。過去說過的話、做過的事，影響可能延續至今。譬如一句重話傷了家人的心，即使誠心祈求家庭和睦，彼此的心結也需要時間解開。": "In folk belief, people sometimes speak of carrying the burdens of past karma. Our words and actions can still affect us today. If a harsh remark hurt someone in the family, it may take time to heal that hurt, however sincerely we pray for harmony at home.",
+  "今天就可以先做一件好事。若曾傷人，主動說聲對不起，耐心聽對方說完，往後也留心自己的語氣。見到身邊有人為難，就在能力所及的範圍內幫一把。": "Start with one good deed today. If you have hurt someone, offer a sincere apology, hear them out and take care with your tone next time. If someone is struggling, lend a hand in whatever way you can.",
+  "心願尚未實現，原因可以很多，毋須認定是自己業障深重。行善貴在真心與持之以恆，沒有人能保證做多少件好事，心願便一定會實現。": "A wish may go unfulfilled for many reasons. You needn’t blame yourself or assume you carry a heavy karmic burden. What matters is practising kindness sincerely and consistently. No number of good deeds can guarantee a particular outcome.",
   "瀏覽器會記住你選擇的顯示語言。你可隨時在頁頂更改，或清除瀏覽器的網站資料以重設。": "Your browser remembers your language choice. Change it at the top of any page or clear site data to reset it.",
   "順意堂尊奉天蓬元帥。探索水晶手鏈、香水與佛牌承載的庇佑與力量，認識物品開光、淨宅祈安及安康祈福。": "Shun Yi Tong honours Marshal Tianpeng. Discover crystal bracelets, fragrances and amulets, and explore our consecration, home blessing and wellbeing ceremonies.",
   "從清晨出門到新居入伙，探索水晶手鏈、香水、佛牌的生活配搭，並閱讀開光、淨宅與安康祈福的虛構情境。": "From a morning routine to a new home, explore bracelet, fragrance and amulet pairings and illustrative stories about our three blessings.",

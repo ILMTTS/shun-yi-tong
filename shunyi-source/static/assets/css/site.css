@@ -340,8 +340,16 @@ html:not(.js) .home .mast{margin-bottom:0;background:var(--deep)}
 .fold summary:hover{color:var(--honey)}
 .fold summary svg{height:17px;width:17px;color:var(--honey);transition:transform .3s var(--ease)}
 .fold[open] summary svg{transform:rotate(45deg)}
+.fold summary svg{margin-right:5px;flex-shrink:0}
 .fold>div{padding:0 .2rem 1rem;color:var(--text);font-size:.92rem;line-height:1.8}
 .fold>div p+p{margin-top:.62rem}
+.practice-note{display:grid;grid-template-columns:1fr 1.6fr;gap:clamp(2rem,6vw,6rem);max-width:1360px;padding-block:var(--section)}
+.practice-note h2{font-size:clamp(1.55rem,2.35vw,2.45rem);line-height:1.5;margin-top:.45em;text-wrap:balance}
+.practice-note+.faith-questions{border-top:1px solid var(--border)}
+.ritual-text .faq-list+.btn{margin-top:1.4rem}
+@media(max-width:790px){
+ .practice-note{grid-template-columns:1fr;gap:1rem}
+}
 
 .inquiry-band{background:#24483e;color:#fff1dc}
 .inquiry-band .shell{display:flex;align-items:center;justify-content:space-between;gap:1.3rem;padding-block:clamp(2rem,3.75vw,3.7rem)}
