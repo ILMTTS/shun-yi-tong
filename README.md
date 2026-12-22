@@ -2,9 +2,9 @@
 
 [繁體中文](https://ilmtts.github.io/shun-yi-tong/?lang=zh) · [English](https://ilmtts.github.io/shun-yi-tong/?lang=en)
 
-按頁頂「EN」或「中文」即可切換語言，瀏覽器會記住選擇。搜尋支援中文和英文，切換時保留目前頁面、篩選及收藏。
+按頁頂「EN」或「中文」即可切換語言，手機選單右上方亦可按「English」或「中文」。站內連結和另開的分頁會保留所選語言。搜尋支援中文和英文，切換時保留目前頁面、篩選及收藏。
 
-Use **EN** or **中文** at the top of any page to switch languages. Your browser remembers your choice. You can search in either language.
+Use **EN** or **中文** at the top of any page to switch languages. The mobile menu also has a language switch. Links keep your language when you open a new tab. You can search in either language.
 
 順意堂尊奉天蓬元帥，相信每一件產品都承載元帥賦予的庇佑與力量。手鏈系列為「一念・隨身 | YAT NIM」，品牌聯絡為 WhatsApp +852 6272 8891。
 

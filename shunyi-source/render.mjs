@@ -53,6 +53,7 @@ function logo(active){
 const departments=[['/collection/','產品系列'],['/services/','祈福服務'],[faithPath,faithName]];
 const secondary=[['/about/','關於順意堂'],['/guide/','結緣指南']];
 const navigation=[['/','首頁'],...departments,['/examples/','配搭範例'],...secondary];
+const languageSwitch='<button type="button" class="tools language-switch interactive" data-language-switch lang="en" aria-label="EN – Switch to English" title="English">EN</button>';
 function header(active){
  return `<a class="skip" href="#main">跳至主要內容</a>
  <header class="mast"><div class="topline shell">
@@ -61,7 +62,7 @@ function header(active){
  <nav class="top-nav department-nav" aria-label="主選單">${map(departments,([href,title])=>shopLink(active,href,title))}</nav>
  <div class="actions">
  <nav class="top-nav" aria-label="認識順意堂">${map(secondary,([href,title])=>shopLink(active,href,title))}</nav>
- <button type="button" class="tools language-switch interactive" data-language-switch lang="en" aria-label="EN – Switch to English" title="English">EN</button>
+ ${languageSwitch}
  <button type="button" class="tools interactive" data-open="search" aria-label="搜尋選物及服務" aria-haspopup="dialog">${I('search')}</button>
  <button type="button" class="tools interactive" data-open="bag" aria-label="${savedLabel}" aria-haspopup="dialog">${I(savedIcon)}<span class="num" data-count hidden>0</span></button>
  <a href="/members/" class="tools member-link" data-member-link aria-label="會員中心"${active==='/members/'?' aria-current="page"':''}>${I('user')}<span class="member-indicator" hidden></span></a></div>
@@ -77,7 +78,7 @@ const sideContact=()=>`<div class="contact-card">
  <p>亦可用手機掃描二維碼${showcase?'':'<br>訊息可在送出前更改。'}</p></div>
  </div>`;
 const closeBtn=(label='關閉')=>`<button type="button" class="tools close" data-close aria-label="${label}">${I('close')}</button>`;
-const drawer=(id,title,content,cls='')=>`<dialog id="${id}" class="drawer ${cls}" aria-labelledby="${id}-title"><div class="dialog-body"><div class="dialog-title"><h2 id="${id}-title">${title}</h2>${closeBtn()}</div>${content}</div></dialog>`;
+const drawer=(id,title,content,cls='')=>`<dialog id="${id}" class="drawer ${cls}" aria-labelledby="${id}-title"><div class="dialog-body"><div class="dialog-title"><h2 id="${id}-title">${title}</h2>${id==='menu'?languageSwitch:''}${closeBtn()}</div>${content}</div></dialog>`;
 const searchPrompt=`<div class="search-entry">${I('search')}<input type="search" id="keyword" enterkeyhint="search" maxlength="60" placeholder="搜尋水晶、香水、佛牌或服務" autocomplete="off" aria-label="輸入搜尋字詞"></div>
  <div class="suggestion"><span>常用搜尋</span>${map([F.name,'金髮晶','檀香','開光'],x=>`<button type="button" data-query="${txt(x)}">${txt(x)}</button>`)}</div>
  <div id="search-results" aria-live="polite"></div>`;
@@ -130,11 +131,11 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=8" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=9">
+ <link rel="stylesheet" href="/assets/css/site.css?v=10">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=1">':''}
- <script src="/assets/scripts/load.js?v=9"></script>
+ <script src="/assets/scripts/load.js?v=10"></script>
  <script src="/assets/scripts/english.js?v=9" defer></script>
- <script src="/assets/scripts/language.js?v=9" defer></script>
+ <script src="/assets/scripts/language.js?v=10" defer></script>
  <script src="/assets/scripts/members.js?v=1" defer></script>
  <script src="/assets/scripts/site.js?v=9" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=2" defer></script>':''}

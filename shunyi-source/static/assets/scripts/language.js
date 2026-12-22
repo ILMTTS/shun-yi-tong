@@ -5,7 +5,8 @@
   const words = window.shunyiEnglish;
   const {key, initial} = window.shunyiLanguage;
   const root = document.documentElement;
-  const button = document.querySelector('[data-language-switch]');
+  const buttons = document.querySelectorAll('[data-language-switch]');
+  const base = new URL(document.body.dataset.relative || document.body.dataset.sitePath+'/', location.href);
   const title = document.title;
   const locale = document.querySelector('[property="og:locale"]');
   const videos = document.querySelectorAll('video');
@@ -71,18 +72,36 @@
     if(attr)node.setAttribute(attr,output);
     else node.data=output;
   }
+  // Update actual URLs so copy, long press and new tabs also carry the language.
+  function localizeLink(a) {
+    if(!a.hasAttribute('href') || a.hasAttribute('download') || a.getAttribute('href').startsWith('#'))return;
+    if(a.protocol!==base.protocol || a.origin!==base.origin || !a.pathname.startsWith(base.pathname) ||
+       !/(?:\/|\/index\.html)$/.test(a.pathname))return;
+    const url=new URL(a.href);
+    const lang=en?'en':'zh';
+    if(url.searchParams.get('lang')===lang)return;
+    url.searchParams.set('lang',lang);
+    a.href=url.href;
+  }
   function visit(node) {
     if(node.nodeType===Node.TEXT_NODE) {
       if(!node.parentElement?.closest(ignore))update(node);
       return;
     }
     if(node.nodeType!==Node.ELEMENT_NODE || node.closest(ignore))return;
+    if(node instanceof HTMLAnchorElement)localizeLink(node);
     for(const attr of attrs) if(node.hasAttribute(attr))update(node,attr);
     node.childNodes.forEach(visit);
   }
   const observer=new MutationObserver(changes=>{
     for(const change of changes){
-      if(change.type==='childList')change.addedNodes.forEach(visit);
+      if(change.type==='childList')change.addedNodes.forEach(node=>{
+        if(en)visit(node);
+        else if(node.nodeType===Node.ELEMENT_NODE){
+          if(node instanceof HTMLAnchorElement)localizeLink(node);
+          node.querySelectorAll('a[href]').forEach(localizeLink);
+        }
+      });
       else if(change.type==='attributes'){
         if(!change.target.closest(ignore))update(change.target,change.attributeName);
       } else visit(change.target);
@@ -101,10 +120,12 @@
     }
     observer.disconnect();
     root.lang=en?'en':'zh-Hant-HK';
-    button.textContent=en?'中文':'EN';
-    button.lang=en?'zh-Hant-HK':'en';
-    button.title=en?'繁體中文':'English';
-    button.setAttribute('aria-label',en?'切換至繁體中文':'EN – Switch to English');
+    for(const button of buttons){
+      button.textContent=en?'中文':button.closest('#menu')?'English':'EN';
+      button.lang=en?'zh-Hant-HK':'en';
+      button.title=en?'繁體中文':'English';
+      button.setAttribute('aria-label',en?'切換至繁體中文':'EN – Switch to English');
+    }
     document.title=t(title);
     if(locale)locale.content=en?'en_HK':'zh_HK';
     meta.forEach(el=>update(el,'content'));
@@ -116,35 +137,35 @@
     }
     videos.forEach(captions);
     root.classList.remove('translating');
-    if(en)observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributeFilter:attrs});
+    observer.observe(document.body,en?{subtree:true,childList:true,characterData:true,attributeFilter:attrs}:{subtree:true,childList:true});
     window.dispatchEvent(new Event('shunyi:language'));
   }
   function originalText(el){
     return [...el.childNodes].map(n=>n.nodeType===Node.TEXT_NODE?source(n):originalText(n)).join('').trim();
   }
   window.shunyiI18n={t,english,originalText,source,title};
-  select(initial);
-  button.addEventListener('click',()=>{
-    const lang=en?'zh':'en';
+  function syncAddress(lang) {
     const url=new URL(location.href);
+    if(url.searchParams.get('lang')===lang)return;
     url.searchParams.set('lang',lang);
     try{history.replaceState(history.state,'',url);}catch{/* file previews may restrict changes to the address */}
+  }
+  select(initial);
+  if(new URL(location.href).searchParams.has('lang'))syncAddress(initial);
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    const lang=en?'zh':'en';
+    syncAddress(lang);
     select(lang);
-  });
-  // Carry the selection across separate local files and browsers blocking storage.
-  document.addEventListener('click',event=>{
-    if(stored && location.protocol!=='file:')return;
-    const a=event.target.closest('a[href]');
-    if(!a || a.origin!==location.origin || a.protocol!==location.protocol || a.hasAttribute('download') || a.getAttribute('href').startsWith('#'))return;
-    const url=new URL(a.href);
-    url.searchParams.set('lang',en?'en':'zh');
-    a.href=url.href;
-  },true);
+  }));
+  window.addEventListener('popstate',()=>syncAddress(en?'en':'zh'));
   window.addEventListener('pageshow',event=>{
     if(!event.persisted || !stored)return;
     try{
       const lang=localStorage.getItem(key);
-      if(lang && (lang==='en')!==en)select(lang,false);
+      if(lang && (lang==='en')!==en){
+        syncAddress(lang);
+        select(lang,false);
+      }
     }catch{}
   });
 })();
