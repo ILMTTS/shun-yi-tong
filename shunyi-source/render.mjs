@@ -53,7 +53,7 @@ function logo(active){
 const departments=[['/collection/','產品系列'],['/services/','祈福服務'],[faithPath,faithName]];
 const secondary=[['/about/','關於順意堂'],['/guide/','結緣指南']];
 const navigation=[['/','首頁'],...departments,['/examples/','配搭範例'],...secondary];
-const languageSwitch='<button type="button" class="tools language-switch interactive" data-language-switch lang="en" aria-label="EN – Switch to English" title="English">EN</button>';
+const languageSwitch='<button type="button" class="tools language-switch interactive" data-language-switch aria-label="選擇語言" aria-haspopup="dialog" aria-controls="languages"><img src="/assets/icons/flag-hk.svg" alt="" width="24" height="18"><span>繁體中文</span></button>';
 function header(active){
  return `<a class="skip" href="#main">跳至主要內容</a>
  <header class="mast"><div class="topline shell">
@@ -131,14 +131,15 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=8" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=11">
+ <link rel="stylesheet" href="/assets/css/site.css?v=12">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=1">':''}
- <script src="/assets/scripts/load.js?v=10"></script>
- <script src="/assets/scripts/english.js?v=11" defer></script>
- <script src="/assets/scripts/language.js?v=10" defer></script>
+ <script src="/assets/scripts/load.js?v=12"></script>
+ <script src="/assets/scripts/english.js?v=12" defer></script>
+ <script src="/assets/scripts/translations.js?v=12" defer></script>
+ <script src="/assets/scripts/language.js?v=12" defer></script>
  <script src="/assets/scripts/members.js?v=1" defer></script>
- <script src="/assets/scripts/site.js?v=11" defer></script>
- ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=2" defer></script>':''}
+ <script src="/assets/scripts/site.js?v=12" defer></script>
+ ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=12" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
 <body class="${home?'home':'inner'} ${kind}" id="top" data-page="${path==='404.html'?'':path}" data-phone="${txt(B.whatsapp)}" data-site-path="${prefix}" data-profile="${showcase?'pages':'template'}">
@@ -147,6 +148,10 @@ ${header(active)}
 <main id="main" tabindex="-1">${inner}</main>
 ${footer()}
 ${dialogs(active,film)}
+<dialog id="languages" translate="no" aria-labelledby="language-title"><div class="language-body">
+ <div class="dialog-title"><h2 id="language-title">選擇語言</h2>${closeBtn()}</div>
+ <div class="language-options"></div>
+</div></dialog>
 </body>
 </html>`;
  if(!noindex)urls.push(path);

@@ -137,7 +137,7 @@
   }
 
   function renderHistory() {
-    const calendar = new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en-GB':'zh-HK', {dateStyle:'long'});
+    const calendar = new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en-GB':document.documentElement.lang, {dateStyle:'long'});
     const events = member.events();
     const visited = new Set();
     for (const event of events) {

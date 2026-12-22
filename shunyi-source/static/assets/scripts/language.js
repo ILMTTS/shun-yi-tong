@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const words = window.shunyiEnglish;
-  const {key, initial} = window.shunyiLanguage;
+  const {key, initial, languages, resolve} = window.shunyiLanguage;
   const root = document.documentElement;
   const buttons = document.querySelectorAll('[data-language-switch]');
   const base = new URL(document.body.dataset.relative || document.body.dataset.sitePath+'/', location.href);
@@ -13,7 +13,49 @@
   const meta = [...document.querySelectorAll('meta[name="description"],meta[property="og:title"],meta[property="og:description"],meta[property="og:site_name"]')];
   const messages = [...document.querySelectorAll('a[href^="https://wa.me/"][href*="?text="]:not(#bag-wa)')].map(a=>[a,a.href]);
   const blessing='我們相信，順意堂每一件產品，都承載天蓬元帥賦予的庇佑與力量。';
-  let en=false, stored=false;
+  const translations=window.shunyiTranslations;
+  const positions=new Map(translations.keys.map((key,i)=>[key,i]));
+  const picker=document.querySelector('#languages');
+  const options=picker.querySelector('.language-options');
+  const flag=code=>new URL('assets/icons/flag-'+code+'.svg',base).href;
+  let current='zh', translated=false, stored=false;
+  const simplified={Results:'结果',Pieces:'款',Pairings:'组',Activities:'活动',Photo:'照片',Delete:'删除',Image:'图片',
+    'Add to favourites':'加入收藏','Remove from favourites':'取消收藏','Add to my list':'加入清单','Remove from my list':'移出清单',
+    'Added to favourites':'已加入收藏','Removed from favourites':'已取消收藏','Added to my list':'已加入清单','Removed from my list':'已移出清单',
+    'Remove from list':'从清单移除','Saved only on this page.':'仅在本页保留','Saved a favourite':'已加入收藏','Enlarge image':'放大图片','Press and hold or select to copy':'长按或选取以复制'};
+  const ui=key=>(current==='zh-CN'?simplified:translations[current+'-ui'])?.[key]||key;
+  function t(value){
+    if(current==='zh'||!value)return value;
+    if(current==='en')return english(value);
+    if(positions.has(value))return translations[current][positions.get(value)];
+    if(!/[一-鿿。]/.test(value))return value;
+    if(value.endsWith(blessing))return t(value.slice(0,-blessing.length).trim())+' '+t(blessing);
+    if(value.endsWith(' ︱ 順意堂'))return t(value.split(' ︱ ')[0])+' | '+t('順意堂');
+    if(value.includes(' · '))return value.split(' · ').map(t).join(' · ');
+    let m;
+    if((m=value.match(/^共 (\d+) (款|組|筆活動|筆符合條件)$/))){
+      const type={'款':'Pieces','組':'Pairings','筆活動':'Activities','筆符合條件':'Results'}[m[2]];
+      return current==='zh-CN'?'共 '+m[1]+' '+ui(type):ui(type)+' · '+m[1];
+    }
+    if((m=value.match(/^找到 (\d+) 個結果$/)))return ui('Results')+' · '+m[1];
+    if((m=value.match(/^(\d+) 款$/)))return ui('Pieces')+' · '+m[1];
+    if((m=value.match(/^(收藏清單|結緣清單)，共 (\d+) 款$/)))return t(m[1])+' · '+m[2];
+    if((m=value.match(/^(已)?(加入|從)(收藏清單|結緣清單)(?:移除)?(?:，(.*))?$/))){
+      const add=m[2]==='加入';
+      const verb=m[1]?(add?'Added to ':'Removed from '):(add?'Add to ':'Remove from ');
+      return ui(verb+(m[3]==='收藏清單'?'favourites':'my list'))+(m[4]?' · '+(m[1]?ui('Saved only on this page.'):t(m[4])):'');
+    }
+    if((m=value.match(/^從清單移除(.+)$/)))return ui('Remove from list')+' · '+t(m[1]);
+    if((m=value.match(/^(?:款式示意，)?放大(.+)圖片$/)))return ui('Enlarge image')+' · '+t(m[1]);
+    if((m=value.match(/^(.+)大圖$/)))return ui('Image')+' · '+t(m[1]);
+    if((m=value.match(/^第 (\d+) 個系列，(.+)$/)))return m[1]+' · '+t(m[2]);
+    if((m=value.match(/^第 (\d+) 張$/)))return ui('Photo')+' '+m[1];
+    if((m=value.match(/^(展開|收起)(.+)$/)))return t(m[1])+' '+t(m[2]);
+    if((m=value.match(/^刪除 (\S+) (.+) 的紀錄$/)))return ui('Delete')+' · '+t(m[2])+' '+m[1];
+    if((m=value.match(/^(\d\d:\d\d)　(.+)$/)))return m[1]+' '+t(m[2]);
+    if((m=value.match(/^(.+)（長按或選取以複製）$/)))return m[1]+' ('+ui('Press and hold or select to copy')+')';
+    return english(value);
+  }
 
   function english(value) {
     if (!value || !/[一-鿿。]/.test(value)) return value;
@@ -49,7 +91,7 @@
     if ((m=value.match(/^(.+)（長按或選取以複製）$/))) return m[1]+' (press and hold or select to copy)';
     return value;
   }
-  const t = s=>en?english(s):s;
+
   const originals=new WeakMap();
   const attrs=['aria-label','aria-roledescription','alt','placeholder','title'];
   const ignore='script,style,svg,noscript,textarea,.wordmark .zh,#member-display-name,[translate="no"],[data-language-switch]';
@@ -61,10 +103,10 @@
   function update(node,attr='') {
     const input=source(node,attr);
     if(!input)return;
-    const output=en?input.replace(/^(\s*)([\s\S]*?)(\s*)$/,(_,a,v,b)=>{
-      if(v==='加入收藏' && node.parentElement?.classList.contains('member-event-type'))return 'Saved a favourite';
-      if(v==='私隱政策' && node.parentElement?.hostname==='www.whatsapp.com')return 'privacy policy';
-      return a+english(v)+b;
+    const output=translated?input.replace(/^(\s*)([\s\S]*?)(\s*)$/,(_,a,v,b)=>{
+      if(v==='加入收藏' && node.parentElement?.classList.contains('member-event-type'))return ui('Saved a favourite');
+      if(current==='en' && v==='私隱政策' && node.parentElement?.hostname==='www.whatsapp.com')return 'privacy policy';
+      return a+t(v)+b;
     }):input;
     if(output===(attr?node.getAttribute(attr):node.data))return;
     if(!originals.has(node)) originals.set(node,new Map());
@@ -78,7 +120,7 @@
     if(a.protocol!==base.protocol || a.origin!==base.origin || !a.pathname.startsWith(base.pathname) ||
        !/(?:\/|\/index\.html)$/.test(a.pathname))return;
     const url=new URL(a.href);
-    const lang=en?'en':'zh';
+    const lang=current;
     if(url.searchParams.get('lang')===lang)return;
     url.searchParams.set('lang',lang);
     a.href=url.href;
@@ -96,7 +138,7 @@
   const observer=new MutationObserver(changes=>{
     for(const change of changes){
       if(change.type==='childList')change.addedNodes.forEach(node=>{
-        if(en)visit(node);
+        if(translated)visit(node);
         else if(node.nodeType===Node.ELEMENT_NODE){
           if(node instanceof HTMLAnchorElement)localizeLink(node);
           node.querySelectorAll('a[href]').forEach(localizeLink);
@@ -107,11 +149,37 @@
       } else visit(change.target);
     }
   });
+  for(const [code,tag,region,name] of languages){
+    const option=document.createElement('button');
+    option.type='button';
+    option.dataset.language=code;
+    option.lang=tag;
+    const img=new Image(28,21);
+    img.src=flag(region);
+    img.alt='';
+    option.append(img,document.createTextNode(name));
+    options.append(option);
+  }
+  for(const video of videos){
+    const source=video.querySelector('track[srclang=en]');
+    if(!source)continue;
+    for(const [code,tag,,name] of languages){
+      if(code==='zh'||code==='en')continue;
+      const track=document.createElement('track');
+      track.kind='captions';
+      track.label=name;
+      track.srclang=tag;
+      track.src=window.shunyiCaptionData?.[code]||new URL('assets/media/yat-nim-'+code+'.vtt',base).href;
+      video.append(track);
+    }
+  }
   function captions(video) {
-    for(const track of video.textTracks)track.mode=en&&track.language==='en'?'showing':'disabled';
+    for(const track of video.textTracks)track.mode=translated&&track.language===root.lang?'showing':'disabled';
   }
   function select(lang,save=true) {
-    en=lang==='en';
+    current=lang;
+    translated=current!=='zh';
+    const [,tag,region,name,heading,og]=languages.find(item=>item[0]===lang);
     if(save) {
       try {
         if(localStorage.getItem(key)!==lang)localStorage.setItem(key,lang);
@@ -119,25 +187,28 @@
       } catch {stored=false;}
     }
     observer.disconnect();
-    root.lang=en?'en':'zh-Hant-HK';
+    root.lang=tag;
     for(const button of buttons){
-      button.textContent=en?'中文':button.closest('#menu')?'English':'EN';
-      button.lang=en?'zh-Hant-HK':'en';
-      button.title=en?'繁體中文':'English';
-      button.setAttribute('aria-label',en?'切換至繁體中文':'EN – Switch to English');
+      button.querySelector('img').src=flag(region);
+      button.querySelector('span').textContent=name;
+      button.title=heading;
+      button.setAttribute('aria-label',heading+' · '+name);
     }
+    picker.querySelector('h2').textContent=heading;
+    picker.querySelector('[data-close]').setAttribute('aria-label',t('關閉'));
+    for(const el of options.children)el.setAttribute('aria-pressed',String(el.dataset.language===lang));
     document.title=t(title);
-    if(locale)locale.content=en?'en_HK':'zh_HK';
+    if(locale)locale.content=og;
     meta.forEach(el=>update(el,'content'));
     visit(document.body);
     for(const [link,original] of messages) {
       const url=new URL(original);
-      if(en)url.searchParams.set('text',t(url.searchParams.get('text')));
-      link.href=en?url.href:original;
+      if(translated)url.searchParams.set('text',t(url.searchParams.get('text')));
+      link.href=translated?url.href:original;
     }
     videos.forEach(captions);
     root.classList.remove('translating');
-    observer.observe(document.body,en?{subtree:true,childList:true,characterData:true,attributeFilter:attrs}:{subtree:true,childList:true});
+    observer.observe(document.body,translated?{subtree:true,childList:true,characterData:true,attributeFilter:attrs}:{subtree:true,childList:true});
     window.dispatchEvent(new Event('shunyi:language'));
   }
   function originalText(el){
@@ -153,16 +224,25 @@
   select(initial);
   if(new URL(location.href).searchParams.has('lang'))syncAddress(initial);
   buttons.forEach(button=>button.addEventListener('click',()=>{
-    const lang=en?'zh':'en';
+    picker.showModal();
+    document.body.classList.add('is-modal');
+    document.dispatchEvent(new Event('shunyi:dialogchange'));
+    options.querySelector('[aria-pressed=true]').focus();
+  }));
+  options.addEventListener('click',event=>{
+    const option=event.target.closest('[data-language]');
+    if(!option)return;
+    const lang=option.dataset.language;
     syncAddress(lang);
     select(lang);
-  }));
-  window.addEventListener('popstate',()=>syncAddress(en?'en':'zh'));
+    picker.close();
+  });
+  window.addEventListener('popstate',()=>syncAddress(current));
   window.addEventListener('pageshow',event=>{
     if(!event.persisted || !stored)return;
     try{
-      const lang=localStorage.getItem(key);
-      if(lang && (lang==='en')!==en){
+      const lang=resolve(localStorage.getItem(key));
+      if(lang && lang!==current){
         syncAddress(lang);
         select(lang,false);
       }

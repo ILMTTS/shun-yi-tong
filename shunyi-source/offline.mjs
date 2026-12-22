@@ -21,6 +21,8 @@ let js=readText('assets/scripts/site.js')
  .replace('let indexData, loading, timer;',`let indexData=${JSON.stringify(resources)}, loading, timer;`)
  .replace("if(url.href!==location.href)history.pushState({},'',url);", "if(url.href!==location.href){try{history.pushState({},'',url)}catch{}}");
 file('assets/scripts/site.js',js);
+const captionData=Object.fromEntries(list(join(web,'assets/media')).filter(f=>/^yat-nim-(?!en\.)[a-zA-Z-]+\.vtt$/.test(f)).map(f=>[f.slice(8,-4),'data:text/vtt;base64,'+read(join(web,'assets/media',f)).toString('base64')]));
+file('assets/scripts/load.js','window.shunyiCaptionData='+JSON.stringify(captionData)+';\n'+readText('assets/scripts/load.js'));
 const localCss=readText('assets/css/site.css').replace(/url\('\.\.\/(fonts\/[^']+\.woff2)(?:\?v=\d+)?'\)/g,(_m,f)=>"url('data:font/woff2;base64,"+read(join(web,'assets',f)).toString('base64')+"')");
 file('assets/css/site.css',localCss);
 const pages=list(web,{recursive:true}).filter(name=>name.endsWith('.html'));

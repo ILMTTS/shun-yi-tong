@@ -2,9 +2,26 @@
 
 [繁體中文](https://ilmtts.github.io/shun-yi-tong/?lang=zh) · [English](https://ilmtts.github.io/shun-yi-tong/?lang=en)
 
-按頁頂「EN」或「中文」即可切換語言，手機選單右上方亦可按「English」或「中文」。站內連結和另開的分頁會保留所選語言。搜尋支援中文和英文，切換時保留目前頁面、篩選及收藏。
+## 選擇語言
 
-Use **EN** or **中文** at the top of any page to switch languages. The mobile menu also has a language switch. Links keep your language when you open a new tab. You can search in either language.
+首次瀏覽預設為繁體中文。按頁頂的旗幟或手機選單右上方的語言按鈕，選擇所需語言。站內連結會保留所選語言。切換時會保留目前頁面、篩選、收藏及表格內容。短片備有 12 種語言的字幕。搜尋可用目前語言、繁體中文或英文。
+
+Select the flag at the top of any page or in the mobile menu to choose a language. Links keep your selection when you open another page or tab.
+
+| 語言 | 旗幟 | 網址參數 |
+|---|---|---|
+| [繁體中文](https://ilmtts.github.io/shun-yi-tong/?lang=zh) | 香港 | `?lang=zh` |
+| [简体中文](https://ilmtts.github.io/shun-yi-tong/?lang=zh-CN) | 中國 | `?lang=zh-CN` |
+| [English](https://ilmtts.github.io/shun-yi-tong/?lang=en) | 英國 | `?lang=en` |
+| [Filipino](https://ilmtts.github.io/shun-yi-tong/?lang=fil) | 菲律賓 | `?lang=fil` |
+| [Bahasa Indonesia](https://ilmtts.github.io/shun-yi-tong/?lang=id) | 印尼 | `?lang=id` |
+| [हिन्दी](https://ilmtts.github.io/shun-yi-tong/?lang=hi) | 印度 | `?lang=hi` |
+| [ไทย](https://ilmtts.github.io/shun-yi-tong/?lang=th) | 泰國 | `?lang=th` |
+| [日本語](https://ilmtts.github.io/shun-yi-tong/?lang=ja) | 日本 | `?lang=ja` |
+| [한국어](https://ilmtts.github.io/shun-yi-tong/?lang=ko) | 韓國 | `?lang=ko` |
+| [Bahasa Melayu](https://ilmtts.github.io/shun-yi-tong/?lang=ms) | 馬來西亞 | `?lang=ms` |
+| [Français](https://ilmtts.github.io/shun-yi-tong/?lang=fr) | 法國 | `?lang=fr` |
+| [Deutsch](https://ilmtts.github.io/shun-yi-tong/?lang=de) | 德國 | `?lang=de` |
 
 順意堂尊奉天蓬元帥，相信每一件產品都承載元帥賦予的庇佑與力量。手鏈系列為「一念・隨身 | YAT NIM」，品牌聯絡為 WhatsApp +852 6272 8891。
 
@@ -35,7 +52,7 @@ Use **EN** or **中文** at the top of any page to switch languages. The mobile 
 
 ## 修改內容
 
-現有英文譯文收錄在 [english.js](shunyi-source/static/assets/scripts/english.js)。新增或修改中文文案時，請同步更新對應譯文並重新建置。未有譯文的內容會保留原文。
+繁體中文為原文，英文譯文在 `shunyi-source/static/assets/scripts/english.js`。簡體由繁體轉換，其他新增語言以機器翻譯為初稿，部分文案經修訂，尚未全部由母語人士校對。新增譯文在同一目錄的 `translations.js`，各語言陣列的順序對應 `keys` 的原文字串。若修改中文，請同步更新原文索引、各語言譯文及相關字幕，再重新建置。國旗圖檔採用 flag-icons，授權見 `assets/icons/flag-icons-LICENSE.txt`。
 
 - 選「天蓬元帥介紹」可修改首頁、信仰專頁及產品系列的共用介紹。相關問答可在「結緣指南」修改。
 - 選「產品系列」可改每款的祝願及示例價，選「分類簡介」可改三個系列的祝願。選「祈福服務與情境」可更新首頁服務短標、插畫配文、儀式內容及情境範例。

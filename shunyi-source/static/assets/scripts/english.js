@@ -1,4 +1,6 @@
 window.shunyiEnglish = {
+  "順意堂你好，我想了解以下選物的結緣價、實物相及供應情況。": "Hello Shun Yi Tong, could you send prices, photos and availability for the following pieces?",
+  "謝謝。": "Thank you.",
   "行善與積德": "Everyday kindness",
   "為甚麼祈福後仍覺得「不靈」？": "Why does it feel as though my prayers have gone unanswered?",
   "順意堂相信，祈求天蓬元帥庇佑，也要從自己做起，先行善、改過，日積月累，廣結善緣。": "At Shun Yi Tong, we believe that asking Marshal Tianpeng for protection begins with our own actions. We can start by doing good and making amends. Over time, these acts of kindness strengthen our ties with others.",

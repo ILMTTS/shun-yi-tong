@@ -242,9 +242,7 @@
     box.replaceChildren(...selected.map(r=>result(r,true)));
     if(!showcase){
       const list=selected.map((r,i)=>(i+1)+'. '+t(r.type)+' ｜ '+t(r.title)).join('\n');
-      $('#bag-wa').href=target(document.documentElement.lang==='en'?
-        'Hello Shun Yi Tong, could you send prices, photos and availability for the following pieces?\n\n'+list+'\n\nThank you.':
-        '順意堂你好，我想了解以下選物的結緣價、實物相及供應情況。\n\n'+list+'\n\n謝謝。');
+      $('#bag-wa').href=target(t('順意堂你好，我想了解以下選物的結緣價、實物相及供應情況。')+'\n\n'+list+'\n\n'+t('謝謝。'));
     }
     foot.hidden=false;
   }
@@ -255,7 +253,7 @@
     '佛牌':['amulet','Buddhist amulet','pendant'],
     '水晶手鏈':['crystal','crystal bracelet','bracelet','bracelets'],
   };
-  const types = r=>[r.type,english(r.type),...(categoryNames[r.type]||[])];
+  const types = r=>[r.type,t(r.type),english(r.type),...(categoryNames[r.type]||[])];
   const syn = text=>text.replace(/链|鍊/g,'鏈').replace(/发/g,'髮').replace(/开/g,'開').replace(/护/g,'護').replace(/黄/g,'黃').replace(/静/g,'靜').replace(/驱/g,'驅').replace(/净/g,'淨').replace(/缘/g,'緣').replace(/疗/g,'療').replace(/医/g,'醫').replace(/帅/g,'帥').replace(/天篷/g,'天蓬').replace(/钱包|購物車/g,'清單');
   function resultGroup(record) {
     if(record.to.startsWith('/products/'))return '產品系列';
@@ -276,13 +274,13 @@
       .sort((a,b)=>Number(a.id==='tianpeng')-Number(b.id==='tianpeng'));
     else {
       matches=list.filter(r=>{
-        const terms=[r.title,r.short,...r.terms].flatMap(v=>[v,english(v)]);
+        const terms=[r.title,r.short,...r.terms].flatMap(v=>[v,t(v),english(v)]);
         const full=syn(clean([r.id,...types(r),...terms].join(' ')));
         return words.every(w=>full.includes(w));
       });
       const score = item => {
         const exactType=types(item).some(v=>syn(clean(v))===words.join(''));
-        const names=[item.title,english(item.title)].map(v=>syn(clean(v)));
+        const names=[item.title,t(item.title),english(item.title)].map(v=>syn(clean(v)));
         const inName=names.some(v=>v.includes(words[0]));
         const direct=names.includes(words.join(''));
         return (direct?10:0)+(exactType?6:0)+(inName?4:0)+(item.to.startsWith('/guide/')?0:2);

@@ -1,4 +1,5 @@
 import {readFileSync as read,writeFileSync as write,readdirSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 const src=dirname(fileURLToPath(import.meta.url)), root=resolve(src,'..'), web=join(root,'shun-yi-tong');
@@ -9,6 +10,16 @@ const text=name=>read(join(src,name),'utf8');
 const pages=readdirSync(web,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>join(f.parentPath,f.name).slice(web.length+1).replaceAll('\\','/'));
 if(pages.some(p=>!/(^_headers$|^robots\.txt$|^sitemap\.xml$|\.html$|^assets\/(?:photos|css|scripts|icons|fonts|media)\/[^/]+$|^assets\/search-index\.json$)/.test(p)||p.includes('.netlify'))) throw Error('Unexpected private asset');
 const publish=Object.fromEntries(pages.map(f=>[f,read(join(web,f))]));
+// Use smaller copies of the two original photographs only in downloads.
+const originals={
+  'panorama-altar-2560.webp':'7b12163ce4fe3ed7926d49c14fb3f7d9a7d993d761469e0cefb5e17ed4eae23a',
+  'altar-1440.webp':'9681cd082b0f3e8410878d5bacd4ec17e0aaf82bccee9a3716da8ed0ef24af9c'
+};
+for(const [name,digest] of Object.entries(originals)){
+  const key='assets/photos/'+name;
+  if(publish[key]&&createHash('sha256').update(publish[key]).digest('hex')===digest)
+    publish[key]=read(join(src,'export-photos',name));
+}
 const packed=zip.zipSync(publish,{level:6});
 if(packed.length>=10_000_000)throw Error('ZIP must be less than 10 MB. Reduce media size before exporting.');
 write(join(root,'shun-yi-tong.zip'),packed);

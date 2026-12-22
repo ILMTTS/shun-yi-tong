@@ -1115,51 +1115,73 @@ dialog::backdrop{background:#100c09a5;backdrop-filter:blur(5px)}
  .faith-questions .fold summary{font-size:.92rem}
 }
 
-/* Language control and English typography */
+/* Language picker */
 .translating body{visibility:hidden}
-.language-switch{font:600 .87rem/1 var(--sans);letter-spacing:.04em;white-space:nowrap}
-.language-switch:lang(zh){font:600 .8rem/1 var(--serif);letter-spacing:.05em}
-.mast .language-switch::before{content:"";position:absolute;inset:7px 0;border:1px solid currentColor;opacity:.5;border-radius:6px}
-#menu .language-switch{margin-left:auto;padding:0 .8rem;border:1px solid var(--border);border-radius:6px;min-height:40px}
-html[lang=en]{--serif:Georgia,'Times New Roman',serif}
-html[lang=en] .wordmark .zh,html[lang=en] .language-switch{font-family:Ming,'Noto Serif TC',serif}
-html[lang=en] :is(h1,h2,h3,strong,p,small,summary,dd,dt,li,label,button,.text-link,.btn,.tile-title,.top-nav a,.tabs a,.mobile-nav a,.entrance-inner strong,.hero-ctas .btn){letter-spacing:.012em}
-html[lang=en] :is(h1,h2,h3){line-height:1.2;text-wrap:balance}
-html[lang=en] :is(.btn,.text-link,.copy-btn){white-space:normal}
-html[lang=en] :is(.product-en,.tile .micro,.hero-sign span:not([lang]),.ritual-card .micro,.section-title .micro,.intro .kicker){display:none}
-html[lang=en] .hero-sign span[lang]{padding:0;border:none}
-html[lang=en] .hero-title{font-size:clamp(2rem,4.3vw,4.7rem);letter-spacing:-.025em;line-height:1.09}
-html[lang=en] .hero-desc{max-width:27em;line-height:1.48;letter-spacing:.015em;text-wrap:balance}
-html[lang=en] .faith-heading{min-width:0}
-html[lang=en] .faith-hero .faith-heading h1{font-size:clamp(2rem,4.2vw,4.9rem);letter-spacing:-.02em}
-html[lang=en] .hero-ctas .btn{min-width:0}
-html[lang=en] .top-nav a{font-size:clamp(.94rem,1.13vw,1.15rem)}
-html[lang=en] .section-title h2{margin-top:0}
-html[lang=en] .section-head{flex-wrap:wrap;gap:1rem}
-html[lang=en] .tile-title{font-size:clamp(1.05rem,1.7vw,1.72rem)}
-html[lang=en] .mobile-nav .menu-sub{display:flex;flex-wrap:wrap;gap:0 1rem}
-html[lang=en] .member-overview-actions{flex-wrap:wrap}
+.js .tools.language-switch{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;border-radius:6px}
+.language-switch img,.language-options img{display:block;border-radius:3px;box-shadow:0 0 0 1px #433a2926;flex:none}
+.language-switch::after{content:"";width:5px;height:5px;transform:translateY(-2px) rotate(45deg);border-right:1.5px solid;border-bottom:1.5px solid}
+.mast .language-switch span{display:none}
+#menu .language-switch{margin-left:auto;padding:0 .65rem;border:1px solid var(--border);font:500 .85rem/1.24 var(--sans)}
+#languages{margin:auto;width:min(520px,94vw);max-width:none;max-height:92dvh;border-radius:16px;box-shadow:0 14px 62px #061d1840;overscroll-behavior:contain}
+.language-body{padding:clamp(14px,4vw,26px)}
+#languages .dialog-title{margin-bottom:1rem;padding-bottom:.64rem}
+#languages h2{font:550 1.25rem/1.45 var(--serif);letter-spacing:.025em}
+.language-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.language-options button{display:flex;align-items:center;gap:10px;text-align:left;position:relative;min-height:54px;padding:7px 22px 7px 12px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--ink);font:500 .96rem/1.25 var(--sans);letter-spacing:0!important;overflow-wrap:anywhere}
+.language-options button:hover{background:#f4efe5}
+.language-options button[aria-pressed=true]{border-color:var(--pine);color:var(--pine);background:#e8efe9;font-weight:650}
+.language-options button[aria-pressed=true]::after{content:"";position:absolute;right:11px;width:5px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-1px)}
+@media(max-width:470px){
+ .language-options{gap:6px}
+ .language-options button{gap:7px;font-size:.86rem;padding:6px 18px 6px 8px;min-height:52px}
+ .language-options img{width:23px;height:auto}
+ .language-options button[aria-pressed=true]::after{right:8px}
+ .mast .language-switch img{width:21px;height:auto}
+ .js .mast .tools.language-switch{gap:4px}
+}
+@media(max-width:350px){
+ .language-options button{font-size:.8rem}
+ #menu .language-switch{padding-inline:.35rem}
+}
+html:not(:lang(zh)){--serif:Georgia,'Times New Roman',serif}
+html:not(:lang(zh)) .wordmark .zh{font-family:Ming,'Noto Serif TC',serif}
+html:not(:lang(zh)) :is(h1,h2,h3,strong,p,small,summary,dd,dt,li,label,button,.text-link,.btn,.tile-title,.top-nav a,.tabs a,.mobile-nav a,.entrance-inner strong,.hero-ctas .btn){letter-spacing:.012em}
+html:not(:lang(zh)) :is(h1,h2,h3){line-height:1.2;text-wrap:balance}
+html:not(:lang(zh)) :is(.btn,.text-link,.copy-btn){white-space:normal}
+html:not(:lang(zh)) :is(.product-en,.tile .micro,.hero-sign span:not([lang]),.ritual-card .micro,.section-title .micro,.intro .kicker){display:none}
+html:not(:lang(zh)) .hero-sign span[lang]{padding:0;border:none}
+html:not(:lang(zh)) .hero-title{font-size:clamp(2rem,4.3vw,4.7rem);letter-spacing:-.025em;line-height:1.09}
+html:not(:lang(zh)) .hero-desc{max-width:27em;line-height:1.48;letter-spacing:.015em;text-wrap:balance}
+html:not(:lang(zh)) .faith-heading{min-width:0}
+html:not(:lang(zh)) .faith-hero .faith-heading h1{font-size:clamp(2rem,4.2vw,4.9rem);letter-spacing:-.02em}
+html:not(:lang(zh)) .hero-ctas .btn{min-width:0}
+html:not(:lang(zh)) .top-nav a{font-size:clamp(.94rem,1.13vw,1.15rem)}
+html:not(:lang(zh)) .section-title h2{margin-top:0}
+html:not(:lang(zh)) .section-head{flex-wrap:wrap;gap:1rem}
+html:not(:lang(zh)) .tile-title{font-size:clamp(1.05rem,1.7vw,1.72rem)}
+html:not(:lang(zh)) .mobile-nav .menu-sub{display:flex;flex-wrap:wrap;gap:0 1rem}
+html:not(:lang(zh)) .member-overview-actions{flex-wrap:wrap}
 @media(max-width:1149px){
  .actions .top-nav{gap:1.1rem;margin-right:0}
  .actions{gap:.12rem}
 }
 @media(max-width:690px){
- html[lang=en] .faith-hero .faith-heading h1{font-size:clamp(1.86rem,8.8vw,3.32rem)}
- html[lang=en] .tile-title{font-size:clamp(.82rem,3.6vw,1.1rem)}
- html[lang=en] .tile-caption{flex-direction:column;gap:.36rem;justify-content:space-between}
- html[lang=en] .tabs{gap:.54rem}
- html[lang=en] .tabs a{padding-inline:0;font-size:.87rem}
- html[lang=en] .ritual-card .ritual-art{left:0;width:100%}
- html[lang=en] .prod-buy{grid-template-columns:1fr}
+ html:not(:lang(zh)) .faith-hero .faith-heading h1{font-size:clamp(1.86rem,8.8vw,3.32rem)}
+ html:not(:lang(zh)) .tile-title{font-size:clamp(.82rem,3.6vw,1.1rem)}
+ html:not(:lang(zh)) .tile-caption{flex-direction:column;gap:.36rem;justify-content:space-between}
+ html:not(:lang(zh)) .tabs{gap:.54rem}
+ html:not(:lang(zh)) .tabs a{padding-inline:0;font-size:.87rem}
+ html:not(:lang(zh)) .ritual-card .ritual-art{left:0;width:100%}
+ html:not(:lang(zh)) .prod-buy{grid-template-columns:1fr}
 }
 @media(max-width:550px), (max-width:760px) and (orientation:portrait){
- html[lang=en] .hero-copy{padding-top:calc(var(--mast) + clamp(1.3rem,7vw,3rem))}
- html[lang=en] .hero-title{flex-direction:column;font-size:clamp(2rem,9.3vw,3.45rem);line-height:1.02}
- html[lang=en] .hero-title span:first-child::after{display:none}
- html[lang=en] .hero-desc{max-width:22em;margin-top:.78rem;text-wrap:balance}
- html[lang=en] .hero-sign{margin-bottom:.84rem}
- html[lang=en] .hero-ctas{gap:.95rem}
- html[lang=en] .hero-ctas .btn{padding-inline:.82rem;gap:.65rem}
+ html:not(:lang(zh)) .hero-copy{padding-top:calc(var(--mast) + clamp(1.3rem,7vw,3rem))}
+ html:not(:lang(zh)) .hero-title{flex-direction:column;font-size:clamp(2rem,9.3vw,3.45rem);line-height:1.02}
+ html:not(:lang(zh)) .hero-title span:first-child::after{display:none}
+ html:not(:lang(zh)) .hero-desc{max-width:22em;margin-top:.78rem;text-wrap:balance}
+ html:not(:lang(zh)) .hero-sign{margin-bottom:.84rem}
+ html:not(:lang(zh)) .hero-ctas{gap:.95rem}
+ html:not(:lang(zh)) .hero-ctas .btn{padding-inline:.82rem;gap:.65rem}
 }
 @media(max-width:550px){
  .mast .topline{display:flex;gap:0;padding-inline:2vw;--tap:min(10vw,44px)}
@@ -1171,12 +1193,12 @@ html[lang=en] .member-overview-actions{flex-wrap:wrap}
  .mast .wordmark{order:4;margin-inline:auto}
  .mast [data-open="bag"]{order:5;margin-left:calc(var(--tap) * .7);margin-right:calc(var(--tap) * .3)}
  .mast .member-link{order:6;margin-right:0}
- html[lang=en] .entrance-inner strong{letter-spacing:0}
- html[lang=en] .member-modes button{font-size:.87rem}
+ html:not(:lang(zh)) .entrance-inner strong{letter-spacing:0}
+ html:not(:lang(zh)) .member-modes button{font-size:.87rem}
 }
 @media(max-width:410px){
- html[lang=en] .tabs{display:grid;grid-template-columns:1fr 1fr;gap:.25rem .5rem}
- html[lang=en] .tabs a{padding-block:.6rem}
+ html:not(:lang(zh)) .tabs{display:grid;grid-template-columns:1fr 1fr;gap:.25rem .5rem}
+ html:not(:lang(zh)) .tabs a{padding-block:.6rem}
 }
 @media(max-width:345px){
  .mast .language-switch{padding-inline:2px}
@@ -1185,4 +1207,34 @@ html[lang=en] .member-overview-actions{flex-wrap:wrap}
 
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+html:not(:lang(zh)) main{overflow-wrap:anywhere}
+html:not(:lang(zh)) .hero-title span{max-width:100%;white-space:normal}
+html:not(:lang(zh)) .hero-title span+span{margin-left:0}
+html:not(:lang(zh)) .top-nav{gap:1.35vw}
+html:is(:lang(hi),:lang(th)) :is(h1,h2,h3,.hero-title){line-height:1.42}
+html:is(:lang(hi),:lang(th),:lang(ko),:lang(ja)){--serif:system-ui,sans-serif}
+html:not(:lang(zh)) .tile-caption{min-width:0}
+html:not(:lang(zh)) .tile-title{hyphens:auto}
+html:not(:lang(zh)) .hero-copy{width:100%}
+html:not(:lang(zh)) .hero-sign span[lang]{display:block}
+html:not(:lang(zh)):not(:lang(en)) :is(.micro,.kicker):lang(en){display:none}
+@media(max-width:1199px){
+ html:not(:lang(zh)) .top-nav{display:none}
+ html:not(:lang(zh)).js .menu-open.interactive{display:inline-grid!important}
+ html:not(:lang(zh)) .menu-open{grid-column:1;grid-row:1;justify-self:start}
+}
+@media(max-width:550px),(max-width:760px) and (orientation:portrait){
+ html:not(:lang(zh)) .hero-title{max-width:100%;font-size:clamp(1.65rem,8.3vw,3.15rem)}
+ html:not(:lang(zh)) .hero-title span{width:auto}
+ html:not(:lang(zh)) .hero-ctas{justify-content:center}
+}
+
+html:not(:lang(zh)) .foot-top>div{min-width:0;overflow-wrap:anywhere}
+html:not(:lang(zh)) .foot-top .foot-number{overflow-wrap:normal}
+html:not(:lang(zh)) .service-distinction .text-link{min-width:0;max-width:100%;white-space:normal}
+html:not(:lang(zh)) .service-distinction .text-link span{white-space:normal;min-width:0}
+@media(max-width:790px){
+ html:not(:lang(zh)) .service-distinction{grid-template-columns:auto minmax(0,1fr)}
 }
