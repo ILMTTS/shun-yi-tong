@@ -42,8 +42,16 @@ const photoFile=(name,width)=>`/assets/photos/${name}-${width}.webp`;
 const uploads=new Map(P.filter(p=>p.images[0][0]==='new-'+p.id&&p.photoWidths?.length).map(p=>[p.images[0][0],p.photoWidths]));
 const imageSizes=name=>uploads.get(name)||[560,name==='hands'?1120:960,...(!name.endsWith('-close')&&!galleryNames.has(name)&&has(photoFile(name,1440))?[1440]:[])];
 const pending='/assets/icons/product-pending.svg';
-const previewImage=p=>p.code?pending:photoFile(p.images[0][0],imageSizes(p.images[0][0])[0]);
-const artwork=p=>`<span class="product-artwork" data-product-photo="${txt(p.code)}"><img class="pending-art" src="${pending}" width="600" height="440" loading="lazy" alt=""><span class="pending-caption">相片準備中</span><small translate="no">${txt(p.code)}</small></span>`;
+const covers=new Map();
+for(const p of P){
+ const path='/assets/processed/'+p.id+'__001.webp';
+ if(p.code&&has(path))covers.set(p.id,path);
+}
+const hasCover=p=>covers.has(p.id);
+const previewImage=p=>p.code?(covers.get(p.id)||pending):photoFile(p.images[0][0],imageSizes(p.images[0][0])[0]);
+const artwork=(p,priority=false)=>hasCover(p)
+ ?`<span class="product-artwork ready" data-product-photo="${txt(p.code)}"><img src="${covers.get(p.id)}" alt="${txt(p.name)}" loading="${priority?'eager':'lazy'}" decoding="async"></span>`
+ :`<span class="product-artwork" data-product-photo="${txt(p.code)}"><img class="pending-art" src="${pending}" width="600" height="440" loading="lazy" alt=""><span class="pending-caption">相片準備中</span><small translate="no">${txt(p.code)}</small></span>`;
 function photo(name,alt,sizes='(max-width: 700px) 94vw, 34vw',cls='',high=false){
  const sizesList=imageSizes(name);
  for(const width of sizesList)if(!has(photoFile(name,width)))throw Error('Missing image '+name+' '+width)
@@ -146,8 +154,8 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <script src="/assets/scripts/english.js?v=512" defer></script>
  <script src="/assets/scripts/translations.js?v=512" defer></script>
  <script src="/assets/scripts/store-words.js?v=512" defer></script>
- <script src="/assets/scripts/photo-map.js?v=512" defer></script>
- <script src="/assets/scripts/store-photos.js?v=512" defer></script>
+ <script src="/assets/scripts/photo-map.js?v=527" defer></script>
+ <script src="/assets/scripts/store-photos.js?v=527" defer></script>
  <script src="/assets/scripts/language.js?v=512" defer></script>
  <script src="/assets/scripts/fx.js?v=512" defer></script>
  <script src="/assets/scripts/members.js?v=14" defer></script>
@@ -184,7 +192,7 @@ function card(p,priority=false){
  const c=get(C,p.category),href=productUrl(p);
  return `<article class="piece" data-id="${p.id}" data-category="${p.category}" data-keywords="${txt([p.code,p.name,p.english,p.materials,p.materialsEnglish,p.size,...p.variants.map(v=>v.title)].join(' '))}" data-meanings="${p.meaning.join(' ')}">
  <div class="piece-picture">
- <a href="${href}" tabindex="-1" aria-hidden="true">${artwork(p)}</a>
+ <a href="${href}" tabindex="-1" aria-hidden="true">${artwork(p,priority)}</a>
 
  <button type="button" class="quick-add interactive" data-add="${p.id}" data-item-name="${txt(p.name)}" aria-pressed="false" aria-label="加入${savedLabel}，${txt(p.name)}">${I(savedIcon) + I('tick')}</button></div>
  <div class="piece-text"><span class="piece-meta">${txt(c.name)}<i></i>${txt(get(M,p.meaning[0]).name)}</span>
@@ -225,8 +233,11 @@ const seriesTiles=`<nav class="collection-choices" aria-label="選擇系列">${m
   <span class="choice-caption"><span class="choice-name">${txt(c.name)}</span><small>${P.filter(p=>p.category===c.id).length} 款</small></span>
   ${arr}
  </a>`)}</nav>`;
+const byCover=(a,b)=>Number(hasCover(b))-Number(hasCover(a));
 const byFeatured=(a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured));
-const allPieces=[...P].sort(byFeatured);
+const allPieces=[...P].sort((a,b)=>byCover(a,b)||byFeatured(a,b));
+const categoryPicks=C.map(c=>allPieces.find(p=>p.category===c.id)).filter(Boolean);
+const homePicks=[...new Set([...categoryPicks,...allPieces])].sort(byCover).slice(0,3);
 function catalogueResults(list,collapsed=false){
  return `<div id="series-results" class="catalog-results"${collapsed?' hidden':''}>
   <div class="catalog-tools"><h2>按寓意選物</h2><label class="catalog-search interactive">${I('search')}<input type="search" maxlength="80" data-catalog-search aria-label="輸入品名、石材或編號" placeholder="輸入品名、石材或編號"></label></div>
@@ -243,7 +254,7 @@ const categoryTiles=`<section class="shell collection-block section" id="catalog
  <div class="section-head">${secTitle('Collections','產品系列')}${textLink('/collection/','查看全部商品')}</div>
  <p class="collection-origin">${txt(F.summary)}<a href="${faithPath}">認識${faithName}${I('next')}</a></p>
  ${seriesTiles}${wishLinks}
- <div class="home-picks"><div class="piece-grid">${map(C,c=>card(allPieces.find(p=>p.category===c.id)))}</div>${fxNote}
+ <div class="home-picks"><div class="piece-grid">${map(homePicks,p=>card(p))}</div>${fxNote}
  <p class="catalogue-more">${button('/collection/','查看全部商品','btn-border')}</p></div>
  </section>`;
 const homeServices=`<section class="home-service dark" id="rituals" aria-label="祈福服務"><div class="home-service-image">${photo('incense','木桌上的銅香爐升起一縷輕煙','(max-width: 740px) 100vw, 49vw')}</div>
@@ -296,13 +307,13 @@ for(const c of [null,...C]){
  </section>`+contactStrip('想看看實物細節？','告訴我們款式名稱，先了解實物顏色、大小及結緣價。'),
  {kind:'browse',description:desc});
 }
-const similar=(p)=>[...P.filter(q=>q.id!==p.id&&q.category===p.category),...P.filter(q=>q.category!==p.category&&q.meaning.includes(p.meaning[0]))].slice(0,3);
+const similar=(p)=>[...P.filter(q=>q.id!==p.id&&q.category===p.category),...P.filter(q=>q.category!==p.category&&q.meaning.includes(p.meaning[0]))].sort(byCover).slice(0,3);
 function productPage(p){
  const c=get(C,p.category),path=productUrl(p);
  const msg=`你好，想查詢順願閣「${p.name}」（${p.code}）的規格、實物相及供應，謝謝。`;
  const appearances=E.filter(e=>e.products.includes(p.id));
  const itemBody=`<section class="product-shell shell"><div class="gallery" data-product-gallery="${txt(p.code)}" data-item-name="${txt(p.name)}">
- ${artwork(p)}<template><button class="large-image js-zoom" type="button" aria-label="放大${txt(p.name)}圖片" aria-haspopup="dialog"><img class="main-photo" alt="${txt(p.name)}"><span class="zoom-icon interactive">${I('zoom')}</span></button>
+ ${artwork(p,true)}<template><button class="large-image js-zoom" type="button" aria-label="放大${txt(p.name)}圖片" aria-haspopup="dialog"><img class="main-photo" alt="${txt(p.name)}"><span class="zoom-icon interactive">${I('zoom')}</span></button>
  <div class="thumbs interactive" role="group" aria-label="產品相片"></div></template>
 
 
