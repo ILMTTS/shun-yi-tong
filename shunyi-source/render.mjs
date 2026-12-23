@@ -151,12 +151,12 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="stylesheet" href="/assets/css/site.css?v=515">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=14">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
- <script src="/assets/scripts/english.js?v=512" defer></script>
- <script src="/assets/scripts/translations.js?v=512" defer></script>
+ <script src="/assets/scripts/english.js?v=528" defer></script>
+ <script src="/assets/scripts/translations.js?v=528" defer></script>
  <script src="/assets/scripts/store-words.js?v=512" defer></script>
  <script src="/assets/scripts/photo-map.js?v=527" defer></script>
  <script src="/assets/scripts/store-photos.js?v=527" defer></script>
- <script src="/assets/scripts/language.js?v=512" defer></script>
+ <script src="/assets/scripts/language.js?v=528" defer></script>
  <script src="/assets/scripts/fx.js?v=512" defer></script>
  <script src="/assets/scripts/members.js?v=14" defer></script>
  <script src="/assets/scripts/site.js?v=512" defer></script>
@@ -375,7 +375,7 @@ const ritualProcess=showcase?[
 page('/services/','祈福服務','/services/',crumb([],'祈福服務')+
  serviceIntro+
  `<section class="shell section ritual-index" aria-label="祈福服務分類">${servicesNav}
- <div class="service-distinction">${constellation}<p><strong>想了解產品的庇佑？</strong>按本閣信仰，每件產品都蒙${faithName}庇佑，無須另行預約祈福服務。</p>${textLink(faithPath,'認識本閣信仰')}</div></section>
+ <div class="service-distinction">${constellation}<p><strong>想了解產品的庇佑？</strong>每件產品都蒙${faithName}庇佑，無須另行預約祈福服務。</p>${textLink(faithPath,'認識本閣信仰')}</div></section>
  <section class="process section"><div class="shell">${showcase?secTitle('Before a Ritual','認識儀式安排'):secTitle('How to Enquire','怎樣預約')}
  <ol>${map(ritualProcess,([label,detail])=>`<li><strong>${label}</strong><p>${detail}</p></li>`)}</ol>
  <div class="catalogue-more">${textLink('/examples/#ritual-scenes','瀏覽祈福情境範例')}</div>

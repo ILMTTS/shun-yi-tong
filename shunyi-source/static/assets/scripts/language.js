@@ -12,7 +12,7 @@
   const videos = document.querySelectorAll('video');
   const meta = [...document.querySelectorAll('meta[name="description"],meta[property="og:title"],meta[property="og:description"],meta[property="og:site_name"]')];
   const messages = [...document.querySelectorAll('a[href^="https://wa.me/"][href*="?text="]:not(#bag-wa)')].map(a=>[a,a.href]);
-  const blessing='我們相信，順願閣每一件產品，都承載天蓬元帥賦予的庇佑與力量。';
+  const blessing='順願閣每件產品都承載天蓬元帥賦予的庇佑與力量。';
   const translations=window.shunyiTranslations;
   const positions=new Map(translations.keys.map((key,i)=>[key,i]));
   const picker=document.querySelector('#languages');
