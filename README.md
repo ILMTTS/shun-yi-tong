@@ -27,7 +27,8 @@ Select the flag at the top of any page or in the mobile menu to choose a languag
 
 - [天蓬元帥](https://ilmtts.github.io/shun-yi-tong/tianpeng/) 介紹北極四聖、順願閣的信仰與全線產品的祝願，並附道教文化中心資料庫的經典介紹。
 - [產品系列](https://ilmtts.github.io/shun-yi-tong/collection/) 包括水晶手鏈、香水及佛牌。每款產品都有獨立祝願，可按「天蓬元帥的庇佑與力量」了解信仰背景。
-- [祈福服務](https://ilmtts.github.io/shun-yi-tong/services/) 分為物品開光、淨宅祈安及安康祈福。每項都有準備事項及情境範例。按本閣信仰，全線產品均承載天蓬元帥的庇佑，不必額外預約。
+- [祈福服務](https://ilmtts.github.io/shun-yi-tong/services/) 分為物品開光、淨宅祈安、安康祈福及寵物法事。每項都有準備事項及情境範例。按本閣信仰，全線產品均承載天蓬元帥的庇佑，不必額外預約。
+- [寵物法事](https://ilmtts.github.io/shun-yi-tong/services/pet-rituals/) 介紹如何為身邊的愛寵祈安，或為離世的寵物超度。可參考新領養小狗和送別愛貓的兩個例子。祈福不能代替獸醫診治。
 
 首頁主圖每 5 秒自動輪播。以手指左右滑動、滑鼠拖動畫面或使用鍵盤方向鍵切換。輕點主圖，或聚焦輪播後按空白鍵，可暫停或繼續。偏好減少動態效果時，預設手動切換。
 

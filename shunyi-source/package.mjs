@@ -22,8 +22,8 @@ for(const [name,digest] of Object.entries(originals)){
 }
 // The downloadable site and editor use fixed-weight subsets to fit the 10 MB cap.
 const variableFonts={
-  'ming.woff2':'b2852e8290b99e9f234c44eee329dffa5732287e4105ee1ab99acaddfaec7e60',
-  'ming-sc.woff2':'01e249c8af405fd2fc13b3cd1f1484c47452925142f43ca6ad372bb8e314c322'
+  'ming.woff2':'7932ec681d191142088056480d61d388b066defe74cfb43c68c38edefebce80c',
+  'ming-sc.woff2':'d6b15cfcac256b0841f282bac844210d7f77332f9e90c1228fc07be78a2cd4d2'
 };
 for(const [name,digest] of Object.entries(variableFonts)){
   const key='assets/fonts/'+name;

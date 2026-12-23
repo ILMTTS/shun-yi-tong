@@ -95,7 +95,7 @@
   });
   async function loadIndex() {
     if (indexData) return indexData;
-    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=14'))
+    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=15'))
       .then(r=>{ if(!r.ok)throw Error('Unavailable');return r.json() })
       .then(records=>{
         indexData=records;
@@ -254,7 +254,7 @@
     '水晶手鏈':['crystal','crystal bracelet','bracelet','bracelets'],
   };
   const types = r=>[r.type,t(r.type),english(r.type),...(categoryNames[r.type]||[])];
-  const syn = text=>text.replace(/链|鍊/g,'鏈').replace(/发/g,'髮').replace(/开/g,'開').replace(/护/g,'護').replace(/黄/g,'黃').replace(/静/g,'靜').replace(/驱/g,'驅').replace(/净/g,'淨').replace(/缘/g,'緣').replace(/疗/g,'療').replace(/医/g,'醫').replace(/帅/g,'帥').replace(/天篷/g,'天蓬').replace(/钱包|購物車/g,'清單');
+  const syn = text=>text.replace(/超渡/g,'超度').replace(/宠/g,'寵').replace(/猫/g,'貓').replace(/爱/g,'愛').replace(/离/g,'離').replace(/链|鍊/g,'鏈').replace(/发/g,'髮').replace(/开/g,'開').replace(/护/g,'護').replace(/黄/g,'黃').replace(/静/g,'靜').replace(/驱/g,'驅').replace(/净/g,'淨').replace(/缘/g,'緣').replace(/疗/g,'療').replace(/医/g,'醫').replace(/帅/g,'帥').replace(/天篷/g,'天蓬').replace(/钱包|購物車/g,'清單');
   function resultGroup(record) {
     if(record.to.startsWith('/products/'))return '產品系列';
     if(record.to.startsWith('/services/'))return '祈福服務';
@@ -270,7 +270,7 @@
     const query=form.value.trim();
     const words=query.split(/\s+/).map(w=>syn(clean(w))).filter(Boolean);
     let matches=[];
-    if(!words.length) matches=list.filter(x=>['golden-rutile','sandalwood','stillness','consecration','home-blessing','wellbeing','tianpeng'].includes(x.id))
+    if(!words.length) matches=list.filter(x=>x.type==='祈福服務'||['golden-rutile','sandalwood','stillness','tianpeng'].includes(x.id))
       .sort((a,b)=>Number(a.id==='tianpeng')-Number(b.id==='tianpeng'));
     else {
       matches=list.filter(r=>{
