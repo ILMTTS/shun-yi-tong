@@ -155,7 +155,7 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <script src="/assets/scripts/translations.js?v=528" defer></script>
  <script src="/assets/scripts/store-words.js?v=512" defer></script>
  <script src="/assets/scripts/photo-map.js?v=527" defer></script>
- <script src="/assets/scripts/store-photos.js?v=527" defer></script>
+ <script src="/assets/scripts/store-photos.js?v=528" defer></script>
  <script src="/assets/scripts/language.js?v=528" defer></script>
  <script src="/assets/scripts/fx.js?v=512" defer></script>
  <script src="/assets/scripts/members.js?v=14" defer></script>
