@@ -44,6 +44,9 @@
     account:['login','logout'],
   };
   let mode, busy = false, visible = pageSize, confirmAction, historyIdentity;
+  const params = new URL(location.href).searchParams;
+  const shopping = productLinks.has(params.get('item'));
+  const initialMode = ['register','signin'].includes(params.get('mode')) ? params.get('mode') : null;
 
   function make(tag, className, content) {
     const el = document.createElement(tag);
@@ -262,6 +265,15 @@
       } else {
         await member.signIn(nameInput.value, password.value);
       }
+      if (shopping) {
+        const destination = new URL(pageLink('/products/'+params.get('item')+'/'),location.href);
+        const variant = params.get('variant'), lang = params.get('lang');
+        if (variant !== null && /^[0-9]{1,2}$/.test(variant)) destination.searchParams.set('variant',variant);
+        if (lang) destination.searchParams.set('lang',lang);
+        destination.hash = 'purchase';
+        location.assign(destination);
+        return;
+      }
       form.reset();
       filter.value = '';
       visible = pageSize;
@@ -399,7 +411,7 @@
     }
     try {
       await member.ready;
-      changeMode(await member.count() ? 'signin' : 'register');
+      changeMode(initialMode || (await member.count() ? 'signin' : 'register'));
       render();
     } catch (error) { report(status,error); }
   }

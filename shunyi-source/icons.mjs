@@ -23,6 +23,7 @@ const paths = {
  tick:'<path d="m3 12 6 6L21 6"/>',
  search:'<circle cx="10.7" cy="10.7" r="7.6"/><path d="m16.1 16.1 5.2 5.2"/>',
  bag:'<path d="M4.25 7.75h15.5L21 21H3L4.25 7.75ZM8.25 10V6a3.75 3.75 0 0 1 7.5 0v4"/>',
+ cart:'<path d="M2 3h2l3.1 12.2a2 2 0 0 0 1.9 1.5h9.8a2 2 0 0 0 2-1.6L22 7H5"/><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>',
  bookmark:'<path d="M5.5 3h13v18L12 16.7 5.5 21Z"/>',
  user:'<circle cx="12" cy="7.5" r="3.65"/><path d="M4 21v-1.75c0-3 3.6-5.05 8-5.05s8 2.05 8 5.05V21"/>',
  lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',

@@ -108,6 +108,11 @@
     const output=translated?input.replace(/^(\s*)([\s\S]*?)(\s*)$/,(_,a,v,b)=>{
       if(v==='加入收藏' && node.parentElement?.classList.contains('member-event-type'))return ui('Saved a favourite');
       if(current==='en' && v==='私隱政策' && node.parentElement?.hostname==='www.whatsapp.com')return 'privacy policy';
+      const full=node.parentElement?.dataset.fullTitle;
+      if(!attr && full && full!==v && t(v)===v) {
+        const translated=t(full);
+        if(translated!==full)return a+translated.replace(/\s*[（(][^（）()]*[）)]$/u,'').replace(/\s+\d+(?:\.\d+)?\s*(?:mm|cm|g)$/iu,'')+b;
+      }
       return a+t(v)+b;
     }):input;
     if(output===(attr?node.getAttribute(attr):node.data))return;

@@ -51,11 +51,9 @@
   };
   const formatters = new Map();
   function decimal(value, code) {
-    const digits = ['JPY','KRW','IDR'].includes(code)?0:2;
     const tag = code==='HKD'?'en-HK':document.documentElement.lang||'zh-HK';
-    const key = tag+'-'+digits;
-    if (!formatters.has(key)) formatters.set(key,new Intl.NumberFormat(tag,{maximumFractionDigits:digits}));
-    return formatters.get(key).format(value);
+    if (!formatters.has(tag)) formatters.set(tag,new Intl.NumberFormat(tag,{maximumFractionDigits:0}));
+    return formatters.get(tag).format(value);
   }
   function hkd(value, currency='HKD') {
     return Number(value) / quote.rates[currency];

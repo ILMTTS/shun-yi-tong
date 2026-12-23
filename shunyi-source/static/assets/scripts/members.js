@@ -6,6 +6,7 @@
   const rounds = 600_000;
   const activityLimit = 2_000;
   const savedLimit = 100;
+  const cartLimit = 20, quantityLimit = 99;
   const sessionLifetime = 8 * 60 * 60 * 1000;
   const backupLimit = 2_000_000;
   const namespace = 'shunyi.members.v1:' + document.body.dataset.profile + ':' + document.body.dataset.sitePath;
@@ -113,6 +114,19 @@
     return [...new Set(ids.filter(id => typeof id === 'string' && idPattern.test(id)))].slice(0, savedLimit);
   }
 
+  const validCartKey = (id, variant) => typeof id === 'string' && idPattern.test(id) &&
+    typeof variant === 'string' && variant.length <= 80 && !/[\r\n]/.test(variant);
+  function cartRows(rows) {
+    const unique = new Map();
+    for (const row of Array.isArray(rows) ? rows : []) {
+      if (row && validCartKey(row.id,row.variant) && Number.isInteger(row.quantity) && row.quantity > 0 && row.quantity <= quantityLimit) {
+        const {id,variant,quantity} = row;
+        unique.set(id+':'+variant,{id,variant,quantity});
+      }
+    }
+    return [...unique.values()].slice(0,cartLimit);
+  }
+
   async function decrypt(row, key) {
     if (!validRecord(row)) throw Error('Invalid membership file');
     const bytes = await crypto.subtle.decrypt({name:'AES-GCM', iv:from64(row.iv), additionalData:aad(row.id, row.salt)}, key, from64(row.data));
@@ -123,6 +137,7 @@
       name:normalizeName(data.name),
       recording:data.recording,
       favorites:favorites(data.favorites),
+      cart:cartRows(data.cart),
       events:activities(data.events),
     };
   }
@@ -209,6 +224,7 @@
     if (!session || !vault || session.expires <= Date.now()) return null;
     return {
       name:vault.name, recording:vault.recording, favorites:[...vault.favorites],
+      cart:cartRows(vault.cart),
       count:vault.events.length,
     };
   }
@@ -322,7 +338,7 @@
     const salt = b64(random(16));
     const raw = await derive(password, salt);
     const key = await importKey(raw);
-    const data = {name:display, recording:Boolean(recording), favorites:favorites(saved), events:[]};
+    const data = {name:display, recording:Boolean(recording), favorites:favorites(saved), cart:[], events:[]};
     append(data, entry('login','建立本機會員'));
     const row = await encrypt({id, salt, generation:uid()}, data, key);
     if (!await commit(id, null, row)) throw memberError('duplicate', '這個會員名稱已在此瀏覽器使用。');
@@ -412,6 +428,7 @@
         next = {
           ...local,
           favorites:favorites([...local.favorites,...data.favorites]),
+          cart:cartRows([...data.cart,...local.cart]),
           events:activities([...local.events,...data.events]),
         };
       }
@@ -493,6 +510,21 @@
     if (!document.hidden && session) queue(refreshFromOtherTab);
   });
 
+  function changeCart(id,variant,delta) {
+    if (!validCartKey(id,variant) || ![-1,0,1].includes(delta)) return Promise.reject(Error('Invalid cart change'));
+    return queue(() => update(data => {
+      const cart = data.cart;
+      const row = cart.find(item => item.id===id && item.variant===variant);
+      if (!row && delta !== 1) return false;
+      if (!row && cart.length === cartLimit) throw memberError('limit','購物車已達 20 個款式，請先移除一款。');
+      if (row?.quantity === quantityLimit && delta === 1) throw memberError('limit','每個款式最多可加入 99 件。');
+      const quantity = delta ? (row?.quantity || 0) + delta : 0;
+      if (!row) cart.push({id,variant,quantity});
+      else if (quantity) row.quantity = quantity;
+      else cart.splice(cart.indexOf(row),1);
+    }));
+  }
+
   window.shunyiMember = Object.freeze({
     ready, supported, labels, activityLimit, snapshot,
     count:() => read(),
@@ -506,7 +538,7 @@
     setRecording:enabled => queue(() => update(data => { data.recording = Boolean(enabled); })),
     clear:() => queue(() => update(data => { data.events = []; })),
     removeEvent:id => queue(() => update(data => { data.events = data.events.filter(row => row.id !== id); })),
-    record, toggleSaved,
+    record, toggleSaved, changeCart,
     pruneSaved:allowed => queue(() => update(data => { data.favorites = data.favorites.filter(id => allowed.has(id)); })),
     hasPending:() => pending > 0 && Boolean(session),
     flush:() => operations,

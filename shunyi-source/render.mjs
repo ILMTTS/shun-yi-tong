@@ -29,6 +29,7 @@ const textLink=(href,label)=>`<a href="${txt(href)}" class="text-link"><span>${t
 const secTitle=(en,cn,style='')=>`<div class="section-title ${style}"><p class="micro" lang="en">${txt(en)}</p><h2>${txt(cn)}</h2></div>`;
 const tag=(en)=>`<div class="kicker" lang="en"><i></i>${txt(en)}</div>`;
 const productUrl=p=>'/products/'+p.id+'/';
+const listingName=name=>name.replace(/\s*[（(][^（）()]*?(?:\d\s*(?:mm|cm|g)|[各多]種尺寸|隨型)[^（）()]*[）)]$/iu,'').replace(/\s+\d+(?:\.\d+)?\s*(?:mm|cm|g)$/iu,'');
 const catUrl=c=>'/collection/'+c.id+'/';
 const serviceUrl=s=>'/services/'+s.id+'/';
 const ritualArt=s=>`<img class="ritual-art" src="/assets/icons/${s.id}.svg" alt="" width="480" height="290" loading="lazy">`;
@@ -49,9 +50,9 @@ for(const p of P){
 }
 const hasCover=p=>covers.has(p.id);
 const previewImage=p=>p.code?(covers.get(p.id)||pending):photoFile(p.images[0][0],imageSizes(p.images[0][0])[0]);
-const artwork=(p,priority=false)=>hasCover(p)
+const artwork=(p,priority=false,detail=false)=>hasCover(p)
  ?`<span class="product-artwork ready" data-product-photo="${txt(p.code)}"><img src="${covers.get(p.id)}" alt="${txt(p.name)}" loading="${priority?'eager':'lazy'}" decoding="async"></span>`
- :`<span class="product-artwork" data-product-photo="${txt(p.code)}"><img class="pending-art" src="${pending}" width="600" height="440" loading="lazy" alt=""><span class="pending-caption">相片準備中</span><small translate="no">${txt(p.code)}</small></span>`;
+ :`<span class="product-artwork" data-product-photo="${txt(p.code)}"><img class="pending-art" src="${pending}" width="600" height="440" loading="lazy" alt=""><span class="pending-caption">相片準備中</span>${detail?`<small translate="no">${txt(p.code)}</small>`:''}</span>`;
 function photo(name,alt,sizes='(max-width: 700px) 94vw, 34vw',cls='',high=false){
  const sizesList=imageSizes(name);
  for(const width of sizesList)if(!has(photoFile(name,width)))throw Error('Missing image '+name+' '+width)
@@ -75,6 +76,7 @@ function header(active){
  ${languageSwitch}
  <button type="button" class="tools interactive" data-open="search" aria-label="搜尋選物及服務" aria-haspopup="dialog">${I('search')}</button>
  <button type="button" class="tools interactive" data-open="bag" aria-label="${savedLabel}" aria-haspopup="dialog">${I(savedIcon)}<span class="num" data-count hidden>0</span></button>
+ <button type="button" class="tools interactive" data-open="cart" aria-label="購物車" aria-haspopup="dialog">${I('cart')}<span class="num" id="cart-count" hidden>0</span></button>
  <a href="/members/" class="tools member-link" data-member-link aria-label="會員中心"${active==='/members/'?' aria-current="page"':''}>${I('user')}<span class="member-indicator" hidden></span></a></div>
  </div></header>
  <noscript><nav class="simple-nav">${map(navigation,([href,title])=>shopLink(active,href,title))}<a href="/contact/">聯絡我們</a></nav></noscript>`;
@@ -89,7 +91,25 @@ const sideContact=()=>`<div class="contact-card">
  </div>`;
 const closeBtn=(label='關閉')=>`<button type="button" class="tools close" data-close aria-label="${label}">${I('close')}</button>`;
 const drawer=(id,title,content,cls='')=>`<dialog id="${id}" class="drawer ${cls}" aria-labelledby="${id}-title"><div class="dialog-body"><div class="dialog-title"><h2 id="${id}-title"${id==='menu'?' tabindex="-1" autofocus':''}>${id==='menu'?lotus:''}${title}</h2>${id==='menu'?languageSwitch:''}${closeBtn()}</div>${content}</div></dialog>`;
+const cartDrawer=()=>drawer('cart','購物車',`<div class="cart-content">
+ <div id="cart-gate" class="cart-gate" hidden><p id="cart-gate-message">請先註冊或登入會員，再加入購物車。</p><div><a id="cart-register" class="btn btn-solid" href="/members/?mode=register">建立會員</a><a id="cart-signin" class="btn btn-border" href="/members/?mode=signin">登入</a></div></div>
+ <p id="cart-status" role="status"></p><ul id="cart-items" class="cart-items"></ul>
+ <div id="cart-summary" hidden><p class="cart-total"><span>商品小計（參考）</span><strong id="cart-amount" translate="no"></strong></p>
+ <form id="cart-checkout" method="dialog" novalidate><h3>結帳聯絡資料</h3><p id="cart-contact-help">請填寫電郵或電話，至少一項。</p>
+ <label for="cart-email">聯絡電郵</label><input id="cart-email" type="email" autocomplete="email" maxlength="254" aria-describedby="cart-contact-help cart-error">
+ <label for="cart-phone">聯絡電話</label><input id="cart-phone" type="tel" autocomplete="tel" maxlength="28" aria-describedby="cart-contact-help cart-error">
+ <p id="cart-error" class="cart-error" role="alert"></p><button type="submit" class="btn btn-solid">${I('contact')}<span>前往 WhatsApp 確認訂單</span></button>
+ <p class="cart-note">聯絡資料會連同購物車清單交由 WhatsApp 轉交店方。店方確認供應、總額及付款方式後才安排付款。</p></form></div>
+ <template id="cart-row-template"><li class="cart-row"><div class="cart-item-info"><a></a><small class="cart-variant"></small></div><strong class="cart-row-price" translate="no"></strong>
+ <div class="cart-quantity"><button type="button" class="tools" data-cart-step="-1" aria-label="減少數量">${I('minus')}</button><span class="cart-units"></span><button type="button" class="tools" data-cart-step="1" aria-label="增加數量">${I('plus')}</button></div>
+ <button type="button" class="tools cart-remove" data-cart-step="0" aria-label="移除商品">${I('remove')}</button></li></template></div>`);
+const budgetFilter=id=>`<label class="budget"><span>HK$</span><select id="${id}" aria-label="HK$"><option value="">全部</option><option value="0:299">0 – 299</option><option value="300:599">300 – 599</option><option value="600:999">600 – 999</option><option value="1000:1999">1,000 – 1,999</option><option value="2000:">2,000 +</option></select></label>`;
 const searchPrompt=`<div class="search-entry">${I('search')}<input type="search" id="keyword" enterkeyhint="search" maxlength="60" placeholder="搜尋水晶、編繩或服務" autocomplete="off" aria-label="輸入搜尋字詞"></div>
+ <div class="search-filters">
+ <label><span>分類</span><select id="search-type"><option value="">所有分類</option><option value="products">產品系列</option>${map(C,c=>`<option value="${c.id}">${txt(c.name)}</option>`)}<option value="services">祈福服務</option><option value="faith">本閣信仰</option><option value="examples">產品配搭</option><option value="guides">結緣指南</option></select></label>
+ <label><span>寓意</span><select id="search-wish"><option value="">全部</option>${map(M,m=>`<option value="${m.id}">${txt(m.name)}</option>`)}</select></label>
+ ${budgetFilter('search-price')}
+ <button type="button" class="text-link" id="search-reset" hidden>清除篩選</button></div>
  <div class="suggestion"><span>常用搜尋</span>${map([F.name,'金髮晶','月光石','開光'],x=>`<button type="button" data-query="${txt(x)}">${txt(x)}</button>`)}</div>
  <div id="search-results" aria-live="polite"></div>`;
 function dialogs(active,film,path){
@@ -111,6 +131,7 @@ function dialogs(active,film,path){
  <div class="bag-foot" hidden><p>我們會按清單逐一回覆款式、實物相及結緣價。開啟 WhatsApp 後，可先修改訊息再送出。</p>
  <a class="btn btn-solid" id="bag-wa" ${waAttrs()}>${I('contact')}WhatsApp 查詢清單</a>
  <button class="copy-btn" type="button" data-close>繼續選物</button></div>`}`)}
+ ${cartDrawer()}
  ${film?`<dialog id="film" class="cinema" aria-label="順願閣一念隨身短片"><div class="film-inner">${closeBtn('關閉短片')}
  <video controls playsinline preload="none" poster="/assets/media/yat-nim-poster.webp" aria-label="一念隨身，十五秒短片"><source data-src="/assets/media/yat-nim.mp4" type="video/mp4"><track kind="captions" src="/assets/media/yat-nim.vtt" srclang="zh-Hant" label="繁體中文"><track kind="captions" src="/assets/media/yat-nim-en.vtt" srclang="en" label="English"></video>
  </div></dialog>`:''}
@@ -147,20 +168,21 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  ${base&&!noindex?`<link rel="canonical" href="${base+path}"><meta property="og:url" content="${base+path}">`:''}
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
- <link rel="preload" href="/assets/fonts/ming.woff2?v=513" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=515">
+ <link rel="preload" href="/assets/fonts/ming.woff2?v=529" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="/assets/css/site.css?v=529">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=14">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
- <script src="/assets/scripts/english.js?v=528" defer></script>
- <script src="/assets/scripts/translations.js?v=528" defer></script>
+ <script src="/assets/scripts/english.js?v=529" defer></script>
+ <script src="/assets/scripts/translations.js?v=529" defer></script>
  <script src="/assets/scripts/store-words.js?v=512" defer></script>
  <script src="/assets/scripts/photo-map.js?v=527" defer></script>
  <script src="/assets/scripts/store-photos.js?v=528" defer></script>
- <script src="/assets/scripts/language.js?v=528" defer></script>
- <script src="/assets/scripts/fx.js?v=512" defer></script>
- <script src="/assets/scripts/members.js?v=14" defer></script>
- <script src="/assets/scripts/site.js?v=512" defer></script>
- ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=14" defer></script>':''}
+ <script src="/assets/scripts/language.js?v=529" defer></script>
+ <script src="/assets/scripts/fx.js?v=513" defer></script>
+ <script src="/assets/scripts/members.js?v=15" defer></script>
+ <script src="/assets/scripts/site.js?v=513" defer></script>
+ <script src="/assets/scripts/cart.js?v=1" defer></script>
+ ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=15" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
 <body class="${home?'home':'inner'} ${kind}" id="top" data-page="${path==='404.html'?'':path}" data-phone="${txt(B.whatsapp)}" data-site-path="${prefix}" data-profile="${showcase?'pages':'template'}">
@@ -183,21 +205,27 @@ ${dialogs(active,film,path)}
 }
 function priceText(p,low=p.low,high=p.high) {
  if(!['TWD','HKD'].includes(p.currency)||!Number.isFinite(low)||!Number.isFinite(high)||low<0||high<low)throw Error('Invalid price '+p.id);
- const hkd=n=>(n/(p.currency==='TWD'?4.2233:1)).toLocaleString('en-HK',{maximumFractionDigits:2});
- return `<span class="price"><span translate="no" data-money="${low}" data-upper="${high}" data-currency="${p.currency}">HKD ${hkd(low)}${low===high?'':' – '+hkd(high)}</span></span>`;
+ const hkd=n=>(n/(p.currency==='TWD'?4.2233:1)).toLocaleString('en-HK',{maximumFractionDigits:0});
+ const a=hkd(low),b=hkd(high);
+ return `<span class="price"><span translate="no" data-money="${low}" data-upper="${high}" data-currency="${p.currency}">HK$${a}${a===b?'':'–'+b}</span></span>`;
 }
 const fxNote='<small class="fx-note" translate="no" data-fx-info>離線參考匯率 · Frankfurter · 2026-12-23</small>';
 const variantList=p=>p.variants?.length>1||p.variants?.[0]?.title?`<details class="variant-list" open><summary>規格及售價</summary><dl>${map(p.variants,(v,i)=>`<div><dt>${txt(v.title||String(i+1))}</dt><dd>${priceText(p,v.price,v.price)}</dd></div>`)}</dl></details>`:'';
+function purchase(p){
+ return `<div class="product-purchase interactive" id="purchase" data-product="${p.id}" data-variant="${txt(p.variants[0].title)}">
+ ${p.variants.length>1?`<label for="cart-select">選擇規格</label><select id="cart-select" required><option value="">請選擇規格</option>${map(p.variants,(v,i)=>`<option value="${i}" data-variant="${txt(v.title)}">${txt(v.title||String(i+1))}</option>`)}</select>`:''}
+ <button type="button" class="btn btn-solid" id="cart-add">${I('cart')}<span>加入購物車</span></button><p id="cart-product-status" role="status"></p></div>`;
+}
 function card(p,priority=false){
  const c=get(C,p.category),href=productUrl(p);
- return `<article class="piece" data-id="${p.id}" data-category="${p.category}" data-keywords="${txt([p.code,p.name,p.english,p.materials,p.materialsEnglish,p.size,...p.variants.map(v=>v.title)].join(' '))}" data-meanings="${p.meaning.join(' ')}">
+ return `<article class="piece" data-id="${p.id}" data-category="${p.category}" data-prices="${p.variants.map(v=>v.price).join(',')}" data-keywords="${txt([p.code,p.name,p.english,p.materials,p.materialsEnglish,p.size,...p.variants.map(v=>v.title)].join(' '))}" data-meanings="${p.meaning.join(' ')}">
  <div class="piece-picture">
  <a href="${href}" tabindex="-1" aria-hidden="true">${artwork(p,priority)}</a>
 
  <button type="button" class="quick-add interactive" data-add="${p.id}" data-item-name="${txt(p.name)}" aria-pressed="false" aria-label="加入${savedLabel}，${txt(p.name)}">${I(savedIcon) + I('tick')}</button></div>
  <div class="piece-text"><span class="piece-meta">${txt(c.name)}<i></i>${txt(get(M,p.meaning[0]).name)}</span>
- <h3><a href="${href}">${txt(p.name)}</a>${I('out')}</h3>
- ${priceText(p)}<p>${txt(p.short)}</p></div>
+ <h3><a href="${href}" data-full-title="${txt(p.name)}">${txt(listingName(p.name))}</a>${I('out')}</h3>
+ ${priceText(p)}</div>
  </article>`;
 }
 const crumb=(arr,last)=>`<nav aria-label="麵包屑" class="crumb shell"><a href="/">首頁</a>${map(arr,([url,name])=>`${I('next')}<a href="${url}">${txt(name)}</a>`)}${I('next')}<span aria-current="page">${txt(last)}</span></nav>`;
@@ -240,7 +268,7 @@ const categoryPicks=C.map(c=>allPieces.find(p=>p.category===c.id)).filter(Boolea
 const homePicks=[...new Set([...categoryPicks,...allPieces])].sort(byCover).slice(0,3);
 function catalogueResults(list,collapsed=false){
  return `<div id="series-results" class="catalog-results"${collapsed?' hidden':''}>
-  <div class="catalog-tools"><h2>按寓意選物</h2><label class="catalog-search interactive">${I('search')}<input type="search" maxlength="80" data-catalog-search aria-label="輸入品名、石材或編號" placeholder="輸入品名、石材或編號"></label></div>
+  <div class="catalog-tools"><h2>按寓意選物</h2><div class="catalog-fields interactive">${budgetFilter('catalog-price')}<label class="catalog-search interactive">${I('search')}<input type="search" maxlength="80" data-catalog-search aria-label="輸入品名、石材或編號" placeholder="輸入品名、石材或編號"></label></div></div>
  <div class="filterbar interactive"><div class="filters" aria-label="按心願篩選" role="group"><span class="filter-label">${I('tune')}寓意</span>
  <button type="button" data-filter="" aria-pressed="true">全部</button>${map(M,m=>`<button type="button" data-filter="${m.id}" aria-pressed="false">${txt(m.name)}</button>`)}</div><span class="result-count" aria-live="polite">共 ${list.length} 款</span></div>
   ${fxNote}
@@ -313,14 +341,14 @@ function productPage(p){
  const msg=`你好，想查詢順願閣「${p.name}」（${p.code}）的規格、實物相及供應，謝謝。`;
  const appearances=E.filter(e=>e.products.includes(p.id));
  const itemBody=`<section class="product-shell shell"><div class="gallery" data-product-gallery="${txt(p.code)}" data-item-name="${txt(p.name)}">
- ${artwork(p,true)}<template><button class="large-image js-zoom" type="button" aria-label="放大${txt(p.name)}圖片" aria-haspopup="dialog"><img class="main-photo" alt="${txt(p.name)}"><span class="zoom-icon interactive">${I('zoom')}</span></button>
+ ${artwork(p,true,true)}<template><button class="large-image js-zoom" type="button" aria-label="放大${txt(p.name)}圖片" aria-haspopup="dialog"><img class="main-photo" alt="${txt(p.name)}"><span class="zoom-icon interactive">${I('zoom')}</span></button>
  <div class="thumbs interactive" role="group" aria-label="產品相片"></div></template>
 
 
  </div>
  <div class="product-summary">${tag(c.english+'  /  '+p.code)}<h1>${txt(p.name)}</h1>
  <p class="product-en" lang="en">${txt(p.english)}</p>
- <div class="ask-line">${priceText(p)}<a href="/guide/#${txt(c.guide)}">${I('guide')}${txt(c.guideText)}</a></div>${fxNote}${variantList(p)}
+ <div class="ask-line">${priceText(p)}<a href="/guide/#${txt(c.guide)}">${I('guide')}${txt(c.guideText)}</a></div>${fxNote}${variantList(p)}${purchase(p)}
  <div class="meanings">${map(p.meaning,id=>`<a href="/collection/?wish=${id}" data-wish-link="${txt(get(M,id).name)}">${I(get(M,id).icon)}${txt(get(M,id).name)}</a>`)}</div>
  <p class="prose">${txt(p.description)}</p>
  <a href="${faithPath}" class="product-blessing">${constellation}<span><strong>${faithName}的庇佑與力量</strong><span>${txt(p.blessing||c.blessing)}</span></span>${I('next')}</a>
@@ -541,13 +569,14 @@ page('/privacy/','私隱政策','',crumb([],'私隱政策')+intro('Privacy','私
  <p>在會員中心可暫停、逐筆刪除或清空紀錄，也可刪除整個會員。清除瀏覽器網站資料或關閉私人瀏覽環境，可能會失去本機會員。會員收藏與訪客收藏分開保存，複製訪客收藏後，原有訪客清單仍會保留。</p>
  <p>下載的 CSV 包含可直接閱讀的活動資料，請小心保管。換瀏覽器或裝置前，可先匯出加密備份，再用原密碼匯入。匯入相同會員的備份會合併收藏及紀錄，包括之前刪除而仍在備份中的項目。刪除本機會員不會移除你另行下載的檔案。</p>
  <h2>WhatsApp 聯絡</h2><p>在聯絡頁選擇「開啟 WhatsApp」可發送訊息。順願閣會用你主動提供的聯絡資料回覆查詢。請勿提供病歷、身份證明或其他無關的個人資料。</p>
+ <h2>購物車及結帳</h2><p>購物車隨本機會員資料加密保存。選擇前往 WhatsApp 確認訂單時，會把購物車清單及你填寫的電郵或電話交由 WhatsApp 處理。網站不會儲存這些聯絡資料，也不會收取款項。請勿填寫信用卡資料。</p>
  <p>WhatsApp 依其<a href="https://www.whatsapp.com/legal/privacy-policy" rel="noopener">私隱政策</a>處理資料。${showcase?'網站由 GitHub Pages 託管，可查閱<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub 私隱聲明</a>。':'託管平台可能會處理網站運作與安全所需的記錄。'}</p>
  <h2>查閱及更正資料</h2><p>如對資料用途有疑問，或希望查閱、更正曾提供予本店的資料，可使用以下聯絡方式提出。</p>
  ${button('/contact/','聯絡順願閣')}</div></section>`,{kind:'policy-page'});
 page('404.html','找不到頁面','',`<section class="shell missing"><div>${lotus}${tag('404')}<h1>找不到這一頁</h1><p>連結可能已更改。你可以返回首頁，或瀏覽產品系列。</p><div>${button('/','返回首頁')}${button('/collection/','產品系列','btn-border')}</div></div></section>`,{noindex:true,kind:'not-found'});
 const searchIndex=[
  {id:'tianpeng',title:F.name,type:'本閣信仰',to:faithPath,short:F.summary,img:'/assets/icons/northern-dipper.svg',terms:[F.tradition,F.belief,'天蓬 天篷 天蓬元帅 北極四聖 護法神 天蓬大元帥 保佑 庇佑 加持 由來 信仰 Tianpeng']},
- ...mapItems(P,p=>({id:p.id,type:get(C,p.category).name,title:p.name,to:productUrl(p),short:p.short,art:isArt(p),img:previewImage(p),terms:[p.english,p.materialsEnglish,p.code,p.blessing,'天蓬元帥庇佑 產品系列',...p.facts.flat(), ...p.meaning.map(id=>get(M,id).name),get(C,p.category).english,p.category==='bracelet'?'手串 開光加持 水晶手鍊':'' , p.category==='fragrance'?'香氛 淡香精 香味':'' ]})),
+ ...mapItems(P,p=>({id:p.id,category:p.category,wishes:p.meaning,type:get(C,p.category).name,title:p.name,listingTitle:listingName(p.name),to:productUrl(p),short:p.short,art:isArt(p),img:previewImage(p),currency:p.currency,variants:p.variants,terms:[p.english,p.materialsEnglish,p.code,p.blessing,'天蓬元帥庇佑 產品系列',...p.facts.flat(), ...p.meaning.map(id=>get(M,id).name),get(C,p.category).english,p.category==='bracelet'?'手串 開光加持 水晶手鍊':'' , p.category==='fragrance'?'香氛 淡香精 香味':'' ]})),
  ...mapItems(S,s=>({id:s.id,title:s.name,type:'祈福服務',to:serviceUrl(s),short:s.short,img:'/assets/icons/'+s.id+'.svg',terms:[s.english,s.focus,s.context,showcase?(s.overview||s.short):s.description,...(s.keywords||[])]})),
  ...mapItems(E,e=>({id:e.id,title:e.name,type:'配搭範例',to:exampleUrl(e),short:e.short,img:previewImage(get(P,e.products[0])),terms:[get(O,e.occasion).name,e.detail,...e.products.map(id=>get(P,id).name)]})),
  ...S.flatMap(s=>(s.examples||[]).map((c,i)=>({id:s.id+'-case-'+(i+1),title:c.name,type:'祈福情境',to:serviceUrl(s)+'#ritual-example-'+(i+1),short:c.situation,img:'/assets/icons/'+s.id+'.svg',terms:[s.name,s.english,...c.steps]}))),

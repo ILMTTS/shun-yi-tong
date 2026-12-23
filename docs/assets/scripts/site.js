@@ -22,6 +22,7 @@
   const form = $('#keyword');
   const bag = $('#bag');
   const search = $('#search');
+  const searchType = $('#search-type'), searchWish = $('#search-wish'), searchReset = $('#search-reset');
   const toast = $('.toast');
   const storageKey = showcase ? 'shunyi.showcase.saved.v1' : 'shunyi.saved.v1';
   const validId = x => typeof x === 'string' && /^[a-z0-9-]{1,70}$/.test(x);
@@ -95,7 +96,7 @@
   });
   async function loadIndex() {
     if (indexData) return indexData;
-    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=512'))
+    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=513'))
       .then(r=>{ if(!r.ok)throw Error('Unavailable');return r.json() })
       .then(records=>{
         indexData=records;
@@ -111,6 +112,8 @@
     return loading;
   }
 
+  window.shunyiStore = {loadIndex,sitePath,openModal};
+
   // Dialogs use native focus management, keyboard escape and focus return.
   const dialogs=$$('dialog');
   function openModal(id) {
@@ -121,7 +124,7 @@
     document.body.classList.add('is-modal');
     document.dispatchEvent(new Event('shunyi:dialogchange'));
     if(id==='menu') track('menu',title);
-    if(id==='search') {track('search','');form.value='';form.focus({preventScroll:true});renderSearch()}
+    if(id==='search') {track('search','');form.focus({preventScroll:true});renderSearch()}
     if(id==='bag') {
       track('collection',saved.size+' 款', '/members/');
       renderBag();
@@ -164,9 +167,19 @@
     const a=create('a','result-link');
     a.href=sitePath(r.to);
     if(!removable)a.addEventListener('click',()=>track('result',r.title,r.to));
-    if(r.img){const img=create('img');img.alt='';img.src=window.shopCover?.(r.id)||sitePath(r.img);img.width=65;img.height=70;a.append(img)}
+    if(r.img){const img=create('img');img.loading='lazy';img.alt='';img.src=window.shopCover?.(r.id)||sitePath(r.img);img.width=65;img.height=70;a.append(img)}
     const text=create('span');
-    text.append(create('strong','',r.title), create('small','',r.type===resultGroup(r)?r.short:r.type+' · '+r.short));
+    const name=create('strong','',r.listingTitle||r.title);
+    if(r.listingTitle)name.dataset.fullTitle=r.title;
+    text.append(name,create('small','',r.category?r.type:r.type===resultGroup(r)?r.short:r.type+' · '+r.short));
+    if(r.variants?.length) {
+      const price=create('small','result-price');
+      const prices=r.variants.map(v=>v.price);
+      price.setAttribute('translate','no');
+      Object.assign(price.dataset,{currency:r.currency,money:Math.min(...prices),upper:Math.max(...prices)});
+      window.ShopFX.render(price);
+      text.append(price);
+    }
     a.append(text);
     row.append(a);
     if(removable) {
@@ -262,15 +275,26 @@
     if(record.to.startsWith('/examples/'))return '產品配搭';
     return '結緣指南';
   }
+  const searchPrice=$('#search-price');
+  function withinBudget(range,price,currency) {
+    const [min,max]=range.split(':');
+    const value=Math.round(window.ShopFX.hkd(price,currency));
+    return value>=Number(min) && (!max || value<=Number(max));
+  }
+  const scopePaths = {products:'/products/',services:'/services/',faith:'/tianpeng/',examples:'/examples/',guides:'/guide/'};
   async function renderSearch() {
     const box=$('#search-results');
     let list;
     if(!indexData)box.textContent='正在載入…';
     try{list=await loadIndex()}catch{serviceError(box);return}
+    const type=searchType.value,wish=searchWish.value,range=searchPrice.value,filtered=Boolean(type||wish||range);
+    searchReset.hidden=!filtered;
+    if(filtered)list=list.filter(r=>(!type||(scopePaths[type]?r.to.startsWith(scopePaths[type]):r.category===type))&&(!wish||r.wishes?.includes(wish))&&
+      (!range||r.variants?.some(v=>withinBudget(range,v.price,r.currency))));
     const query=form.value.trim();
     const words=query.split(/\s+/).map(w=>syn(clean(w))).filter(Boolean);
     let matches=[];
-    if(!words.length) matches=list.filter(x=>x.type==='祈福服務'||['fc-0089','fc-0935','fc-0951','tianpeng'].includes(x.id))
+    if(!words.length) matches=filtered?list:list.filter(x=>x.type==='祈福服務'||['fc-0089','fc-0935','fc-0951','tianpeng'].includes(x.id))
       .sort((a,b)=>Number(a.id==='tianpeng')-Number(b.id==='tianpeng'));
     else {
       matches=list.filter(r=>{
@@ -288,7 +312,7 @@
       matches.sort((a,b)=>score(b)-score(a));
     }
     if(!matches.length){
-      box.replaceChildren(notice('未找到相關結果','可以試試「月光石」、「黃水晶」或「入伙」。','瀏覽配搭範例','/examples/'));
+      box.replaceChildren(notice('未找到相關結果',filtered?'請調整搜尋字詞或清除篩選。':'可以試試「月光石」、「黃水晶」或「入伙」。','瀏覽配搭範例','/examples/'));
       return;
     }
     const groups=new Map();
@@ -298,7 +322,7 @@
       groups.get(label).push(match);
     }
     const content=document.createDocumentFragment();
-    if(words.length)content.append(create('p','search-total','找到 '+matches.length+' 個結果'));
+    if(words.length||filtered)content.append(create('p','search-total','找到 '+matches.length+' 個結果'));
     for(const [label,items] of groups){
       const group=create('section','search-section');
       const head=create('h3','results-group',label);
@@ -309,6 +333,20 @@
     box.replaceChildren(content);
   }
   form.addEventListener('input',renderSearch);
+  searchType.addEventListener('change',()=>{
+    searchPrice.disabled=searchWish.disabled=Boolean(scopePaths[searchType.value]&&searchType.value!=='products');
+    if(searchWish.disabled)searchPrice.value=searchWish.value='';
+    renderSearch();
+  });
+  searchWish.addEventListener('change',renderSearch);
+  searchPrice.addEventListener('change',renderSearch);
+  window.addEventListener('shopfx:update',()=>{if(search.open && searchPrice.value)renderSearch()});
+  searchReset.addEventListener('click',()=>{
+    searchPrice.value=searchType.value=searchWish.value='';
+    searchPrice.disabled=searchWish.disabled=false;
+    form.focus();
+    renderSearch();
+  });
   form.addEventListener('keydown',e=>{
     if(e.isComposing)return;
     if(e.key==='Escape'){e.preventDefault();search.close()}
@@ -333,10 +371,13 @@
       return button;
     });
     const input=$('[data-catalog-search]',catalog),more=$('[data-catalog-more]',catalog);
+    const budget=$('#catalog-price',catalog);
+    const prices=pieces.map(el=>({currency:$('[data-money]',el).dataset.currency,amounts:el.dataset.prices.split(',')}));
+    budget.value=history.state?.budget||'';
     const batch=24;
     let limit=Math.max(batch,Number(history.state?.limit)||batch);
     input.value=history.state?.keyword||'';
-    const keywords=pieces.map(p=>syn(clean(p.dataset.keywords+' '+(window.storeWords?.['zh-CN']?.[originalText($('h3 a',p))]||''))));
+    const keywords=pieces.map(p=>syn(clean(p.dataset.keywords+' '+(window.storeWords?.['zh-CN']?.[$('h3 a',p).dataset.fullTitle]||''))));
     function applyFilters(url) {
       const terms=input.value.trim().split(/\s+/).filter(Boolean).map(x=>syn(clean(x)));
       const selected=seriesButtons.find(b=>b.dataset.series===url.searchParams.get('series'));
@@ -350,7 +391,8 @@
       let length=0;
       pieces.forEach((piece,i)=>{
         const show=terms.every(term=>keywords[i].includes(term))&&(!selected||piece.dataset.category===selected.dataset.series)&&
-          (!active||piece.dataset.meanings.split(' ').includes(active));
+          (!active||piece.dataset.meanings.split(' ').includes(active))&&
+          (!budget.value||prices[i].amounts.some(n=>withinBudget(budget.value,n,prices[i].currency)));
         piece.hidden=!show||length>=limit;
         if(show)length++;
       });
@@ -358,7 +400,7 @@
       $('.empty',resultPanel).hidden=length!==0;
       more.hidden=length<=limit;
       $('small',more).textContent=Math.min(length,limit)+' / '+length;
-      try{history.replaceState({limit,keyword:input.value},'',location.href)}catch{}
+      try{history.replaceState({limit,keyword:input.value,budget:budget.value},'',location.href)}catch{}
       categoryLinks.forEach(a=>{
         const linkUrl=new URL(a.href);
         if(active)linkUrl.searchParams.set('wish',active);else linkUrl.searchParams.delete('wish');
@@ -371,13 +413,15 @@
       if(value)url.searchParams.set(key,value);
       else {
         url.searchParams.delete(key);
-        if(key==='reset'){url.searchParams.delete('series');url.searchParams.delete('wish');input.value=''}
+        if(key==='reset'){url.searchParams.delete('series');url.searchParams.delete('wish');budget.value=input.value=''}
       }
       if(url.href!==location.href)history.pushState({},'',url);
       applyFilters(url);
     }
     const fromURL=()=>applyFilters(new URL(location.href));
     input.addEventListener('input',()=>{limit=batch;fromURL()});
+    budget.addEventListener('change',()=>{limit=batch;fromURL()});
+    window.addEventListener('shopfx:update',()=>{if(budget.value)fromURL()});
     more.addEventListener('click',()=>{limit+=batch;fromURL()});
     function filterPath(){
       // Use only the IDs of the active, pre-rendered buttons.
@@ -391,6 +435,7 @@
     fromURL();
     window.addEventListener('popstate',()=>{
       limit=history.state?.limit||batch;
+      budget.value=history.state?.budget||'';
       input.value=history.state?.keyword||'';
       fromURL();
     });
