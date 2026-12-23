@@ -12,7 +12,7 @@
   const videos = document.querySelectorAll('video');
   const meta = [...document.querySelectorAll('meta[name="description"],meta[property="og:title"],meta[property="og:description"],meta[property="og:site_name"]')];
   const messages = [...document.querySelectorAll('a[href^="https://wa.me/"][href*="?text="]:not(#bag-wa)')].map(a=>[a,a.href]);
-  const blessing='我們相信，順意堂每一件產品，都承載天蓬元帥賦予的庇佑與力量。';
+  const blessing='我們相信，順願閣每一件產品，都承載天蓬元帥賦予的庇佑與力量。';
   const translations=window.shunyiTranslations;
   const positions=new Map(translations.keys.map((key,i)=>[key,i]));
   const picker=document.querySelector('#languages');
@@ -30,7 +30,7 @@
     if(positions.has(value))return translations[current][positions.get(value)];
     if(!/[一-鿿。]/.test(value))return value;
     if(value.endsWith(blessing))return t(value.slice(0,-blessing.length).trim())+' '+t(blessing);
-    if(value.endsWith(' ︱ 順意堂'))return t(value.split(' ︱ ')[0])+' | '+t('順意堂');
+    if(value.endsWith(' ︱ 順願閣'))return t(value.split(' ︱ ')[0])+' | '+t('順願閣');
     if(value.includes(' · '))return value.split(' · ').map(t).join(' · ');
     let m;
     if((m=value.match(/^共 (\d+) (款|組|筆活動|筆符合條件)$/))){
@@ -61,7 +61,7 @@
     if (!value || !/[一-鿿。]/.test(value)) return value;
     if (Object.hasOwn(words,value)) return words[value];
     if (value.endsWith(blessing)) return english(value.slice(0,-blessing.length).trim())+' '+words[blessing];
-    if (value.endsWith(' ︱ 順意堂')) return english(value.split(' ︱ ')[0])+' | Shun Yi Tong';
+    if (value.endsWith(' ︱ 順願閣')) return english(value.split(' ︱ ')[0])+' | Shun Yuen Kok';
     if (value.includes(' · ')) return value.split(' · ').map(english).join(' · ');
     const plural=(n,one,many=one+'s')=>n+' '+(n==='1'?one:many);
     let m;
@@ -188,6 +188,9 @@
     }
     observer.disconnect();
     root.lang=tag;
+    for(const logo of document.querySelectorAll('.wordmark .zh')) {
+      logo.textContent=lang==='zh-CN'?'顺愿阁':'順願閣';
+    }
     for(const button of buttons){
       button.querySelector('img').src=flag(region);
       button.querySelector('span').textContent=name;

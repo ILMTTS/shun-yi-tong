@@ -15,11 +15,11 @@ for(let p of P)if(!get(C,p.category)||!p.meaning.every(x=>get(M,x))||!p.images.l
 for(const e of E)if(!get(O,e.occasion)||e.products.length!==2||e.products.some(id=>!get(P,id)))throw Error('Invalid pairing '+e.id);
 if(base&&!/^https:\/\/[a-z0-9.-]+(?:\/[a-z0-9_.-]+)*$/i.test(base))throw Error('Set SITE_URL to the HTTPS site address without a trailing slash.');
 const prefix=base?new URL(base).pathname.replace(/\/$/,''):'';
-const siteDescription=showcase?'順意堂尊奉天蓬元帥。探索水晶手鏈、香水與佛牌承載的庇佑與力量，認識物品開光、淨宅祈安及安康祈福。':B.description;
+const siteDescription=showcase?'順願閣尊奉天蓬元帥。探索水晶手鏈、香水與佛牌承載的庇佑與力量，認識物品開光、淨宅祈安及安康祈福。':B.description;
 const faithPath='/tianpeng/';
 const faithName=txt(F.name);
 const brand=txt(B.name),whatsapp='https://wa.me/'+B.whatsapp;
-const wa=(msg='你好，想向順意堂查詢產品系列及祈福服務。')=>whatsapp+(showcase?'':'?text='+encodeURIComponent(msg));
+const wa=(msg='你好，想向順願閣查詢產品系列及祈福服務。')=>whatsapp+(showcase?'':'?text='+encodeURIComponent(msg));
 const savedLabel=showcase?'收藏清單':'結緣清單';
 const savedIcon=showcase?'bookmark':'bag';
 const waAttrs=msg=>`href="${wa(msg)}" target="_blank" rel="noopener noreferrer"`;
@@ -51,7 +51,7 @@ function logo(active){
  return `<a class="wordmark" href="/" aria-label="${brand} ${txt(B.english)} 首頁"${active==='/'?' aria-current="page"':''}>${lotus}<span><span class="zh">${brand}</span><span class="en" lang="en">${txt(B.english)}</span></span></a>`;
 }
 const departments=[['/collection/','產品系列'],['/services/','祈福服務'],[faithPath,faithName]];
-const secondary=[['/about/','關於順意堂'],['/guide/','結緣指南']];
+const secondary=[['/about/','關於順願閣'],['/guide/','結緣指南']];
 const navigation=[['/','首頁'],...departments,['/examples/','配搭範例'],...secondary];
 const languageSwitch='<button type="button" class="tools language-switch interactive" data-language-switch aria-label="選擇語言" aria-haspopup="dialog" aria-controls="languages"><img src="/assets/icons/flag-hk.svg" alt="" width="24" height="18"><span>繁體中文</span></button>';
 function header(active){
@@ -61,7 +61,7 @@ function header(active){
  ${logo(active)}
  <nav class="top-nav department-nav" aria-label="主選單">${map(departments,([href,title])=>shopLink(active,href,title))}</nav>
  <div class="actions">
- <nav class="top-nav" aria-label="認識順意堂">${map(secondary,([href,title])=>shopLink(active,href,title))}</nav>
+ <nav class="top-nav" aria-label="認識順願閣">${map(secondary,([href,title])=>shopLink(active,href,title))}</nav>
  ${languageSwitch}
  <button type="button" class="tools interactive" data-open="search" aria-label="搜尋選物及服務" aria-haspopup="dialog">${I('search')}</button>
  <button type="button" class="tools interactive" data-open="bag" aria-label="${savedLabel}" aria-haspopup="dialog">${I(savedIcon)}<span class="num" data-count hidden>0</span></button>
@@ -74,7 +74,7 @@ const sideContact=()=>`<div class="contact-card">
  <p class="contact-number"><span class="micro" lang="en">WhatsApp</span><strong>${txt(B.phoneLabel)}</strong></p>
  ${contactButton(undefined,'開啟 WhatsApp')}
  <button class="copy-btn interactive" type="button" data-copy="${txt(B.phoneLabel)}">${I('copy')}複製電話號碼</button>
- <div class="contact-qr"><div class="qr-frame"><img src="/assets/icons/whatsapp-qr.png" width="186" height="186" alt="以 WhatsApp 掃描二維碼聯絡順意堂"></div>
+ <div class="contact-qr"><div class="qr-frame"><img src="/assets/icons/whatsapp-qr.png" width="186" height="186" alt="以 WhatsApp 掃描二維碼聯絡順願閣"></div>
  <p>亦可用手機掃描二維碼${showcase?'':'<br>訊息可在送出前更改。'}</p></div>
  </div>`;
 const closeBtn=(label='關閉')=>`<button type="button" class="tools close" data-close aria-label="${label}">${I('close')}</button>`;
@@ -94,7 +94,7 @@ function dialogs(active,film){
  <div class="bag-foot" hidden><p>我們會按清單逐一回覆款式、實物相及結緣價。開啟 WhatsApp 後，可先修改訊息再送出。</p>
  <a class="btn btn-solid" id="bag-wa" ${waAttrs()}>${I('contact')}WhatsApp 查詢清單</a>
  <button class="copy-btn" type="button" data-close>繼續選物</button></div>`}`)}
- ${film?`<dialog id="film" class="cinema" aria-label="順意堂一念隨身短片"><div class="film-inner">${closeBtn('關閉短片')}
+ ${film?`<dialog id="film" class="cinema" aria-label="順願閣一念隨身短片"><div class="film-inner">${closeBtn('關閉短片')}
  <video controls playsinline preload="none" poster="/assets/media/yat-nim-poster.webp" aria-label="一念隨身，十五秒短片"><source data-src="/assets/media/yat-nim.mp4" type="video/mp4"><track kind="captions" src="/assets/media/yat-nim.vtt" srclang="zh-Hant" label="繁體中文"><track kind="captions" src="/assets/media/yat-nim-en.vtt" srclang="en" label="English"></video>
  </div></dialog>`:''}
  <div class="toast" role="status" aria-live="polite"></div>`
@@ -104,10 +104,10 @@ function footer(){
  <div class="foot-top"><div class="foot-brand">${logo()}<p>一念清淨，萬事順遂。</p></div>
  <div><h2><a href="/collection/">產品系列</a></h2>${map(C,c=>`<a href="${catUrl(c)}">${txt(c.name)}</a>`)}<a href="/examples/">配搭範例</a></div>
  <div><h2><a href="/services/">祈福服務</a></h2>${map(S,t=>`<a href="${serviceUrl(t)}">${txt(t.name)}</a>`)}<a href="/examples/#ritual-scenes">祈福範例</a></div>
- <div><h2>認識順意堂</h2><a href="${faithPath}">${faithName}</a><a href="/about/">品牌故事</a><a href="/guide/">結緣指南</a><a href="/members/">會員中心</a></div>
+ <div><h2>認識順願閣</h2><a href="${faithPath}">${faithName}</a><a href="/about/">品牌故事</a><a href="/guide/">結緣指南</a><a href="/members/">會員中心</a></div>
  <div class="foot-contact"><h2>${showcase?'品牌聯絡':'查詢及預約'}</h2><a href="/contact/">聯絡我們</a><p class="foot-number">${txt(B.phoneLabel)}</p></div></div>
- <div class="foot-bottom">${showcase?'<p class="showcase-note">順意堂品牌展示與文化導覽 · 選物與祈福案例供示例參考</p>':''}<small>${txt(B.caution)}</small>
- <div class="legal"><span>© ${new Date().getFullYear()} ${brand} <span lang="en">Shun Yi Tong</span></span><a href="/privacy/">私隱政策</a><a href="/guide/#${showcase?'safety':'orders'}">結緣須知</a><a class="up" href="#top" aria-label="回到頁首">${I('up')}</a></div></div></div></footer>`
+ <div class="foot-bottom">${showcase?'<p class="showcase-note">順願閣品牌展示與文化導覽 · 選物與祈福案例供示例參考</p>':''}<small>${txt(B.caution)}</small>
+ <div class="legal"><span>© ${new Date().getFullYear()} ${brand} <span lang="en">Shun Yuen Kok</span></span><a href="/privacy/">私隱政策</a><a href="/guide/#${showcase?'safety':'orders'}">結緣須知</a><a class="up" href="#top" aria-label="回到頁首">${I('up')}</a></div></div></div></footer>`
 }
 const urls=[];
 function page(path,title,active,inner,{description=siteDescription,film=false,kind='',image='',json=null,noindex=false,home=false}={}){
@@ -130,16 +130,16 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  ${base&&!noindex?`<link rel="canonical" href="${base+path}"><meta property="og:url" content="${base+path}">`:''}
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
- <link rel="preload" href="/assets/fonts/ming.woff2?v=8" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=13">
- ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=1">':''}
- <script src="/assets/scripts/load.js?v=12"></script>
- <script src="/assets/scripts/english.js?v=12" defer></script>
- <script src="/assets/scripts/translations.js?v=12" defer></script>
- <script src="/assets/scripts/language.js?v=12" defer></script>
- <script src="/assets/scripts/members.js?v=1" defer></script>
- <script src="/assets/scripts/site.js?v=12" defer></script>
- ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=12" defer></script>':''}
+ <link rel="preload" href="/assets/fonts/ming.woff2?v=14" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="/assets/css/site.css?v=14">
+ ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=14">':''}
+ <script src="/assets/scripts/load.js?v=14"></script>
+ <script src="/assets/scripts/english.js?v=14" defer></script>
+ <script src="/assets/scripts/translations.js?v=14" defer></script>
+ <script src="/assets/scripts/language.js?v=14" defer></script>
+ <script src="/assets/scripts/members.js?v=14" defer></script>
+ <script src="/assets/scripts/site.js?v=14" defer></script>
+ ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=14" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
 <body class="${home?'home':'inner'} ${kind}" id="top" data-page="${path==='404.html'?'':path}" data-phone="${txt(B.whatsapp)}" data-site-path="${prefix}" data-profile="${showcase?'pages':'template'}">
@@ -195,7 +195,7 @@ const heroSlide=(slide,i)=>{
  <div class="hero-ctas">${button(slide.to==='/collection/'?'#catalog':slide.to,slide.cta,'btn-gold')}${slide.play?clipTrigger():''}</div></div>
  </div></article>`;
 }
-const carousel=`<section class="hero" data-interval="5000" aria-label="順意堂精選系列" aria-describedby="hero-instructions" aria-roledescription="輪播" aria-keyshortcuts="ArrowLeft ArrowRight Space" tabindex="0">
+const carousel=`<section class="hero" data-interval="5000" aria-label="順願閣精選系列" aria-describedby="hero-instructions" aria-roledescription="輪播" aria-keyshortcuts="ArrowLeft ArrowRight Space" tabindex="0">
  ${map(H,heroSlide)}
  <p class="sr" id="hero-instructions">拖曳主圖或用左右方向鍵切換系列。輕觸主圖或按空白鍵可暫停或繼續輪播。</p>
  <p class="sr" aria-live="polite" id="slide-status"></p></section>`;
@@ -277,7 +277,7 @@ for(const c of [null,...C]){
 const similar=(p)=>[...P.filter(q=>q.id!==p.id&&q.category===p.category),...P.filter(q=>q.category!==p.category&&q.meaning.includes(p.meaning[0]))].slice(0,3);
 function productPage(p){
  const c=get(C,p.category),path=productUrl(p);
- const msg=`你好，想查詢順意堂「${p.name}」（${p.code}）的結緣價、實物相及${p.category==='bracelet'?'手圍尺寸':p.category==='fragrance'?'香調與成分':'供請安排'}，謝謝。`;
+ const msg=`你好，想查詢順願閣「${p.name}」（${p.code}）的結緣價、實物相及${p.category==='bracelet'?'手圍尺寸':p.category==='fragrance'?'香調與成分':'供請安排'}，謝謝。`;
  const appearances=E.filter(e=>e.products.includes(p.id));
  const itemBody=`<section class="product-shell shell"><div class="gallery">
  <button class="large-image js-zoom" type="button" aria-label="${isArt(p)?'款式示意，':''}放大${txt(p.name)}圖片" aria-haspopup="dialog">${photo(...p.images[0],'(max-width: 790px) 92vw, 48vw','main-photo',true)}<span class="zoom-icon interactive">${I('zoom')}</span>${isArt(p)?'<span class="sample">款式示意</span>':''}</button>
@@ -340,11 +340,11 @@ const ritualProcess=showcase?[
 page('/services/','祈福服務','/services/',crumb([],'祈福服務')+
  serviceIntro+
  `<section class="shell section ritual-index" aria-label="三項祈福服務">${servicesNav}
- <div class="service-distinction">${constellation}<p><strong>想了解產品的庇佑？</strong>按本堂信仰，每件產品都蒙${faithName}庇佑，無須另行預約祈福服務。</p>${textLink(faithPath,'認識本堂信仰')}</div></section>
+ <div class="service-distinction">${constellation}<p><strong>想了解產品的庇佑？</strong>按本閣信仰，每件產品都蒙${faithName}庇佑，無須另行預約祈福服務。</p>${textLink(faithPath,'認識本閣信仰')}</div></section>
  <section class="process section"><div class="shell">${showcase?secTitle('Before a Ritual','認識儀式安排'):secTitle('How to Enquire','怎樣預約')}
  <ol>${map(ritualProcess,([label,detail])=>`<li><strong>${label}</strong><p>${detail}</p></li>`)}</ol>
  <div class="catalogue-more">${textLink('/examples/#ritual-scenes','瀏覽祈福情境範例')}</div>
- </div></section>`+practiceNote+contactStrip('想了解合適的祈福安排？','歡迎先問清楚時間、方式與費用。'),{kind:'services-page',image:'incense',description:'認識順意堂的物品開光、淨宅祈安和安康祈福服務，查看儀式內容、準備事項與具體情境。'});
+ </div></section>`+practiceNote+contactStrip('想了解合適的祈福安排？','歡迎先問清楚時間、方式與費用。'),{kind:'services-page',image:'incense',description:'認識順願閣的物品開光、淨宅祈安和安康祈福服務，查看儀式內容、準備事項與具體情境。'});
 for(const s of S){
  const msg='你好，'+s.ask;
  page(serviceUrl(s),s.name,'/services/',crumb([['/services/','祈福服務']],s.name)+`<section class="shell ritual-detail">
@@ -378,8 +378,8 @@ page(faithPath,F.name,faithPath,crumb([],F.name)+
  <details class="fold"><summary>道教典籍與參考資料${I('plus')}</summary>
  <div><p>道教文化中心資料庫收錄了兩篇經典介紹，分別記述北極四聖的名號，以及天蓬元帥護持眾生的信仰。</p>
  ${map(faithSources,t=>`<a class="faith-source-link" href="https://zh.daoinfo.org/wiki/${encodeURIComponent(t)}" target="_blank" rel="noopener noreferrer"><span>《${txt(t)}》</span>${I('out')}<span class="sr">於新分頁開啟</span></a>`)}</div></details></div>
- <div class="faith-daily">${tag('Shun Yi Tong')}<h2>把祝願帶在身邊</h2>
- <p class="prose">${txt(F.story)}</p>${textLink('/about/','關於順意堂')}</div></section>
+ <div class="faith-daily">${tag('Shun Yuen Kok')}<h2>把祝願帶在身邊</h2>
+ <p class="prose">${txt(F.story)}</p>${textLink('/about/','關於順願閣')}</div></section>
  <section class="faith-products" aria-labelledby="faith-collections"><div class="shell section">
  <div class="section-head"><div class="section-title"><p class="micro" lang="en">Blessings</p><h2 id="faith-collections">三個系列，一份庇佑</h2></div></div>
  <div class="faith-grid">${map(C,c=>`<a href="${catUrl(c)}" class="faith-piece">${photo(c.image,c.alt,'(max-width: 760px) 32vw, 24vw')}
@@ -390,17 +390,17 @@ page(faithPath,F.name,faithPath,crumb([],F.name)+
  ${map(get(G,'blessing-and-ritual').text,t=>`<p>${txt(t)}</p>`)}
  ${textLink('/services/','了解祈福服務')}</div>
  <div>${faq(['amulet-symbols','safety'].map(id=>get(G,id)))}</div></section>`,
- {description:F.summary+'認識天蓬元帥的道教護法傳統，以及這份信仰在順意堂的意義。',image:'offering',kind:'faith-page',
- json:{'@type':'AboutPage',name:F.name+'與順意堂',inLanguage:'zh-Hant-HK',description:F.summary,...(base?{url:base+faithPath}:{})}});
-page('/about/','關於順意堂','/about/',crumb([],'關於順意堂')+`<section class="shell about-lead">
- <div>${tag('Shun Yi Tong')}<h1>關於${brand}</h1><p class="lead">一念清淨，萬事順遂。</p>
- <p class="prose">順意堂從一串手珠開始。雙手奉持的時候，最珍貴的，往往是心裏掛念着誰。有人把手珠當作遠行的祝福，有人想為每天留下一點喜歡的氣味，也有人用佛牌提醒自己，遇事先把心定下來。</p>
+ {description:F.summary+'認識天蓬元帥的道教護法傳統，以及這份信仰在順願閣的意義。',image:'offering',kind:'faith-page',
+ json:{'@type':'AboutPage',name:F.name+'與順願閣',inLanguage:'zh-Hant-HK',description:F.summary,...(base?{url:base+faithPath}:{})}});
+page('/about/','關於順願閣','/about/',crumb([],'關於順願閣')+`<section class="shell about-lead">
+ <div>${tag('Shun Yuen Kok')}<h1>關於${brand}</h1><p class="lead">一念清淨，萬事順遂。</p>
+ <p class="prose">順願閣從一串手珠開始。雙手奉持的時候，最珍貴的，往往是心裏掛念着誰。有人把手珠當作遠行的祝福，有人想為每天留下一點喜歡的氣味，也有人用佛牌提醒自己，遇事先把心定下來。</p>
  <p class="prose">${txt(F.belief)}</p>
  <div class="about-links">${textLink(faithPath,'認識天蓬元帥')}${textLink('/collection/','探索產品系列')}</div></div><figure>${photo('offering','雙掌奉持三條手鏈','(max-width: 790px) 94vw, 48vw','',true)}<figcaption>一念・隨身 <span lang="en">YAT NIM</span></figcaption></figure></section>
  <section class="in-focus section"><div class="shell focus-grid"><div class="about-clip">
  <img src="/assets/media/yat-nim-poster.webp" alt="一念・隨身短片封面，香爐及三條手鏈" width="720" height="1280" loading="lazy">${clipTrigger('播放 15 秒短片')}</div>
  <div>${secTitle('YAT NIM / Film','一念・隨身')}<p>由香爐微煙，到金髮晶與黃水晶，再到雙手奉持。「一念・隨身」十五秒短片記錄了這一刻。</p>
- <details class="fold"><summary>短片文字紀錄${I('plus')}</summary><div><p>一念清淨，萬事順遂。黑石板上放着紅珠、金髮晶與黃水晶手鏈。鏡頭掠過晶珠裏的金絲、深色隔珠，最後停在捧着三串手鏈的雙手。</p><p>順意堂・一念隨身。師傅正式開光加持，現正結緣。WhatsApp ${txt(B.phoneLabel)}。</p></div></details>
+ <details class="fold"><summary>短片文字紀錄${I('plus')}</summary><div><p>一念清淨，萬事順遂。黑石板上放着紅珠、金髮晶與黃水晶手鏈。鏡頭掠過晶珠裏的金絲、深色隔珠，最後停在捧着三串手鏈的雙手。</p><p>順願閣・一念隨身。師傅正式開光加持，現正結緣。WhatsApp ${txt(B.phoneLabel)}。</p></div></details>
  <a class="noscript-film text-link" href="/assets/media/yat-nim.mp4">開啟短片 ${arr}</a>
  </div></div></section>`+contactStrip(),{film:true,kind:'about-page'});
 const guideTabs=`<nav class="guide-nav" aria-label="結緣指南章節">
@@ -408,8 +408,8 @@ const guideTabs=`<nav class="guide-nav" aria-label="結緣指南章節">
  <a href="#size">量度手圍</a><a href="#care">水晶保養</a><a href="#fragrance">香水試香</a><a href="#amulet">佛牌供請</a><a href="#stone-variation">分辨晶珠紋理</a><a href="#layering">產品配搭</a>${showcase?'':'<a href="#orders">查詢及交收</a>'}<a href="#safety">祈福須知</a></nav>`;
 page('/guide/','結緣指南','/guide/',crumb([],'結緣指南')+intro('The Guide','結緣指南','認識天蓬元帥的庇佑，了解產品挑選、日常保養與祈福儀式。')+
  `<section class="shell section guide-layout"><aside>${guideTabs}</aside><div>${faq()}</div></section>`+contactStrip('想請我們幫忙挑選？','告訴我們你的手圍、喜歡的香調，或想送出的祝願。'),{kind:'guide-page'});
-page('/contact/','聯絡我們','/contact/',crumb([],'聯絡我們')+intro('Contact','聯絡我們',showcase?'歡迎透過 WhatsApp 聯絡順意堂。':'產品款式、實物照片、開光、淨宅與祈福預約，歡迎透過 WhatsApp 查詢。')+
- `<section class="shell section direct-contact">${sideContact()}<div>${showcase?`<h2>認識順意堂</h2><p class="prose">對手鏈、香調或民俗有疑問？結緣指南整理了常見問題，你也可以將想了解的款式名稱或文章傳給我們。</p>
+page('/contact/','聯絡我們','/contact/',crumb([],'聯絡我們')+intro('Contact','聯絡我們',showcase?'歡迎透過 WhatsApp 聯絡順願閣。':'產品款式、實物照片、開光、淨宅與祈福預約，歡迎透過 WhatsApp 查詢。')+
+ `<section class="shell section direct-contact">${sideContact()}<div>${showcase?`<h2>認識順願閣</h2><p class="prose">對手鏈、香調或民俗有疑問？結緣指南整理了常見問題，你也可以將想了解的款式名稱或文章傳給我們。</p>
  <p class="catalogue-more">${textLink('/guide/','閱讀結緣指南')}${textLink('/examples/','看生活配搭')}</p>`:`<h2>查詢時可以告訴我們</h2>
  <dl><dt>產品查詢</dt><dd>告訴我們款式名稱，或從「結緣清單」一次查詢多款。若要挑選手鏈，可附上手圍。</dd>
  <dt>祈福預約</dt><dd>說明想了解的服務與大概日期。毋須在首次聯絡時傳送完整地址、身份資料或病歷。</dd>
@@ -494,9 +494,9 @@ page('/members/','會員中心','/members/',crumb([],'會員中心')+
  `<p class="shell member-start-status" id="member-start-status" role="status">正在開啟本機會員中心…</p>
  <noscript><p class="shell member-start-status">請啟用 JavaScript，以使用本機會員及活動紀錄。</p></noscript>`+
  memberAccess+memberDashboard+memberConfirm,{kind:'member-page',noindex:true,
- description:'順意堂本機會員中心。查看或匯出在這部裝置的活動紀錄及收藏。'});
+ description:'順願閣本機會員中心。查看或匯出在這部裝置的活動紀錄及收藏。'});
 
-page('/privacy/','私隱政策','',crumb([],'私隱政策')+intro('Privacy','私隱政策','這一頁說明順意堂網站如何處理'+savedLabel+'及聯絡資料。')+
+page('/privacy/','私隱政策','',crumb([],'私隱政策')+intro('Privacy','私隱政策','這一頁說明順願閣網站如何處理'+savedLabel+'及聯絡資料。')+
  `<section class="shell section policy"><div>
  <h2>網站瀏覽與${savedLabel}</h2><p>網站可直接瀏覽。${savedLabel}存放於你正在使用的瀏覽器，可逐件移除，或清除瀏覽器的網站資料。</p>
  <p>瀏覽器會記住你選擇的顯示語言。你可隨時在頁頂更改，或清除瀏覽器的網站資料以重設。</p>
@@ -504,13 +504,13 @@ page('/privacy/','私隱政策','',crumb([],'私隱政策')+intro('Privacy','私
  <p>會員資料由你的瀏覽器加密保存，沒有雲端同步，店方亦沒有會員紀錄後台。登入金鑰暫存於目前分頁，登入有效期為 8 小時。請使用獨立密碼，在共用裝置用畢後登出。密碼無法重設。</p>
  <p>在會員中心可暫停、逐筆刪除或清空紀錄，也可刪除整個會員。清除瀏覽器網站資料或關閉私人瀏覽環境，可能會失去本機會員。會員收藏與訪客收藏分開保存，複製訪客收藏後，原有訪客清單仍會保留。</p>
  <p>下載的 CSV 包含可直接閱讀的活動資料，請小心保管。換瀏覽器或裝置前，可先匯出加密備份，再用原密碼匯入。匯入相同會員的備份會合併收藏及紀錄，包括之前刪除而仍在備份中的項目。刪除本機會員不會移除你另行下載的檔案。</p>
- <h2>WhatsApp 聯絡</h2><p>在聯絡頁選擇「開啟 WhatsApp」可發送訊息。順意堂會用你主動提供的聯絡資料回覆查詢。請勿提供病歷、身份證明或其他無關的個人資料。</p>
+ <h2>WhatsApp 聯絡</h2><p>在聯絡頁選擇「開啟 WhatsApp」可發送訊息。順願閣會用你主動提供的聯絡資料回覆查詢。請勿提供病歷、身份證明或其他無關的個人資料。</p>
  <p>WhatsApp 依其<a href="https://www.whatsapp.com/legal/privacy-policy" rel="noopener">私隱政策</a>處理資料。${showcase?'網站由 GitHub Pages 託管，可查閱<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub 私隱聲明</a>。':'託管平台可能會處理網站運作與安全所需的記錄。'}</p>
  <h2>查閱及更正資料</h2><p>如對資料用途有疑問，或希望查閱、更正曾提供予本店的資料，可使用以下聯絡方式提出。</p>
- ${button('/contact/','聯絡順意堂')}</div></section>`,{kind:'policy-page'});
+ ${button('/contact/','聯絡順願閣')}</div></section>`,{kind:'policy-page'});
 page('404.html','找不到頁面','',`<section class="shell missing"><div>${lotus}${tag('404')}<h1>找不到這一頁</h1><p>連結可能已更改。你可以返回首頁，或瀏覽產品系列。</p><div>${button('/','返回首頁')}${button('/collection/','產品系列','btn-border')}</div></div></section>`,{noindex:true,kind:'not-found'});
 const searchIndex=[
- {id:'tianpeng',title:F.name,type:'本堂信仰',to:faithPath,short:F.summary,img:'/assets/icons/northern-dipper.svg',terms:[F.tradition,F.belief,'天蓬 天篷 天蓬元帅 北極四聖 護法神 天蓬大元帥 保佑 庇佑 加持 由來 信仰 Tianpeng']},
+ {id:'tianpeng',title:F.name,type:'本閣信仰',to:faithPath,short:F.summary,img:'/assets/icons/northern-dipper.svg',terms:[F.tradition,F.belief,'天蓬 天篷 天蓬元帅 北極四聖 護法神 天蓬大元帥 保佑 庇佑 加持 由來 信仰 Tianpeng']},
  ...mapItems(P,p=>({id:p.id,type:get(C,p.category).name,title:p.name,to:productUrl(p),short:p.short,art:isArt(p),img:previewImage(p),terms:[p.english,p.code,p.blessing,'天蓬元帥庇佑 產品系列',...p.facts.flat(), ...p.meaning.map(id=>get(M,id).name),get(C,p.category).english,p.category==='bracelet'?'手串 開光加持 水晶手鍊':'' , p.category==='fragrance'?'香氛 淡香精 香味':'' ]})),
  ...mapItems(S,s=>({id:s.id,title:s.name,type:'祈福服務',to:serviceUrl(s),short:s.short,img:'/assets/icons/'+s.id+'.svg',terms:[s.english,s.focus,s.context,showcase?(s.overview||s.short):s.description,s.id==='home-blessing'?'驅邪 化煞 淨化 入伙 新居':s.id==='wellbeing'?'醫病 健康 病中 病痛 康復':'師傅 加持 物件 法事']})),
  ...mapItems(E,e=>({id:e.id,title:e.name,type:'配搭範例',to:exampleUrl(e),short:e.short,img:previewImage(get(P,e.products[0])),terms:[get(O,e.occasion).name,e.detail,...e.products.map(id=>get(P,id).name)]})),

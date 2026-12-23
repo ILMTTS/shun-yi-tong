@@ -153,7 +153,7 @@
       field(form,'全線產品信念',item,'summary',2,84);
       field(form,'首頁信仰介紹',item,'home',4,160);
       field(form,'介紹頁祝願',item,'caption',2,60);
-      field(form,'本堂信仰',item,'belief',3,180);
+      field(form,'本閣信仰',item,'belief',3,180);
       field(form,'道教傳統',item,'tradition',5,280);
       field(form,'生活中的祝願',item,'story',5,280);
       form.append(make('p','個別款式的祝願可在「產品系列」修改，三個系列的祝願則在「分類簡介」。相關問答收錄於「結緣指南」。'));
@@ -181,7 +181,7 @@
       copy.querySelector('#seed').textContent=JSON.stringify({catalog,photos,pagesUrl}).replaceAll('<','\\u003c');
       copy.querySelector('#form').replaceChildren();copy.querySelector('#entry').replaceChildren();
       copy.querySelector('#notice').textContent='已開啟本機編輯檔。完成後可另存版本或匯出網站。';
-      download('<!doctype html>\n'+copy.outerHTML,'順意堂-編輯檔.html','text/html;charset=UTF-8');
+      download('<!doctype html>\n'+copy.outerHTML,'順願閣-編輯檔.html','text/html;charset=UTF-8');
       dirty=false;msg('已產生新的編輯檔。下次請開啟下載的新檔案繼續修改。');
     }catch(err){msg(err.message,true)}
   }

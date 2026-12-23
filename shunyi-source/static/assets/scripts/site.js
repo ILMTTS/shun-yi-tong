@@ -1,4 +1,4 @@
-/* 順意堂 — local guest bookmarks and, on request, private member activity. */
+/* 順願閣 — local guest bookmarks and, on request, private member activity. */
 (() => {
   'use strict';
   const $ = (selector, el=document) => el.querySelector(selector);
@@ -11,7 +11,7 @@
   const member = window.shunyiMember;
   const route = document.body.dataset.page;
   const {t,english,originalText,source,title:pageTitle} = window.shunyiI18n;
-  const title = route==='/' ? '順意堂首頁' : pageTitle.split('︱')[0].trim();
+  const title = route==='/' ? '順願閣首頁' : pageTitle.split('︱')[0].trim();
   const track = (...args) => member?.record(...args);
   const create = (tag, cls='', text='') => {
     const e = document.createElement(tag);
@@ -95,7 +95,7 @@
   });
   async function loadIndex() {
     if (indexData) return indexData;
-    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=11'))
+    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=14'))
       .then(r=>{ if(!r.ok)throw Error('Unavailable');return r.json() })
       .then(records=>{
         indexData=records;
@@ -154,7 +154,7 @@
     if(b.dataset.busy)return;
     b.dataset.busy="1";
     const original=[...b.childNodes];
-    try {await navigator.clipboard.writeText(text);b.textContent='電話號碼已複製';track('copy','順意堂','/contact/')}
+    try {await navigator.clipboard.writeText(text);b.textContent='電話號碼已複製';track('copy','順願閣','/contact/')}
     catch {b.textContent=text+'（長按或選取以複製）';const r=document.createRange();r.selectNodeContents(b);window.getSelection()?.removeAllRanges();window.getSelection()?.addRange(r)}
     setTimeout(()=>{b.replaceChildren(...original);delete b.dataset.busy},3200);
   }));
@@ -199,7 +199,7 @@
     return d;
   }
   function serviceError(box){
-    box.replaceChildren(notice('暫時未能載入','請檢查網絡後再試，或先聯絡我們。','聯絡順意堂','/contact/'));
+    box.replaceChildren(notice('暫時未能載入','請檢查網絡後再試，或先聯絡我們。','聯絡順願閣','/contact/'));
   }
   $$('[data-add]').forEach(b=>b.addEventListener('click',async()=>{
     const id=b.dataset.add;
@@ -242,7 +242,7 @@
     box.replaceChildren(...selected.map(r=>result(r,true)));
     if(!showcase){
       const list=selected.map((r,i)=>(i+1)+'. '+t(r.type)+' ｜ '+t(r.title)).join('\n');
-      $('#bag-wa').href=target(t('順意堂你好，我想了解以下選物的結緣價、實物相及供應情況。')+'\n\n'+list+'\n\n'+t('謝謝。'));
+      $('#bag-wa').href=target(t('順願閣你好，我想了解以下選物的結緣價、實物相及供應情況。')+'\n\n'+list+'\n\n'+t('謝謝。'));
     }
     foot.hidden=false;
   }
@@ -258,7 +258,7 @@
   function resultGroup(record) {
     if(record.to.startsWith('/products/'))return '產品系列';
     if(record.to.startsWith('/services/'))return '祈福服務';
-    if(record.to.startsWith('/tianpeng/'))return '本堂信仰';
+    if(record.to.startsWith('/tianpeng/'))return '本閣信仰';
     if(record.to.startsWith('/examples/'))return '產品配搭';
     return '結緣指南';
   }

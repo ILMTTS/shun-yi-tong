@@ -22,8 +22,8 @@ for(const [name,digest] of Object.entries(originals)){
 }
 // The downloadable site and editor use fixed-weight subsets to fit the 10 MB cap.
 const variableFonts={
-  'ming.woff2':'ddd919c408b036b391bb0163698a6b2f8e86dc53040de54003f8e22719c98052',
-  'ming-sc.woff2':'0724adba821f95ba007217691e61cb0ac81b4f269221912ea4ea77dd3e9d4c5d'
+  'ming.woff2':'b2852e8290b99e9f234c44eee329dffa5732287e4105ee1ab99acaddfaec7e60',
+  'ming-sc.woff2':'01e249c8af405fd2fc13b3cd1f1484c47452925142f43ca6ad372bb8e314c322'
 };
 for(const [name,digest] of Object.entries(variableFonts)){
   const key='assets/fonts/'+name;
@@ -47,5 +47,5 @@ const html=text('editor-shell.html')
  .replace('__SEED__',()=>JSON.stringify(seed).replaceAll('<','\\u003c'))
  .replace('__FILES__',()=>JSON.stringify(archive))
  .replace('__SCRIPTS__',()=>js.replaceAll('</script','<\\/script'));
-write(join(root,'順意堂-編輯器.html'),html,'utf8');
+write(join(root,'順願閣-編輯器.html'),html,'utf8');
 console.log('ZIP:',pages.length,'public files, editor embeds',Object.keys(archive).length,'static assets.');

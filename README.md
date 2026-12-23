@@ -1,4 +1,4 @@
-# 順意堂 · 一念・隨身
+# 順願閣 · 一念・隨身
 
 [繁體中文](https://ilmtts.github.io/shun-yi-tong/?lang=zh) · [English](https://ilmtts.github.io/shun-yi-tong/?lang=en)
 
@@ -23,15 +23,15 @@ Select the flag at the top of any page or in the mobile menu to choose a languag
 | [Français](https://ilmtts.github.io/shun-yi-tong/?lang=fr) | 法國 | `?lang=fr` |
 | [Deutsch](https://ilmtts.github.io/shun-yi-tong/?lang=de) | 德國 | `?lang=de` |
 
-順意堂尊奉天蓬元帥，相信每一件產品都承載元帥賦予的庇佑與力量。手鏈系列為「一念・隨身 | YAT NIM」，品牌聯絡為 WhatsApp +852 6272 8891。
+順願閣尊奉天蓬元帥，相信每一件產品都承載元帥賦予的庇佑與力量。手鏈系列為「一念・隨身 | YAT NIM」，品牌聯絡為 WhatsApp +852 6272 8891。
 
-- [天蓬元帥](https://ilmtts.github.io/shun-yi-tong/tianpeng/) 介紹北極四聖、順意堂的信仰與全線產品的祝願，並附道教文化中心資料庫的經典介紹。
+- [天蓬元帥](https://ilmtts.github.io/shun-yi-tong/tianpeng/) 介紹北極四聖、順願閣的信仰與全線產品的祝願，並附道教文化中心資料庫的經典介紹。
 - [產品系列](https://ilmtts.github.io/shun-yi-tong/collection/) 包括水晶手鏈、香水及佛牌。每款產品都有獨立祝願，可按「天蓬元帥的庇佑與力量」了解信仰背景。
-- [祈福服務](https://ilmtts.github.io/shun-yi-tong/services/) 分為物品開光、淨宅祈安及安康祈福。每項都有準備事項及情境範例。按本堂信仰，全線產品均承載天蓬元帥的庇佑，不必額外預約。
+- [祈福服務](https://ilmtts.github.io/shun-yi-tong/services/) 分為物品開光、淨宅祈安及安康祈福。每項都有準備事項及情境範例。按本閣信仰，全線產品均承載天蓬元帥的庇佑，不必額外預約。
 
 首頁主圖每 5 秒自動輪播。以手指左右滑動、滑鼠拖動畫面或使用鍵盤方向鍵切換。輕點主圖，或聚焦輪播後按空白鍵，可暫停或繼續。偏好減少動態效果時，預設手動切換。
 
-電腦與手機瀏覽時，右下角的 WhatsApp 圖示會直達順意堂對話。聯絡頁亦提供二維碼與電話號碼。
+電腦與手機瀏覽時，右下角的 WhatsApp 圖示會直達順願閣對話。聯絡頁亦提供二維碼與電話號碼。
 
 首頁主圖下方提供「產品系列」和「祈福服務」兩個入口，搜尋也會按內容分類。三個產品系列會橫排展示，按下才展開，每個系列有 5 款。產品卡和詳情頁標示港幣示例價，可在內容編輯器調整。
 

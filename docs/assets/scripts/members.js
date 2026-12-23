@@ -385,13 +385,13 @@
 
   async function restore(file, password) {
     if (!file || file.size > backupLimit || !password || password.length > 128) {
-      throw memberError('backup', '請選擇有效的順意堂加密備份，並輸入備份密碼。');
+      throw memberError('backup', '請選擇有效的順願閣加密備份，並輸入備份密碼。');
     }
     checkTabStorage();
     let row;
     try { row = JSON.parse(await file.text()); } catch { /* The format check reports the error. */ }
     if (row?.app !== 'shunyi-member' || row.version !== version || !validRecord(row)) {
-      throw memberError('backup', '這個檔案不是支援的順意堂加密備份。');
+      throw memberError('backup', '這個檔案不是支援的順願閣加密備份。');
     }
     const {id, salt} = row;
     const raw = await derive(password, salt);
