@@ -1,5 +1,5 @@
 @font-face{font-family:MingSC;src:url('../fonts/ming-sc.woff2?v=15') format('woff2');font-style:normal;font-weight:350 800;font-display:swap}
-@font-face{font-family:Ming;src:url('../fonts/ming.woff2?v=529') format('woff2');font-style:normal;font-weight:350 800;font-display:swap}
+@font-face{font-family:Ming;src:url('../fonts/ming.woff2?v=530') format('woff2');font-style:normal;font-weight:350 800;font-display:swap}
 @font-face{font-family:Cinzel;src:url('../fonts/Cinzel-500.woff2') format('woff2');font-style:normal;font-weight:500;font-display:swap}
 
 :root{
@@ -666,6 +666,8 @@ dialog::backdrop{background:#100c09a5;backdrop-filter:blur(5px)}
 .product-purchase select,.cart-content input{width:100%;min-height:44px;min-width:0;padding:.48rem .7rem;border:1px solid var(--border);background:white;color:var(--ink);font:inherit}
 .product-purchase select{width:min(100%,20rem)}
 .cart-gate div{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.9rem}
+#purchase-gate{margin-top:.3rem;padding:.9rem 1rem;background:var(--pale);border-left:2px solid var(--mark)}
+#purchase-gate .btn{min-height:44px;white-space:normal}
 .cart-items{list-style:none;padding:0;margin:0}
 .cart-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.5rem .7rem;align-items:center;padding:.85rem 0;border-bottom:1px solid var(--border)}
 .cart-item-info{grid-column:span 2;min-width:0;overflow-wrap:anywhere}

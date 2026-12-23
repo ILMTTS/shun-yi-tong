@@ -112,7 +112,7 @@
     return loading;
   }
 
-  window.shunyiStore = {loadIndex,sitePath,openModal};
+  window.shunyiStore = {loadIndex,sitePath,notify};
 
   // Dialogs use native focus management, keyboard escape and focus return.
   const dialogs=$$('dialog');

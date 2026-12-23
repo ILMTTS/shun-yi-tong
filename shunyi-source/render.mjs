@@ -91,13 +91,13 @@ const sideContact=()=>`<div class="contact-card">
  </div>`;
 const closeBtn=(label='關閉')=>`<button type="button" class="tools close" data-close aria-label="${label}">${I('close')}</button>`;
 const drawer=(id,title,content,cls='')=>`<dialog id="${id}" class="drawer ${cls}" aria-labelledby="${id}-title"><div class="dialog-body"><div class="dialog-title"><h2 id="${id}-title"${id==='menu'?' tabindex="-1" autofocus':''}>${id==='menu'?lotus:''}${title}</h2>${id==='menu'?languageSwitch:''}${closeBtn()}</div>${content}</div></dialog>`;
+const memberGate=prefix=>`<div id="${prefix}-gate" class="cart-gate" hidden><p id="${prefix}-gate-message">請先註冊或登入會員，再加入購物車。</p><div><a id="${prefix}-register" class="btn btn-solid" href="/members/?mode=register">建立會員</a><a id="${prefix}-signin" class="btn btn-border" href="/members/?mode=signin">登入</a></div></div>`;
 const cartDrawer=()=>drawer('cart','購物車',`<div class="cart-content">
- <div id="cart-gate" class="cart-gate" hidden><p id="cart-gate-message">請先註冊或登入會員，再加入購物車。</p><div><a id="cart-register" class="btn btn-solid" href="/members/?mode=register">建立會員</a><a id="cart-signin" class="btn btn-border" href="/members/?mode=signin">登入</a></div></div>
+ ${memberGate('cart')}
  <p id="cart-status" role="status"></p><ul id="cart-items" class="cart-items"></ul>
  <div id="cart-summary" hidden><p class="cart-total"><span>商品小計（參考）</span><strong id="cart-amount" translate="no"></strong></p>
- <form id="cart-checkout" method="dialog" novalidate><h3>結帳聯絡資料</h3><p id="cart-contact-help">請填寫電郵或電話，至少一項。</p>
- <label for="cart-email">聯絡電郵</label><input id="cart-email" type="email" autocomplete="email" maxlength="254" aria-describedby="cart-contact-help cart-error">
- <label for="cart-phone">聯絡電話</label><input id="cart-phone" type="tel" autocomplete="tel" maxlength="28" aria-describedby="cart-contact-help cart-error">
+ <form id="cart-checkout" method="dialog" novalidate><h3>結帳聯絡資料</h3>
+ <label for="cart-contact">電郵或電話（必填）</label><input id="cart-contact" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" required aria-describedby="cart-error">
  <p id="cart-error" class="cart-error" role="alert"></p><button type="submit" class="btn btn-solid">${I('contact')}<span>前往 WhatsApp 確認訂單</span></button>
  <p class="cart-note">聯絡資料會連同購物車清單交由 WhatsApp 轉交店方。店方確認供應、總額及付款方式後才安排付款。</p></form></div>
  <template id="cart-row-template"><li class="cart-row"><div class="cart-item-info"><a></a><small class="cart-variant"></small></div><strong class="cart-row-price" translate="no"></strong>
@@ -168,20 +168,20 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  ${base&&!noindex?`<link rel="canonical" href="${base+path}"><meta property="og:url" content="${base+path}">`:''}
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
- <link rel="preload" href="/assets/fonts/ming.woff2?v=529" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=529">
+ <link rel="preload" href="/assets/fonts/ming.woff2?v=530" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="/assets/css/site.css?v=530">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=14">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
- <script src="/assets/scripts/english.js?v=529" defer></script>
- <script src="/assets/scripts/translations.js?v=529" defer></script>
+ <script src="/assets/scripts/english.js?v=530" defer></script>
+ <script src="/assets/scripts/translations.js?v=530" defer></script>
  <script src="/assets/scripts/store-words.js?v=512" defer></script>
  <script src="/assets/scripts/photo-map.js?v=527" defer></script>
  <script src="/assets/scripts/store-photos.js?v=528" defer></script>
  <script src="/assets/scripts/language.js?v=529" defer></script>
  <script src="/assets/scripts/fx.js?v=513" defer></script>
  <script src="/assets/scripts/members.js?v=15" defer></script>
- <script src="/assets/scripts/site.js?v=513" defer></script>
- <script src="/assets/scripts/cart.js?v=1" defer></script>
+ <script src="/assets/scripts/site.js?v=530" defer></script>
+ <script src="/assets/scripts/cart.js?v=2" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=15" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
@@ -214,7 +214,8 @@ const variantList=p=>p.variants?.length>1||p.variants?.[0]?.title?`<details clas
 function purchase(p){
  return `<div class="product-purchase interactive" id="purchase" data-product="${p.id}" data-variant="${txt(p.variants[0].title)}">
  ${p.variants.length>1?`<label for="cart-select">選擇規格</label><select id="cart-select" required><option value="">請選擇規格</option>${map(p.variants,(v,i)=>`<option value="${i}" data-variant="${txt(v.title)}">${txt(v.title||String(i+1))}</option>`)}</select>`:''}
- <button type="button" class="btn btn-solid" id="cart-add">${I('cart')}<span>加入購物車</span></button><p id="cart-product-status" role="status"></p></div>`;
+ <button type="button" class="btn btn-solid" id="cart-add">${I('cart')}<span>加入購物車</span></button>
+ <div aria-live="polite">${memberGate('purchase')}<p id="cart-product-status"></p></div></div>`;
 }
 function card(p,priority=false){
  const c=get(C,p.category),href=productUrl(p);

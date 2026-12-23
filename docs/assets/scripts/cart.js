@@ -4,10 +4,12 @@
   const dialog = byId('cart');
   if (!dialog) return;
   const member = window.shunyiMember, fx = window.ShopFX;
-  const {loadIndex,sitePath,openModal} = window.shunyiStore;
+  const {loadIndex,sitePath,notify} = window.shunyiStore;
   const gate = byId('cart-gate'), list = byId('cart-items'), badge = byId('cart-count');
   const summary = byId('cart-summary'), status = byId('cart-status'), form = byId('cart-checkout');
-  const email = byId('cart-email'), phone = byId('cart-phone'), error = byId('cart-error');
+  const contact = byId('cart-contact'), error = byId('cart-error');
+  const emailCheck = document.createElement('input');
+  emailCheck.type = 'email';
   const purchase = byId('purchase'), select = byId('cart-select'), add = byId('cart-add');
   const itemTemplate = byId('cart-row-template');
   let catalog, pending, busy = false, account, currentRows = [];
@@ -19,22 +21,22 @@
     return pending;
   }
 
-  function setGate(item,variant) {
-    for (const link of [byId('cart-register'),byId('cart-signin')]) {
+  function showPurchaseGate() {
+    const variant = select ? select.value : '0';
+    for (const link of [byId('purchase-register'),byId('purchase-signin')]) {
       const url = new URL(link.href);
-      for (const key of ['item','variant']) url.searchParams.delete(key);
-      if (item) {
-        url.searchParams.set('item',item);
-        if (variant !== '') url.searchParams.set('variant',variant);
-      }
+      url.searchParams.set('item',purchase.dataset.product);
+      if (variant === '') url.searchParams.delete('variant');
+      else url.searchParams.set('variant',variant);
       link.href = url.href;
     }
+    byId('purchase-gate').hidden = false;
   }
 
   function clearContact() {
     form.reset();
     error.textContent = '';
-    for (const field of [email,phone]) field.removeAttribute('aria-invalid');
+    contact.removeAttribute('aria-invalid');
   }
 
   const key = ({id,variant}) => id+':'+variant;
@@ -68,6 +70,7 @@
 
   function render() {
     const profile = member.snapshot();
+    if (purchase && profile) byId('purchase-gate').hidden = true;
     if (account !== profile?.name) { account = profile?.name; clearContact(); }
     const rows = profile?.cart || [];
     const count = rows.reduce((sum,row) => sum+row.quantity,0);
@@ -111,7 +114,7 @@
     finally { busy = false; }
   }
 
-  dialog.addEventListener('close', () => { clearContact(); setGate(); });
+  dialog.addEventListener('close', clearContact);
   document.addEventListener('shunyi:dialogchange', () => { if (dialog.open) render(); });
   window.addEventListener('shunyi:memberchange', render);
   window.addEventListener('shopfx:update', prices);
@@ -121,6 +124,9 @@
   if (add) {
     const requested = new URL(location.href).searchParams.get('variant');
     if (select && requested !== null && [...select.options].some(o => o.value === requested)) select.value = requested;
+    select?.addEventListener('change', () => {
+      if (!byId('purchase-gate').hidden) showPurchaseGate();
+    });
     add.addEventListener('click', async () => {
       if (busy) return;
       busy = true;
@@ -129,35 +135,43 @@
       feedback.textContent = '';
       try {
         await member.ready;
-        if (!member.snapshot()) { setGate(id,choice); openModal('cart'); return; }
+        if (!member.supported) { feedback.textContent = '請在支援本機會員的瀏覽器開啟此網站。'; return; }
+        if (!member.snapshot()) { showPurchaseGate(); return; }
         if (choice === '') { select.reportValidity(); return; }
         await member.changeCart(id,select ? select.selectedOptions[0].dataset.variant : purchase.dataset.variant,1);
-        openModal('cart');
+        notify('已加入購物車');
       } catch (err) { feedback.textContent = err.code ? err.message : '未能更新購物車，請再試一次。'; }
       finally { busy = false; }
     });
   }
 
-  function reject(field,message) {
+  function reject(message) {
     error.textContent = message;
-    field.setAttribute('aria-invalid','true');
-    field.focus();
+    contact.setAttribute('aria-invalid','true');
+    contact.focus();
   }
-  for (const field of [email,phone]) field.addEventListener('input', () => {
+  contact.addEventListener('input', () => {
     error.textContent = '';
-    for (const contact of [email,phone]) contact.removeAttribute('aria-invalid');
+    contact.removeAttribute('aria-invalid');
   });
 
   form.addEventListener('submit', e => {
     e.preventDefault();
     if (!member.snapshot() || busy || !currentRows.length || currentRows.some(r => !r.option)) return;
-    const contactEmail = email.value.trim(), contactPhone = phone.value.trim();
-    if (!contactEmail && !contactPhone) return reject(email,'請填寫電郵或電話，至少一項。');
-    if (contactEmail && (email.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail))) return reject(email,'請輸入有效的電郵地址。');
-    if (contactPhone && (!/^\+?[0-9(). -]+$/.test(contactPhone) || !/^\d{7,15}$/.test(contactPhone.replace(/\D/g,'')))) return reject(phone,'請輸入有效的聯絡電話。');
+    const value = contact.value.trim();
+    if (!value) return reject('請輸入電郵或電話。');
+    const isEmail = value.includes('@');
+    if (isEmail) {
+      emailCheck.value = value;
+      const valid = emailCheck.validity.valid && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+      emailCheck.value = '';
+      if (!valid) return reject('請輸入有效的電郵地址。');
+    } else if (value.length > 28 || !/^\+?[0-9(). -]+$/.test(value) || !/^\d{7,15}$/.test(value.replace(/\D/g,''))) {
+      return reject('請輸入有效的聯絡電話。');
+    }
     const lines = currentRows.map(row => row.id.toUpperCase()+(row.option.title?' / '+row.option.title:'')+' × '+row.quantity);
     const message = ['順願閣你好，我想確認這張訂單。',...lines,'商品小計（參考） HK$'+subtotal(),
-      contactEmail?'聯絡電郵 '+contactEmail:'',contactPhone?'聯絡電話 '+contactPhone:''].filter(Boolean).join('\n');
+      (isEmail?'聯絡電郵 ':'聯絡電話 ')+value].join('\n');
     const link = document.createElement('a');
     link.href = 'https://wa.me/'+document.body.dataset.phone+'?text='+encodeURIComponent(message);
     link.rel = 'noopener noreferrer';

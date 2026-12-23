@@ -74,7 +74,7 @@ PowerShell
 
 請保留 docs/assets 裏的相片、影片與字型。GitHub Pages 從 main 的 docs 目錄發佈。Pages 上線版本是資訊展示與文化導覽。[GitHub Pages 使用限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
 
-登入本機會員後可加入購物車，購物車與同一會員的資料一併加密保存。結帳須填寫聯絡電郵或電話，再在 WhatsApp 送出確認訊息。店方在對話中確認供應、總額及付款方式。網站未接駁線上收款或店方會員後台。
+登入本機會員後，加入購物車會顯示提示並更新頁頂數量，方便繼續瀏覽。購物車與同一會員的資料一併加密保存。結帳時按頁頂購物車圖示，在同一欄填寫電郵或電話，再在 WhatsApp 送出確認訊息。店方在對話中確認供應、總額及付款方式。網站未接駁線上收款或店方會員後台。
 
 如需從原始碼重建完整模板與離線編輯器，可先執行 npm install，然後把現有媒體加入完整網站的建置。
 
