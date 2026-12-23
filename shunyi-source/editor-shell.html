@@ -32,9 +32,14 @@ legend{font-size:.89rem;color:#6b5033}fieldset label{font-size:.89rem;font-weigh
 input[type=checkbox]{accent-color:#392819;width:16px;height:16px;vertical-align:text-bottom;margin-right:8px}
 #notice{background:#e9decd;font-size:.92rem;color:#5b432b;border-left:3px solid #af8551;padding:.8rem 1rem;margin-bottom:1.7rem}#notice[data-error]{color:#892c1d;border-color:#892c1d}
 .photobox{display:flex;gap:1.25rem;align-items:center;margin:0 0 1.5rem}
-.photobox img{width:138px;height:148px;object-fit:cover}
+.photobox img{width:138px;height:148px;object-fit:contain}
 .photobox div{flex:1;min-width:0}
 .photobox p{font-size:.82rem;color:#655445}
+#product-search-label[hidden]{display:none}#results{float:right;font-weight:400}
+aside,fieldset,section label{min-width:0}section h1{overflow-wrap:anywhere}
+.variant-prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px}
+.variant-prices p,.variant-prices output{grid-column:1/-1;margin:.4rem 0;font-size:.89rem}
+.variant-prices input:invalid{border-color:#892c1d}.variant-prices output{font-weight:650}.variant-prices .invalid{color:#892c1d}
 @media(max-width:750px){header{position:static;padding:18px 4vw;gap:1rem}header small{font-size:.785rem}header nav{gap:.43rem}button{font-size:.78rem;padding-inline:.72em}#layout{grid-template-columns:1fr}aside{position:static}aside h2,aside p{display:none}section{padding:1.13rem}section .row{grid-template-columns:1fr;gap:0}.photobox{display:block}.photobox img{width:100%;height:225px}fieldset{gap:.4rem 1rem}}
 </style></head>
 <body>
@@ -44,7 +49,8 @@ input[type=checkbox]{accent-color:#392819;width:16px;height:16px;vertical-align:
 <div id="notice" role="status">編輯只在這部電腦進行。改好後，先另存編輯檔以保留修改，再匯出網站 ZIP。</div>
 <div id="layout">
 <aside><label for="topic">編輯範圍</label><select id="topic"><option value="products">產品系列</option><option value="services">祈福服務與情境</option><option value="faith">天蓬元帥介紹</option><option value="examples">配搭範例</option><option value="slides">首頁主題</option><option value="categories">分類簡介</option><option value="guides">結緣指南</option></select>
-<label for="entry">選擇項目</label><select id="entry"></select>
+<label id="product-search-label">搜尋產品<input id="product-search" type="search" autocomplete="off" placeholder="輸入編號、名稱或尺寸"></label>
+<label for="entry">選擇項目 <span id="results" aria-live="polite"></span></label><select id="entry"></select>
 <h2>更新網站</h2>
 <p>GitHub 展示版適合發布在現有項目的 docs 資料夾。完整網站 ZIP 包含獨立託管時可用的結緣查詢範本。</p>
 <p>本機編輯檔會保留可修改的資料，請自行保存。發佈時使用匯出 ZIP 內的網頁檔案。</p>

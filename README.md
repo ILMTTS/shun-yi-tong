@@ -26,15 +26,15 @@ Select the flag at the top of any page or in the mobile menu to choose a languag
 順願閣尊奉天蓬元帥，相信每一件產品都承載元帥賦予的庇佑與力量。手鏈系列為「一念・隨身 | YAT NIM」，品牌聯絡為 WhatsApp +852 6272 8891。
 
 - [天蓬元帥](https://ilmtts.github.io/shun-yi-tong/tianpeng/) 介紹北極四聖、順願閣的信仰與全線產品的祝願，並附道教文化中心資料庫的經典介紹。
-- [產品系列](https://ilmtts.github.io/shun-yi-tong/collection/) 包括水晶手鏈、香水及佛牌。每款產品都有獨立祝願，可按「天蓬元帥的庇佑與力量」了解信仰背景。
+- [產品系列](https://ilmtts.github.io/shun-yi-tong/collection/) 有 463 款水晶手鏈、38 款碎石與瓶飾，以及 11 款手繩與腳鏈。按心願篩選商品，或輸入品名、石材或編號搜尋。
 - [祈福服務](https://ilmtts.github.io/shun-yi-tong/services/) 分為物品開光、淨宅祈安、安康祈福及寵物法事。每項都有準備事項及情境範例。按本閣信仰，全線產品均承載天蓬元帥的庇佑，不必額外預約。
 - [寵物法事](https://ilmtts.github.io/shun-yi-tong/services/pet-rituals/) 介紹如何為身邊的愛寵祈安，或為離世的寵物超度。可參考新領養小狗和送別愛貓的兩個例子。祈福不能代替獸醫診治。
 
-首頁主圖每 5 秒自動輪播。以手指左右滑動、滑鼠拖動畫面或使用鍵盤方向鍵切換。輕點主圖，或聚焦輪播後按空白鍵，可暫停或繼續。偏好減少動態效果時，預設手動切換。
+首頁保留「一念・隨身」品牌主圖。產品頁以固定編號標示相片位置。
 
 電腦與手機瀏覽時，右下角的 WhatsApp 圖示會直達順願閣對話。聯絡頁亦提供二維碼與電話號碼。
 
-首頁主圖下方提供「產品系列」和「祈福服務」兩個入口，搜尋也會按內容分類。三個產品系列會橫排展示，按下才展開，每個系列有 5 款。產品卡和詳情頁標示港幣示例價，可在內容編輯器調整。
+目錄每次顯示 24 款。港幣商品保留原價，新台幣商品按匯率換算港幣。切換語言時會加上當地貨幣，英文以美元為副幣。瀏覽器在前景每兩分鐘向 Coinbase 更新參考匯率。如無法連線，會標示每日匯率或離線報價及時間。
 
 - [瀏覽 6 組日常及送禮配搭](https://ilmtts.github.io/shun-yi-tong/examples/)
 - [下載完整網站模板與離線內容編輯器](https://github.com/ILMTTS/shun-yi-tong/releases/latest)
@@ -56,10 +56,10 @@ Select the flag at the top of any page or in the mobile menu to choose a languag
 繁體中文為原文，英文譯文在 `shunyi-source/static/assets/scripts/english.js`。簡體由繁體轉換，其他新增語言以機器翻譯為初稿，部分文案經修訂，尚未全部由母語人士校對。新增譯文在同一目錄的 `translations.js`，各語言陣列的順序對應 `keys` 的原文字串。若修改中文，請同步更新原文索引、各語言譯文及相關字幕，再重新建置。國旗圖檔採用 flag-icons，授權見 `assets/icons/flag-icons-LICENSE.txt`。
 
 - 選「天蓬元帥介紹」可修改首頁、信仰專頁及產品系列的共用介紹。相關問答可在「結緣指南」修改。
-- 選「產品系列」可改每款的祝願及示例價，選「分類簡介」可改三個系列的祝願。選「祈福服務與情境」可更新首頁服務短標、插畫配文、儀式內容及情境範例。
-- 新上載的主圖會按原有比例產生不同尺寸，最大寬度為 1,440 像素。更換多張相片後若網站超過限制，請先縮小新相再匯出。編輯檔內含素材，毋須放入網站 ZIP。
+- 選「產品系列」可改每款的祝願及各規格的原幣售價，選「分類簡介」可改三個系列的祝願。選「祈福服務與情境」可更新首頁服務短標、插畫配文、儀式內容及情境範例。
+- 以穩定商品編號和圖序配對修圖。只將核對後的 WebP 放入 `docs/assets/processed/`，指定圖位寫入 `shunyi-source/static/assets/scripts/photo-map.js` 後再建置。封面固定為 `__001`，其他相片保留原有序號。
 
-- 文字、規格、香調、寓意與例子可在 [catalog.json](shunyi-source/catalog.json) 修改。標示為「款式示意」的產品相片及規格為設計範例。
+- 文字、價格、規格、寓意及配搭可在 [catalog.json](shunyi-source/catalog.json) 修改。商品譯文在 `shunyi-source/static/assets/scripts/store-words.js`。保留獨立的 `docs/catalog/` 目錄。
 - 改好後，可用離線編輯器匯出 GitHub 展示版 ZIP，解壓到本項目的 docs 資料夾，再提交至 main。請保留壓縮檔內的 .nojekyll。
 - WhatsApp 如有變動，請一併更新聯絡文字、QR 碼、字幕及短片片尾。
 

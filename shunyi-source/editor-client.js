@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const byId=id=>document.getElementById(id);
-  const {catalog,photos,pagesUrl}=JSON.parse(byId('seed').textContent);
+  const {catalog,pagesUrl}=JSON.parse(byId('seed').textContent);
   const template=JSON.parse(byId('static-archive').textContent);
   const topic=byId('topic'), entry=byId('entry'), form=byId('form');
   const msg=(text,error=false)=>{
@@ -12,7 +12,7 @@
   const make=(tag,text='',cls='')=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el};
   let dirty=false,busy=false;
   const changed=()=>{if(!dirty){dirty=true;msg('有未儲存的修改。請按「另存編輯檔」保留可繼續修改的版本。')}};
-  const lock=on=>{busy=on;[byId('export'),byId('export-pages'),byId('save'),topic,entry].forEach(b=>b.disabled=on)};
+  const lock=on=>{busy=on;[byId('export'),byId('export-pages'),byId('save'),topic,entry,search].forEach(b=>b.disabled=on)};
   function field(wrap,caption,source,key,lines=1,max=360,placeholder=''){
     const label=make('label',caption);
     const input=make(lines===1?'input':'textarea');
@@ -21,7 +21,11 @@
     input.placeholder=placeholder;
     if(lines>1)input.rows=lines;
     input.addEventListener('input',()=>{source[key]=input.value;changed()});
-    if(key==='name')input.addEventListener('change',()=>{entry.options[entry.selectedIndex].textContent=source.name||'未命名'});
+    if(key==='name')input.addEventListener('change',()=>{
+      const label=title(source,Number(entry.value));
+      entry.options[entry.selectedIndex].textContent=label;
+      form.querySelector('h1').textContent=label;
+    });
     label.append(input);wrap.append(label);
   }
   function option(wrap,label,state,cb) {
@@ -32,77 +36,97 @@
   }
   const group=name=>{const holder=make('fieldset');holder.append(make('legend',name));form.append(holder);return holder};
   const row=()=>{const el=make('div','','row');form.append(el);return el};
-  const title=(item,i)=>item.name||item.series||('第 '+(i+1)+' 項');
-  function selectTopic(){
+  const title=(item,i)=>item.code?item.code+'　'+(item.name||'未命名'):(item.name||item.series||('第 '+(i+1)+' 項'));
+  const search=byId('product-search');
+  function listEntries(){
+    const prior=entry.value;
+    const q=search.value.trim().toLowerCase();
     entry.replaceChildren();
-    catalog[topic.value].forEach((item,i)=>entry.add(new Option(title(item,i),i)));
+    (catalog[topic.value]||[]).forEach((item,i)=>{
+      if(!q || [item.code,item.name,item.english,item.size,item.materials].join(' ').toLowerCase().includes(q)){
+        entry.add(new Option(title(item,i),i));
+        if(String(i)===prior)entry.value=prior;
+      }
+    });
+    byId('results').textContent=entry.options.length+' 項';
     redraw();
   }
-  function photoPath(key,w){return 'assets/photos/'+key+'-'+w+'.webp'}
+  function selectTopic(){
+    search.value='';
+    byId('product-search-label').hidden=topic.value!=='products';
+    entry.replaceChildren();
+    listEntries();
+  }
   function picture(item){
     const holder=make('div','','photobox'),img=make('img'),info=make('div');
-    const label=make('label','更新產品主圖'),input=make('input');
-    input.type='file';input.accept='image/jpeg,image/png,image/webp';label.append(input);
-    const use=()=>{const key=photoPath(item.images[0][0],item.photoWidths?.[0]||560);img.src='data:image/webp;base64,'+(photos[key]||template[key]);img.alt=item.images[0][1]};
-    use();holder.append(img,info);info.append(label,make('p','建議直幅相片。上載後會以此相片取代這款選物的舊相簿，其他產品及分類主圖保持原樣。'));
+    img.src='data:image/svg+xml;base64,'+template['assets/icons/product-pending.svg'];
+    img.alt='相片待回填';
+    holder.append(img,info);
+    info.append(make('strong','固定編號　'+item.code),
+      make('p','修圖時保留檔名開頭的編號和圖序，例如 '+item.code+'__001.jpg。請用原圖包的「匯入修圖.cmd」回填。'),
+      make('p','編輯器統一顯示預留圖，實際相片請查看回填結果。'));
     form.append(holder);
-    input.addEventListener('change',async()=>{
-      const file=input.files[0];if(!file)return;
-      lock(true);
-      let source;
-      try{
-        if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>28*1024*1024)throw Error('請選擇 28 MB 以內的 JPG、PNG 或 WebP 相片。');
-        source=await createImageBitmap(file);
-        if(Math.min(source.width,source.height)<360)throw Error('相片較小，請改用至少 360 像素的版本。');
-        const stem='new-'+item.id;
-        const cv=document.createElement('canvas'), pending={};
-        // Keep the original aspect ratio and skip near-duplicate sizes and enlargements.
-        const largest=Math.min(source.width,1440);
-        const widths=[560,960].filter(w=>w*1.18<largest).concat(largest);
-        for(const w of widths){
-          cv.width=w;cv.height=Math.round(w*source.height/source.width);
-          if(cv.height>6400)throw Error('圖片過長，請先裁切。');
-          const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(source,0,0,cv.width,cv.height);
-          const file=cv.toDataURL('image/webp',.84);
-          if(!file.startsWith('data:image/webp'))throw Error('請以 Chrome 或 Edge 開啟編輯器。');
-          pending[photoPath(stem,w)]=file.split(',')[1];
-        }
-        const prefix='assets/photos/'+stem+'-';
-        for(const key of Object.keys(photos)){
-          if(key.startsWith(prefix)&&/^\d+\.webp$/.test(key.slice(prefix.length)))delete photos[key];
-        }
-        Object.assign(photos,pending);
-        item.photoWidths=widths;
-        item.images=[[stem,item.name+'實物相']];item.sample=false;changed();redraw();
-        msg('主圖已更新。請核對相片說明和「款式示意」選項，再另存編輯檔。');
-      }catch(err){msg(err.message,true)}finally{source?.close();lock(false)}
+    field(form,'相片說明',item.images[0],1,1,140);
+  }
+  function priceRange(item){
+    if(!['HKD','TWD'].includes(item.currency)||!item.variants?.length)return false;
+    const values=item.variants.map(v=>v.price);
+    if(values.some(v=>!Number.isFinite(v)||v<=0||!Number.isSafeInteger(Math.round(v*100))||Math.abs(v*100-Math.round(v*100))>1e-6))return false;
+    item.low=Math.min(...values);item.high=Math.max(...values);
+    return true;
+  }
+  function prices(item){
+    const box=group('規格及原幣售價');
+    box.className='variant-prices';
+    const note=make('p'),range=make('output');
+    note.textContent=(item.currency==='TWD'?'請填新台幣原價，網站會按匯率換算港幣。':'請填港幣售價。')+' 切換語言時，網站會同步換算第二種貨幣。';
+    box.append(note);
+    const show=()=>{
+      const valid=priceRange(item);
+      range.textContent=valid?'原幣售價　'+item.currency+' '+item.low.toLocaleString('zh-HK')+(item.low!==item.high?' – '+item.high.toLocaleString('zh-HK'):''):'請填妥每個售價，金額須大於零，可保留兩位小數。';
+      range.classList.toggle('invalid',!valid);
+    };
+    item.variants.forEach((v,i)=>{
+      const label=make('label',v.title||item.size||'單一規格');
+      const input=make('input');
+      input.type='number';input.min='0.01';input.step='0.01';input.required=true;
+      input.inputMode='decimal';input.value=v.price??'';
+      input.setAttribute('aria-label',item.code+' '+label.textContent+' '+item.currency);
+      input.addEventListener('input',()=>{
+        v.price=Number.isFinite(input.valueAsNumber)?input.valueAsNumber:null;
+        changed();show();
+      });
+      label.append(input);box.append(label);
     });
-    field(form,'相片說明',item.images[0],1,1,90);
+    box.append(range);show();
   }
   function redraw(){
+    if(!entry.options.length){form.replaceChildren(make('p','沒有符合的項目，請調整搜尋詞。'));return;}
     const pos=Number(entry.value||0);
     const item=catalog[topic.value][pos];
     const h=make('h1',title(item,pos));
     form.replaceChildren(h);
     if(topic.value==='products'){
       picture(item);
-      let fields=row();
-      field(fields,'款式名稱',item,'name',1,20);field(fields,'結緣價（留空即「請查詢」）',item,'price',1,22,'例如 HK$680');
-      fields=row();field(fields,'英文名稱',item,'english',1,52);field(fields,'款式代號',item,'code',1,16);
+      const fields=row();
+      field(fields,'款式名稱',item,'name',1,100);
+      field(fields,'英文名稱',item,'english',1,160);
+      prices(item);
       let opts=group('顯示位置');
       option(opts,'在系列內優先顯示',item.featured,input=>item.featured=input.checked);
-      option(opts,'款式示意',item.sample??item.category!=='bracelet',input=>item.sample=input.checked);
-      option(opts,'價格為示例',item.examplePrice,input=>item.examplePrice=input.checked);
       opts=group('對應心願');
       for(const m of catalog.intentions)option(opts,m.name,item.meaning.includes(m.id),b=>{
         if(b.checked)item.meaning.push(m.id);
         else if(item.meaning.length===1)b.checked=true;
         else item.meaning=item.meaning.filter(id=>id!==m.id);
       });
-      field(form,'一行簡介',item,'short',1,44);
+      field(form,'一行簡介',item,'short',1,160);
       field(form,'款式故事與寓意',item,'description',5,460);
       field(form,'這款產品的祝願',item,'blessing',2,90);
-      item.facts.forEach((fact,i)=>{const r=row();field(r,'規格名稱 '+(i+1),fact,0,1,12);field(r,'規格內容',fact,1,1,80)});
+      item.facts?.filter(fact=>fact[0]!=='款式編號').forEach((fact,i)=>{
+        const r=row();
+        field(r,'規格名稱 '+(i+1),fact,0,1,30);field(r,'規格內容',fact,1,1,280);
+      });
       field(form,'保養或使用方法',item,'care',4,340);
     } else if(topic.value==='services'){
       const r=row();field(r,'服務名稱',item,'name',1,12);field(r,'英文名稱',item,'english',1,50);
@@ -135,7 +159,7 @@
       item.products.forEach((id,i)=>{
         const parent=make('label','配搭選物 '+(i+1));
         const list=make('select');
-        for(const p of catalog.products)list.add(new Option(p.name,p.id));
+        for(const p of catalog.products)list.add(new Option(title(p,0),p.id));
         list.value=id;
         list.addEventListener('change',()=>{item.products[i]=list.value;changed()});
         parent.append(list);
@@ -163,10 +187,11 @@
   }
   function validate(){
     if(Object.values(catalog.faith[0]).some(value=>!value.trim()))throw Error('請填妥天蓬元帥介紹。');
-    for(const item of [...catalog.products,...catalog.services,...catalog.guides,...catalog.categories,...catalog.examples]){
+    for(const item of [...catalog.products,...catalog.services,...catalog.guides,...catalog.categories,...(catalog.examples||[])]){
       if(!item.name.trim())throw Error('請填妥款式、服務、配搭、指南及分類名稱。');
     }
-    if(catalog.examples.some(e=>new Set(e.products).size!==2))throw Error('每組配搭請選擇兩款不同選物。');
+    for(const item of catalog.products)if(!priceRange(item))throw Error('請檢查 '+item.code+' 的售價，填寫大於零且最多兩位小數的金額。');
+    if(catalog.examples?.some(e=>new Set(e.products).size!==2))throw Error('每組配搭請選擇兩款不同選物。');
     for(const item of catalog.slides)if(!item.headline.every(s=>s.trim()))throw Error('請填好首頁主題的標題。');
   }
   function download(file,name,type){
@@ -178,7 +203,7 @@
     try{
       validate();
       const copy=document.documentElement.cloneNode(true);
-      copy.querySelector('#seed').textContent=JSON.stringify({catalog,photos,pagesUrl}).replaceAll('<','\\u003c');
+      copy.querySelector('#seed').textContent=JSON.stringify({catalog,pagesUrl}).replaceAll('<','\\u003c');
       copy.querySelector('#form').replaceChildren();copy.querySelector('#entry').replaceChildren();
       copy.querySelector('#notice').textContent='已開啟本機編輯檔。完成後可另存版本或匯出網站。';
       download('<!doctype html>\n'+copy.outerHTML,'順願閣-編輯檔.html','text/html;charset=UTF-8');
@@ -190,25 +215,23 @@
     requestAnimationFrame(()=>setTimeout(()=>{
       try{
         validate();
-        const source={...template,...photos},out=Object.create(null);
-        const used=new Set();
+        const source=template,out=Object.create(null);
         render(catalog,(path,data)=>{
           out[path]=fflate.strToU8(data);
-          for(const match of data.matchAll(/\/assets\/photos\/([a-z0-9-]+\.(?:jpg|webp))/g))used.add('assets/photos/'+match[1]);
         },name=>!!source[name.slice(1)],pages?pagesUrl:'',{profile:pages?'pages':'template'});
         for(const [k,v] of Object.entries(source)){
-          if(k.startsWith('assets/photos/')&&!used.has(k))continue;
+          if(k in out)continue;
           if(pages&&k==='_headers')continue;
           out[k]=bytes(v);
         }
         if(pages)out['.nojekyll']=new Uint8Array();
         const archive=fflate.zipSync(out,{level:6});
-        if(archive.byteLength>=10000000)throw Error('網站 ZIP 已達 10 MB，請先縮小新增的圖片再匯出。');
         download(archive,pages?'shun-yi-tong-pages.zip':'shun-yi-tong.zip','application/zip');
         msg('網站 ZIP 已產生，大小為 '+(archive.byteLength/1000000).toFixed(3)+' MB。'+(pages?'解壓後可把檔案放入 GitHub 項目的 docs 資料夾。':'解壓後可於本機的網頁伺服器預覽。')+(dirty?' 請記得另存編輯檔。':''));
       }catch(e){msg('未能匯出。'+e.message,true)}finally{lock(false)}
     },15));
   }
+  search.addEventListener('input',listEntries);
   topic.addEventListener('change',selectTopic);entry.addEventListener('change',redraw);
   byId('save').addEventListener('click',save);
   byId('export').addEventListener('click',()=>build());

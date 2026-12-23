@@ -26,6 +26,7 @@
   const ui=key=>(current==='zh-CN'?simplified:translations[current+'-ui'])?.[key]||key;
   function t(value){
     if(current==='zh'||!value)return value;
+    if(Object.hasOwn(window.storeWords?.[current]||{},value))return window.storeWords[current][value];
     if(current==='en')return english(value);
     if(positions.has(value))return translations[current][positions.get(value)];
     if(!/[一-鿿。]/.test(value))return value;
@@ -58,6 +59,7 @@
   }
 
   function english(value) {
+    if(Object.hasOwn(window.storeWords?.en||{},value))return window.storeWords.en[value];
     if (!value || !/[一-鿿。]/.test(value)) return value;
     if (Object.hasOwn(words,value)) return words[value];
     if (value.endsWith(blessing)) return english(value.slice(0,-blessing.length).trim())+' '+words[blessing];

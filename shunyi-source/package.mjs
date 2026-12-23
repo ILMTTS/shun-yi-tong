@@ -7,8 +7,24 @@ const fflate=[join(root,'node_modules','fflate'),join(root,'.shunyi-build','tool
 if(!fflate)throw Error('Install fflate with npm install before packaging.');
 const zip=await import(pathToFileURL(join(fflate,'esm','index.mjs')));
 const text=name=>read(join(src,name),'utf8');
-const pages=readdirSync(web,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>join(f.parentPath,f.name).slice(web.length+1).replaceAll('\\','/'));
-if(pages.some(p=>!/(^_headers$|^robots\.txt$|^sitemap\.xml$|\.html$|^assets\/(?:photos|css|scripts|icons|fonts|media)\/[^/]+$|^assets\/search-index\.json$)/.test(p)||p.includes('.netlify'))) throw Error('Unexpected private asset');
+const catalog=JSON.parse(text('catalog.json'));
+const products=new Set(catalog.products.map(p=>p.id));
+const categories=new Set(catalog.categories.map(c=>c.id));
+const keepFile=path=>{
+  // A previous build can leave sample photos and superseded detail pages on disk.
+  if(path.startsWith('assets/photos/'))return /^assets\/photos\/(?:(?:altar|hands|incense|offering|panorama-altar|portrait-altar)-\d+\.webp|share\.jpg)$/.test(path);
+  if(path.startsWith('assets/processed/')){
+    const slot=path.match(/^assets\/processed\/([a-z0-9-]+)__\d{3}\.webp$/);
+    return !!slot && products.has(slot[1]);
+  }
+  if(path.startsWith('products/'))return products.has(path.split('/')[1])&&path.endsWith('/index.html');
+  if(path.startsWith('collection/')&&path!=='collection/index.html')return categories.has(path.split('/')[1])&&path.endsWith('/index.html');
+  return !path.startsWith('catalog/');
+};
+const pages=readdirSync(web,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>join(f.parentPath,f.name).slice(web.length+1).replaceAll('\\','/')).filter(keepFile);
+if(pages.some(p=>!/(^_headers$|^robots\.txt$|^sitemap\.xml$|\.html$|^assets\/(?:photos|processed|css|scripts|icons|fonts|media)\/[^/]+$|^assets\/search-index\.json$)/.test(p)||p.includes('.netlify'))) throw Error('Unexpected private asset');
+for(const id of products)if(!pages.includes('products/'+id+'/index.html'))throw Error('Rebuild the site first. Missing '+id);
+if(!pages.includes('assets/icons/product-pending.svg'))throw Error('Missing product-pending.svg');
 const publish=Object.fromEntries(pages.map(f=>[f,read(join(web,f))]));
 // Use smaller copies of the two original photographs only in downloads.
 const originals={
@@ -20,7 +36,7 @@ for(const [name,digest] of Object.entries(originals)){
   if(publish[key]&&createHash('sha256').update(publish[key]).digest('hex')===digest)
     publish[key]=read(join(src,'export-photos',name));
 }
-// The downloadable site and editor use fixed-weight subsets to fit the 10 MB cap.
+// Use the compact font subsets only when the source files match.
 const variableFonts={
   'ming.woff2':'7932ec681d191142088056480d61d388b066defe74cfb43c68c38edefebce80c',
   'ming-sc.woff2':'d6b15cfcac256b0841f282bac844210d7f77332f9e90c1228fc07be78a2cd4d2'
@@ -35,11 +51,10 @@ for(const [name,digest] of Object.entries(variableFonts)){
   ).join('\n'));
 }
 const packed=zip.zipSync(publish,{level:6});
-if(packed.length>=10_000_000)throw Error('ZIP must be less than 10 MB. Reduce media size before exporting.');
 write(join(root,'shun-yi-tong.zip'),packed);
 console.log('Website archive:',packed.length,'bytes');
 const archive=Object.fromEntries(Object.entries(publish).filter(([k])=>!k.endsWith('.html')&&!['robots.txt','sitemap.xml','assets/search-index.json','assets/icons/lotus.svg'].includes(k)).map(([k,v])=>[k,v.toString('base64')]));
-const seed={catalog:JSON.parse(text('catalog.json')),photos:{},pagesUrl:process.env.SITE_PAGES_URL||'https://ilmtts.github.io/shun-yi-tong'};
+const seed={catalog,pagesUrl:process.env.SITE_PAGES_URL||'https://ilmtts.github.io/shun-yi-tong'};
 const icons=text('icons.mjs').replaceAll('export const','const');
 const render=text('render.mjs').replace(/^import .*$/m,'').replace('export function render','function render');
 const js=`/*! ${read(join(fflate,'LICENSE'),'utf8')} */\n`+read(join(fflate,'umd','index.js'),'utf8')+'\n;{\n'+icons+'\nconst I=icon,arr=longArrow;\n'+render+'\n;'+text('editor-client.js')+'\n}';

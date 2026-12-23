@@ -95,7 +95,7 @@
   });
   async function loadIndex() {
     if (indexData) return indexData;
-    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=15'))
+    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=512'))
       .then(r=>{ if(!r.ok)throw Error('Unavailable');return r.json() })
       .then(records=>{
         indexData=records;
@@ -164,7 +164,7 @@
     const a=create('a','result-link');
     a.href=sitePath(r.to);
     if(!removable)a.addEventListener('click',()=>track('result',r.title,r.to));
-    if(r.img){const img=create('img');img.alt='';img.src=sitePath(r.img);img.width=65;img.height=70;a.append(img)}
+    if(r.img){const img=create('img');img.alt='';img.src=window.shopCover?.(r.id)||sitePath(r.img);img.width=65;img.height=70;a.append(img)}
     const text=create('span');
     text.append(create('strong','',r.title), create('small','',r.type===resultGroup(r)?r.short:r.type+' · '+r.short));
     a.append(text);
@@ -270,7 +270,7 @@
     const query=form.value.trim();
     const words=query.split(/\s+/).map(w=>syn(clean(w))).filter(Boolean);
     let matches=[];
-    if(!words.length) matches=list.filter(x=>x.type==='祈福服務'||['golden-rutile','sandalwood','stillness','tianpeng'].includes(x.id))
+    if(!words.length) matches=list.filter(x=>x.type==='祈福服務'||['fc-0089','fc-0935','fc-0951','tianpeng'].includes(x.id))
       .sort((a,b)=>Number(a.id==='tianpeng')-Number(b.id==='tianpeng'));
     else {
       matches=list.filter(r=>{
@@ -288,7 +288,7 @@
       matches.sort((a,b)=>score(b)-score(a));
     }
     if(!matches.length){
-      box.replaceChildren(notice('未找到相關結果','可以試試「月光石」、「桂花」或「入伙」。','瀏覽配搭範例','/examples/'));
+      box.replaceChildren(notice('未找到相關結果','可以試試「月光石」、「黃水晶」或「入伙」。','瀏覽配搭範例','/examples/'));
       return;
     }
     const groups=new Map();
@@ -317,7 +317,7 @@
   $$('[data-query]').forEach(b=>b.addEventListener('click',()=>{form.value=t(b.dataset.query);form.focus();renderSearch()}));
 
   const catalog=$('#catalog');
-  if(catalog) {
+  if(catalog && $('#series-results',catalog)) {
     const pieces=$$('.piece',catalog), filters=$$('[data-filter]',catalog);
     const resultPanel=$('#series-results',catalog), heading=$('[data-series-heading]',catalog);
     const categoryLinks=$$('.tabs a',catalog);
@@ -332,7 +332,13 @@
       link.replaceWith(button);
       return button;
     });
+    const input=$('[data-catalog-search]',catalog),more=$('[data-catalog-more]',catalog);
+    const batch=24;
+    let limit=Math.max(batch,Number(history.state?.limit)||batch);
+    input.value=history.state?.keyword||'';
+    const keywords=pieces.map(p=>syn(clean(p.dataset.keywords+' '+(window.storeWords?.['zh-CN']?.[originalText($('h3 a',p))]||''))));
     function applyFilters(url) {
+      const terms=input.value.trim().split(/\s+/).filter(Boolean).map(x=>syn(clean(x)));
       const selected=seriesButtons.find(b=>b.dataset.series===url.searchParams.get('series'));
       const active=filters.find(b=>b.dataset.filter===url.searchParams.get('wish'))?.dataset.filter||'';
       for(const button of seriesButtons)button.setAttribute('aria-expanded',String(button===selected));
@@ -342,14 +348,17 @@
       }
       filters.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===active)));
       let length=0;
-      pieces.forEach(piece=>{
-        const show=(!selected||piece.dataset.category===selected.dataset.series)&&
+      pieces.forEach((piece,i)=>{
+        const show=terms.every(term=>keywords[i].includes(term))&&(!selected||piece.dataset.category===selected.dataset.series)&&
           (!active||piece.dataset.meanings.split(' ').includes(active));
-        piece.hidden=!show;
+        piece.hidden=!show||length>=limit;
         if(show)length++;
       });
       $('.result-count',resultPanel).textContent='共 '+length+' 款';
       $('.empty',resultPanel).hidden=length!==0;
+      more.hidden=length<=limit;
+      $('small',more).textContent=Math.min(length,limit)+' / '+length;
+      try{history.replaceState({limit,keyword:input.value},'',location.href)}catch{}
       categoryLinks.forEach(a=>{
         const linkUrl=new URL(a.href);
         if(active)linkUrl.searchParams.set('wish',active);else linkUrl.searchParams.delete('wish');
@@ -357,16 +366,19 @@
       });
     }
     function updateFilter(key,value){
+      limit=batch;
       const url=new URL(location.href);
       if(value)url.searchParams.set(key,value);
       else {
         url.searchParams.delete(key);
-        if(key==='series')url.searchParams.delete('wish');
+        if(key==='reset'){url.searchParams.delete('series');url.searchParams.delete('wish');input.value=''}
       }
       if(url.href!==location.href)history.pushState({},'',url);
       applyFilters(url);
     }
     const fromURL=()=>applyFilters(new URL(location.href));
+    input.addEventListener('input',()=>{limit=batch;fromURL()});
+    more.addEventListener('click',()=>{limit+=batch;fromURL()});
     function filterPath(){
       // Use only the IDs of the active, pre-rendered buttons.
       const params=new URLSearchParams();
@@ -377,14 +389,18 @@
       return route+(params.toString()?'?'+params:'');
     }
     fromURL();
-    window.addEventListener('popstate',fromURL);
+    window.addEventListener('popstate',()=>{
+      limit=history.state?.limit||batch;
+      input.value=history.state?.keyword||'';
+      fromURL();
+    });
     seriesButtons.forEach(b=>b.addEventListener('click',()=>{
       const expanded=b.getAttribute('aria-expanded')==='true';
       updateFilter('series',expanded?'':b.dataset.series);
       track('series',(expanded?'收起':'展開')+b.dataset.seriesName,filterPath());
     }));
     [...filters,$('[data-reset]',catalog)].forEach(b=>b.addEventListener('click',()=>{
-      updateFilter('wish',b.dataset.filter||'');
+      updateFilter('reset' in b.dataset?'reset':'wish',b.dataset.filter||'');
       track('filter',b.dataset.filter?originalText(b):'全部心願',filterPath());
       if('reset' in b.dataset)(resultPanel.hidden?seriesButtons[0]:filters[0]).focus();
     }));
@@ -436,6 +452,7 @@
     window.addEventListener('scroll',tintMast,{passive:true});
     window.addEventListener('pageshow',tintMast);
     const slides=$$('[data-slide]',hero);
+    if(slides.length>1){
     const delay=Number(hero.dataset.interval);
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
     let active=0, rotationTimer, choice=null, over=false, inView=true, drag=null;
@@ -546,16 +563,17 @@
       observer.observe(hero);
     }
     schedule();
+    }
   }
   const gallery=$('.gallery');
-  if(gallery) {
+  if(gallery?.querySelector('[data-photo]')) {
     const thumbs=$$('[data-photo]',gallery),main=$('.main-photo',gallery),zoom=$('#zoom'),big=$('img',zoom);
     let selected=0;
     function change(by,absolute=false,log=true){
       selected=( (absolute?0:selected)+by+thumbs.length)%thumbs.length;
       const thumb=thumbs[selected];
       const src=$('img',thumb);
-      if(log)track(!absolute && by===0?'zoom':'photo',title+' · 第 '+(selected+1)+' 張',route+'?photo='+(selected+1));
+      if(log)track(!absolute && by===0?'zoom':'photo',title+' · 第 '+thumb.dataset.order+' 張',route+'?photo='+thumb.dataset.order);
       main.srcset=src.srcset;
       main.src=src.src;
       main.alt=source(src,'alt');
@@ -573,7 +591,8 @@
     swipe(zoom,change);
     swipe(gallery,change);
     const photo = Number(new URL(location.href).searchParams.get('photo'));
-    if(Number.isInteger(photo)&&photo>0&&photo<=thumbs.length)change(photo-1,true,false);
+    const match=thumbs.findIndex(b=>Number(b.dataset.order)===photo);
+    if(match>=0)change(match,true,false);
   }
   function revealHash() {
     if(location.hash.length<2)return;
