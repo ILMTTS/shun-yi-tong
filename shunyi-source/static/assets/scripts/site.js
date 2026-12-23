@@ -96,7 +96,7 @@
   });
   async function loadIndex() {
     if (indexData) return indexData;
-    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=513'))
+    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=532-style'))
       .then(r=>{ if(!r.ok)throw Error('Unavailable');return r.json() })
       .then(records=>{
         indexData=records;
@@ -247,7 +247,7 @@
     }catch {serviceError(box);return}
     if(!selected.length) {
       if(!showcase)$('#bag-wa').href=target('');
-      const empty=notice('清單還是空的',showcase?'按下書籤圖示，可將選物放進收藏。':'在心儀選物上按一下袋子圖示，便可放進清單，一併查詢。','瀏覽結緣選物','/collection/');
+      const empty=notice('清單還是空的',showcase?'在產品頁按「加入收藏」，即可在這裡查看。':'在心儀選物上按一下袋子圖示，便可放進清單，一併查詢。','瀏覽結緣選物','/collection/');
       empty.prepend($('[data-open="bag"] svg').cloneNode(true));
       box.replaceChildren(empty);
       return;

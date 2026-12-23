@@ -169,18 +169,18 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=530" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=531-fit">
+ <link rel="stylesheet" href="/assets/css/site.css?v=532-style">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=14">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
  <script src="/assets/scripts/english.js?v=530" defer></script>
  <script src="/assets/scripts/translations.js?v=530" defer></script>
- <script src="/assets/scripts/store-words.js?v=512" defer></script>
+ <script src="/assets/scripts/store-words.js?v=532-style" defer></script>
  <script src="/assets/scripts/photo-map.js?v=527" defer></script>
  <script src="/assets/scripts/store-photos.js?v=528" defer></script>
  <script src="/assets/scripts/language.js?v=529" defer></script>
  <script src="/assets/scripts/fx.js?v=513" defer></script>
  <script src="/assets/scripts/members.js?v=15" defer></script>
- <script src="/assets/scripts/site.js?v=530" defer></script>
+ <script src="/assets/scripts/site.js?v=532-style" defer></script>
  <script src="/assets/scripts/cart.js?v=2" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=15" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
@@ -221,9 +221,7 @@ function card(p,priority=false){
  const c=get(C,p.category),href=productUrl(p);
  return `<article class="piece" data-id="${p.id}" data-category="${p.category}" data-prices="${p.variants.map(v=>v.price).join(',')}" data-keywords="${txt([p.code,p.name,p.english,p.materials,p.materialsEnglish,p.size,...p.variants.map(v=>v.title)].join(' '))}" data-meanings="${p.meaning.join(' ')}">
  <div class="piece-picture">
- <a href="${href}" tabindex="-1" aria-hidden="true">${artwork(p,priority)}</a>
-
- <button type="button" class="quick-add interactive" data-add="${p.id}" data-item-name="${txt(p.name)}" aria-pressed="false" aria-label="加入${savedLabel}，${txt(p.name)}">${I(savedIcon) + I('tick')}</button></div>
+ <a href="${href}" tabindex="-1" aria-hidden="true">${artwork(p,priority)}</a></div>
  <div class="piece-text"><span class="piece-meta">${txt(c.name)}<i></i>${txt(get(M,p.meaning[0]).name)}</span>
  <h3><a href="${href}" data-full-title="${txt(p.name)}">${txt(listingName(p.name))}</a>${I('out')}</h3>
  ${priceText(p)}</div>
@@ -256,11 +254,11 @@ const carousel=H.length===1?`<section class="hero" aria-label="順願閣精選�
  <p class="sr" id="hero-instructions">拖曳主圖或用左右方向鍵切換系列。輕觸主圖或按空白鍵可暫停或繼續輪播。</p>
  <p class="sr" aria-live="polite" id="slide-status"></p></section>`;
 const faithNote=(message=F.summary)=>`<a class="faith-note" href="${faithPath}">${constellation}<span>${txt(message)}</span>${I('next')}</a>`;
-const seriesTiles=`<nav class="collection-choices" aria-label="選擇系列">${map(C,c=>`
+const seriesTiles=(compact=false)=>`<nav class="collection-choices" aria-label="選擇系列">${map(C,c=>`
  <a href="${catUrl(c)}" data-series="${c.id}" data-series-name="${txt(c.name)}" class="series-choice">
   <span class="choice-art"><img src="/assets/media/${c.image}.webp" width="1100" height="660" alt="" loading="lazy" decoding="async"></span>
-  <span class="choice-caption"><span class="choice-name">${txt(c.name)}</span><small>${P.filter(p=>p.category===c.id).length} 款</small></span>
-  ${arr}
+  <span class="choice-caption"><span class="choice-name">${txt(c.name)}</span>${compact?'':`<small>${P.filter(p=>p.category===c.id).length} 款</small>`}</span>
+  ${compact?'':arr}
  </a>`)}</nav>`;
 const byCover=(a,b)=>Number(hasCover(b))-Number(hasCover(a));
 const byFeatured=(a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured));
@@ -282,7 +280,7 @@ const wishLinks=`<nav class="wish-row" aria-label="按心願選物"><span class=
 const categoryTiles=`<section class="shell collection-block section" id="catalog" aria-label="產品系列">
  <div class="section-head">${secTitle('Collections','產品系列')}${textLink('/collection/','查看全部商品')}</div>
  <p class="collection-origin">${txt(F.summary)}<a href="${faithPath}">認識${faithName}${I('next')}</a></p>
- ${seriesTiles}${wishLinks}
+ ${seriesTiles(true)}${wishLinks}
  <div class="home-picks"><div class="piece-grid">${map(homePicks,p=>card(p))}</div>${fxNote}
  <p class="catalogue-more">${button('/collection/','查看全部商品','btn-border')}</p></div>
  </section>`;
@@ -294,16 +292,22 @@ const homeServices=`<section class="home-service dark" id="rituals" aria-label="
 const homeStory=`<section class="home-story"><div class="shell story-inner"><div>${tag('Our Faith')}
  <h2>天蓬元帥的庇佑</h2><p>${txt(F.home)}</p>${textLink(faithPath,'認識天蓬元帥')}</div>
  <div class="story-image">${photo('hands','手心捧著三條紅、金手鏈','(max-width: 760px) 94vw, 49vw')}${clipTrigger('一念・隨身　00:15')}</div></div></section>`;
+const stylingNote='<p class="styling-note">配搭圖僅供參考，實物色澤和比例或有不同。</p>';
+function stylingPhoto(p){
+ const file='/assets/media/styling-'+p.id+'.webp';
+ return has(file)?file:previewImage(p);
+}
 function pairingCard(example,preview=false){
  const pieces=example.products.map(id=>get(P,id));
  const category=get(O,example.occasion);
+ const photos=`<div class="pair-images">${map(pieces,p=>`<img src="${stylingPhoto(p)}" alt="${txt(p.name)}" width="640" height="800" loading="lazy" decoding="async">`)}</div>`;
  if(preview)return `<article class="pair-card">
  <a class="pair-link" href="${exampleUrl(example)}">
- <div class="pair-still">${map(pieces,artwork)}</div>
+ ${photos}
  <div class="pair-caption"><p class="occasion-label">${txt(category.name)}</p><h3>${txt(example.name)}${arr}</h3>
  <p class="pair-short">${txt(example.short)}</p></div></a></article>`;
  return `<article class="pair-card" id="${example.id}" data-occasion="${category.id}">
- <div class="pair-images">${map(pieces,artwork)}</div>
+ ${photos}
  <div class="pair-content"><p class="occasion-label">${txt(category.name)}</p>
  <h3>${txt(example.name)}</h3>
  <p class="pair-short">${txt(example.short)}</p>
@@ -312,6 +316,7 @@ function pairingCard(example,preview=false){
 }
 const homeExamples=E.length?`<section class="home-examples" aria-labelledby="home-example-heading"><div class="shell section">
  <div class="section-head"><div class="section-title"><p class="micro" lang="en">Pairing Notes</p><h2 id="home-example-heading">產品配搭</h2></div>${textLink('/examples/','看全部配搭')}</div>
+ ${stylingNote}
  <div class="pair-grid pair-preview">${map(O.map(o=>E.find(e=>e.occasion===o.id)).filter(Boolean),e=>pairingCard(e,true))}</div>
  </div></section>`:'';
 const kindness=get(G,'karma-and-kindness');
@@ -328,7 +333,7 @@ for(const c of [null,...C]){
  const desc=c?.intro||'按心願或材質尋找喜歡的款式。';
  page(path,here,'/collection/',
  crumb(c?[['/collection/','產品系列']]:[],here)+intro(c?.english||'Collections',here,desc)+
- `<section id="catalog" class="shell catalogue"${c?'':' data-series-browser'}>${c?categoryTabs(path):seriesTiles}
+ `<section id="catalog" class="shell catalogue"${c?'':' data-series-browser'}>${c?categoryTabs(path):seriesTiles()}
  ${c?faithNote():''}
  ${catalogueResults(list)}
  ${c?'':faithNote()}
@@ -376,6 +381,7 @@ page('/examples/','配搭範例','/examples/',
  <h2 class="sr" id="pairing-heading">按場合瀏覽配搭</h2>
  <div class="filterbar interactive"><div class="filters" role="group" aria-label="按場合篩選"><span class="filter-label">${I('tune')}場合</span><button type="button" data-occasion-filter="" aria-pressed="true">全部</button>
  ${map(O,o=>`<button type="button" data-occasion-filter="${o.id}" aria-pressed="false">${txt(o.name)}</button>`)}</div><span class="result-count" data-pair-count aria-live="polite">共 ${E.length} 組</span></div>
+ ${stylingNote}
  <div class="pair-grid">${map(E,e=>pairingCard(e))}</div>
  <p class="ref-note">選物的寓意及用法按個人喜好與信仰選擇。</p></section>
  ${exampleCaseLinks.length?`<section class="process section" id="ritual-scenes"><div class="shell">${secTitle('Ritual in Daily Life','祈福情境範例')}<div class="example-service-grid">${exampleCaseLinks.join('')}</div></div></section>`:''}`,
@@ -579,7 +585,7 @@ const searchIndex=[
  {id:'tianpeng',title:F.name,type:'本閣信仰',to:faithPath,short:F.summary,img:'/assets/icons/northern-dipper.svg',terms:[F.tradition,F.belief,'天蓬 天篷 天蓬元帅 北極四聖 護法神 天蓬大元帥 保佑 庇佑 加持 由來 信仰 Tianpeng']},
  ...mapItems(P,p=>({id:p.id,category:p.category,wishes:p.meaning,type:get(C,p.category).name,title:p.name,listingTitle:listingName(p.name),to:productUrl(p),short:p.short,art:isArt(p),img:previewImage(p),currency:p.currency,variants:p.variants,terms:[p.english,p.materialsEnglish,p.code,p.blessing,'天蓬元帥庇佑 產品系列',...p.facts.flat(), ...p.meaning.map(id=>get(M,id).name),get(C,p.category).english,p.category==='bracelet'?'手串 開光加持 水晶手鍊':'' , p.category==='fragrance'?'香氛 淡香精 香味':'' ]})),
  ...mapItems(S,s=>({id:s.id,title:s.name,type:'祈福服務',to:serviceUrl(s),short:s.short,img:'/assets/icons/'+s.id+'.svg',terms:[s.english,s.focus,s.context,showcase?(s.overview||s.short):s.description,...(s.keywords||[])]})),
- ...mapItems(E,e=>({id:e.id,title:e.name,type:'配搭範例',to:exampleUrl(e),short:e.short,img:previewImage(get(P,e.products[0])),terms:[get(O,e.occasion).name,e.detail,...e.products.map(id=>get(P,id).name)]})),
+ ...mapItems(E,e=>({id:e.id,title:e.name,type:'配搭範例',to:exampleUrl(e),short:e.short,img:stylingPhoto(get(P,e.products[0])),terms:[get(O,e.occasion).name,e.detail,...e.products.map(id=>get(P,id).name)]})),
  ...S.flatMap(s=>(s.examples||[]).map((c,i)=>({id:s.id+'-case-'+(i+1),title:c.name,type:'祈福情境',to:serviceUrl(s)+'#ritual-example-'+(i+1),short:c.situation,img:'/assets/icons/'+s.id+'.svg',terms:[s.name,s.english,...c.steps]}))),
  ...mapItems(guides,g=>({id:g.id,title:g.name,type:'結緣指南',to:'/guide/#'+g.id,short:g.text[0],terms:g===kindness?[...g.text,'行善與積德 做好事 靈驗 不灵 业障 kindness good deeds']:g.text}))
 ];
