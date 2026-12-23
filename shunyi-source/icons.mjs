@@ -6,6 +6,9 @@ export const lotus = `<svg class="emblem" aria-hidden="true" viewBox="0 0 68 66"
  <circle cx="34" cy="6.5" r="1.6" fill="currentColor" stroke="none"/>
 </svg>`;
 const paths = {
+ crystals:'<path d="m3 10 2-5 4 2 3 12-5 1-4-10Zm2-5 3 7 1 7M10 8l1-3 4-3 3 5-2 11M11 5l3 3 4-1m-4 1-1 9m3 3 2-8 3-1 .5 4-2 5h-3.5ZM4 21h16"/>',
+ cord:'<path d="M9 5.1a8 8 0 1 0 6 0M9 3.75h6v3H9zM11 4v2.5M13 4v2.5M9 6.5 6.5 10m8-3.5 1.5 5M9 19.4l1-1.7m4 0 1 1.7"/><circle cx="6" cy="11" r="1"/><circle cx="16.25" cy="12.5" r="1"/><circle cx="12" cy="20" r="2.15" fill="var(--paper)"/>',
+ chat:'<path d="M20.8 11.4c0 4.5-4 8.1-8.8 8.1-1.23 0-2.42-.23-3.49-.65L3 21l1.58-5.02A7.6 7.6 0 0 1 3.2 11.4C3.2 6.9 7.1 3.3 12 3.3s8.8 3.6 8.8 8.1Z"/><path d="M8 11.5h.05m3.95 0h.05m3.95 0h.05" stroke-width="2.1"/>',
  bracelet:'<circle cx="12" cy="3.5" r="2.1"/><circle cx="17.5" cy="5.5" r="2"/><circle cx="20.5" cy="10.5" r="2"/><circle cx="19.5" cy="16.2" r="2"/><circle cx="15" cy="20" r="2"/><circle cx="9" cy="20" r="2"/><circle cx="4.5" cy="16.2" r="2"/><circle cx="3.5" cy="10.5" r="2"/><circle cx="6.5" cy="5.5" r="2"/>',
  censer:'<path d="M4.5 11h15M6.5 11Q7 8 12 8t5.5 3M5 12c-2 4 1.4 7 7 7s9-3 7-7M7 18l-1 3h2l1-2m8-1 1 3h-2l-1-2M5 15Q1 14 2.4 10M19 15q4-1 2.6-5M11 8l1-2 1 2M12 4.5c3-2-2-1.5.7-3"/>',
  arrow:'<path d="M3 12h18m-7-7 7 7-7 7"/>',

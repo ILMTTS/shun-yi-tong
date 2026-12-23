@@ -80,16 +80,23 @@ const sideContact=()=>`<div class="contact-card">
  <p>亦可用手機掃描二維碼${showcase?'':'<br>訊息可在送出前更改。'}</p></div>
  </div>`;
 const closeBtn=(label='關閉')=>`<button type="button" class="tools close" data-close aria-label="${label}">${I('close')}</button>`;
-const drawer=(id,title,content,cls='')=>`<dialog id="${id}" class="drawer ${cls}" aria-labelledby="${id}-title"><div class="dialog-body"><div class="dialog-title"><h2 id="${id}-title">${title}</h2>${id==='menu'?languageSwitch:''}${closeBtn()}</div>${content}</div></dialog>`;
+const drawer=(id,title,content,cls='')=>`<dialog id="${id}" class="drawer ${cls}" aria-labelledby="${id}-title"><div class="dialog-body"><div class="dialog-title"><h2 id="${id}-title"${id==='menu'?' tabindex="-1" autofocus':''}>${id==='menu'?lotus:''}${title}</h2>${id==='menu'?languageSwitch:''}${closeBtn()}</div>${content}</div></dialog>`;
 const searchPrompt=`<div class="search-entry">${I('search')}<input type="search" id="keyword" enterkeyhint="search" maxlength="60" placeholder="搜尋水晶、編繩或服務" autocomplete="off" aria-label="輸入搜尋字詞"></div>
  <div class="suggestion"><span>常用搜尋</span>${map([F.name,'金髮晶','月光石','開光'],x=>`<button type="button" data-query="${txt(x)}">${txt(x)}</button>`)}</div>
  <div id="search-results" aria-live="polite"></div>`;
-function dialogs(active,film){
+function dialogs(active,film,path){
+ const menuGroup=(href,title,items,url,icon)=>`<div class="menu-department">
+  ${shopLink(path,href,title+arr)}
+  <div class="menu-sub">${map(items,item=>shopLink(path,url(item),I(icon(item))+'<span>'+txt(item.name)+'</span>'))}</div>
+ </div>`;
  return `${drawer('menu','選單',`<nav class="mobile-nav" aria-label="手機選單">
- <div class="menu-department">${shopLink(active,'/collection/','產品系列'+I('next'))}<div class="menu-sub">${map(C,c=>`<a href="${catUrl(c)}">${txt(c.name)}</a>`)}</div></div>
- <div class="menu-department menu-service">${shopLink(active,'/services/','祈福服務'+I('next'))}<div class="menu-sub">${map(S,s=>`<a href="${serviceUrl(s)}">${txt(s.name)}</a>`)}</div></div>
+ ${menuGroup('/collection/','產品系列',C,catUrl,c=>({bracelet:'bracelet',chips:'crystals',cord:'cord'})[c.id]||'bracelet')}
+ ${menuGroup('/services/','祈福服務',S,serviceUrl,s=>s.id==='consecration'?'censer':s.icon)}
  ${map([[faithPath,faithName],['/examples/','配搭範例'],...secondary,['/','首頁']],([href,title])=>shopLink(active,href,title+I('next')))}</nav>
- <div class="menu-actions">${button('/members/','會員中心','btn-border')}${button('/contact/','聯絡我們')}</div>`)}
+ <div class="menu-actions dark">
+  ${shopLink(active,'/members/',I('user')+'<span>會員中心</span>'+arr)}
+  ${shopLink(active,'/contact/',I('chat')+'<span>聯絡我們</span>'+arr)}
+ </div>`)}
  ${drawer('search','搜尋',searchPrompt,'search-window')}
  ${drawer('bag',savedLabel,`<div id="bag-items"></div>
  ${showcase?'<div class="bag-foot" hidden><p>收藏留在這部裝置，方便日後重看。</p><button class="copy-btn" type="button" data-close>繼續瀏覽</button></div>':`
@@ -133,7 +140,7 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=513" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=${home||path==='/collection/'?514:513}">
+ <link rel="stylesheet" href="/assets/css/site.css?v=515">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=14">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
  <script src="/assets/scripts/english.js?v=512" defer></script>
@@ -153,7 +160,7 @@ ${header(active)}
 <nav class="contact-shortcut" aria-label="快捷聯絡"><a class="contact-link" href="${whatsapp}" aria-label="用 WhatsApp 聯絡${brand}">${I('contact')}</a></nav>
 <main id="main" tabindex="-1">${inner}</main>
 ${footer()}
-${dialogs(active,film)}
+${dialogs(active,film,path)}
 <dialog id="languages" translate="no" aria-labelledby="language-title"><div class="language-body">
  <div class="dialog-title"><h2 id="language-title">選擇語言</h2>${closeBtn()}</div>
  <div class="language-options"></div>
