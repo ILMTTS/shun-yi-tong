@@ -457,8 +457,8 @@ html:not(.js) .home .mast{margin-bottom:0;background:var(--deep)}
 .empty{text-align:center;padding:4.5rem 1.5rem}.empty p{margin-bottom:1.4rem}
 .product-shell,.ritual-detail,.about-lead{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.8rem,6.4vw,7.2rem);align-items:start;padding-block:clamp(.9rem,1.5vw,2.1rem) var(--section)}
 .gallery{align-self:start;min-width:0}
-.large-image{position:relative;border:0;width:100%;background:#2d221b;aspect-ratio:1/1.065;display:block;padding:0;cursor:zoom-in;overflow:hidden}
-.large-image img{width:100%;height:100%}
+.large-image{position:relative;border:0;width:100%;background:transparent;display:block;padding:0;cursor:zoom-in;overflow:hidden}
+.large-image img,.gallery>.product-artwork.ready img{width:100%;height:auto;aspect-ratio:auto 4/5;object-fit:contain}
 .zoom-icon{position:absolute;bottom:1rem;right:1rem;border:1px solid #f6ead7b3;padding:.61rem;border-radius:50%;background:#1b140fb8;color:var(--pale)}
 .zoom-icon .ico{width:19px;height:19px}
 .thumbs{margin-top:.88rem;gap:.73rem;align-items:center}
@@ -767,7 +767,6 @@ dialog::backdrop{background:#100c09a5;backdrop-filter:blur(5px)}
 @media(max-width:790px){
  .product-shell,.ritual-detail,.about-lead{grid-template-columns:1fr;max-width:680px;gap:1.75rem}
  .gallery{width:100%}
- .large-image{aspect-ratio:1/1.015}
  .product-summary h1{font-size:2rem}.product-en{font-size:.78rem}
  .prod-buy .btn{font-size:.9rem}
  .ritual-portrait{aspect-ratio:1.24}
@@ -1330,6 +1329,7 @@ html:not(:lang(zh)) .choice-name{letter-spacing:0;hyphens:auto}
 .piece-picture{background:#f3f0e8;aspect-ratio:1.45}
 .piece-picture:has(.ready){aspect-ratio:1}
 .gallery>.product-artwork{height:auto;aspect-ratio:1.14}
+.gallery>.product-artwork.ready{display:block;aspect-ratio:auto;background:none;border:0}
 .gallery>.product-artwork img.pending-art{max-height:15rem}
 .gallery>.product-artwork small{font-size:.94rem}
 .gallery>.product-artwork .pending-caption{font-size:1.08rem}
@@ -1356,8 +1356,6 @@ html:not(:lang(zh)) .choice-name{letter-spacing:0;hyphens:auto}
 .thumbs button{flex:none}
 .thumbs button span{position:absolute;bottom:.2rem;right:.2rem;color:white;background:#102319d9;padding:.18rem .32rem;font:500 .7rem var(--sans)}
 .no-cover{font:500 .75rem var(--sans);min-width:5rem;text-align:center}
-.large-image{background:#eee9dd}
-.large-image img{object-fit:contain}
 html:not(:lang(zh)) .product-en{display:none}
 @media(max-width:950px){
  .wish-row{flex-wrap:wrap}
