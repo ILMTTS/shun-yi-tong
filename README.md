@@ -82,4 +82,12 @@ PowerShell
     node shunyi-source/package.mjs
     node shunyi-source/offline.mjs
 
-繁體使用 Noto Serif TC，簡體使用 Noto Serif SC。ZIP 及編輯器匯出版採用固定字重以縮小檔案。兩款中文字型及 Cinzel 的授權存於 docs/assets/fonts。新字若超出字型子集，網站會使用後備中文字型。
+繁體使用 Noto Serif TC，網站、ZIP 及編輯器匯出檔均保留可變字重。簡體使用 Noto Serif SC，ZIP 及編輯器匯出檔採用固定字重。兩款中文字型及 Cinzel 的授權存於 docs/assets/fonts。
+
+更新商品或文案並建置後，可用已安裝 fonttools 和 brotli 的 Python 環境檢查繁體缺字。
+
+    python shunyi-source/fonts.py --site docs --check
+
+如有缺字，將 Noto Serif TC 可變字型原檔存放在本機的 shunyi-source/NotoSerifTC-VF.ttf，執行下列指令重新產生字型。請同步更新 render.mjs 的繁體字型及 site.css 版本號，並將 static/assets/css/site.css 中的 ming.woff2 版本號設為相同數值，再重新建置及匯出。
+
+    python shunyi-source/fonts.py --site docs

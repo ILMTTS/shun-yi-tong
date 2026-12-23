@@ -36,9 +36,8 @@ for(const [name,digest] of Object.entries(originals)){
   if(publish[key]&&createHash('sha256').update(publish[key]).digest('hex')===digest)
     publish[key]=read(join(src,'export-photos',name));
 }
-// Use the compact font subsets only when the source files match.
+// Preserve the variable Traditional Chinese font and its full glyph coverage in both exports.
 const variableFonts={
-  'ming.woff2':'7932ec681d191142088056480d61d388b066defe74cfb43c68c38edefebce80c',
   'ming-sc.woff2':'d6b15cfcac256b0841f282bac844210d7f77332f9e90c1228fc07be78a2cd4d2'
 };
 for(const [name,digest] of Object.entries(variableFonts)){
