@@ -71,7 +71,7 @@ function header(active){
  </div></header>
  <noscript><nav class="simple-nav">${map(navigation,([href,title])=>shopLink(active,href,title))}<a href="/contact/">聯絡我們</a></nav></noscript>`;
 }
-const clipTrigger=(text='觀看短片')=>`<button class="play-film interactive" type="button" data-open="film" aria-haspopup="dialog"><span class="play-ring">${I('play')}</span><span>${text}</span></button>`;
+const clipTrigger=text=>`<button class="play-film interactive" type="button" data-open="film" aria-haspopup="dialog"><span class="play-ring">${I('play')}</span><span>${text}</span></button>`;
 const sideContact=()=>`<div class="contact-card">
  <p class="contact-number"><span class="micro" lang="en">WhatsApp</span><strong>${txt(B.phoneLabel)}</strong></p>
  ${contactButton(undefined,'開啟 WhatsApp')}
@@ -133,7 +133,7 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=513" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=513">
+ <link rel="stylesheet" href="/assets/css/site.css?v=${home||path==='/collection/'?514:513}">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=14">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
  <script src="/assets/scripts/english.js?v=512" defer></script>
@@ -204,21 +204,20 @@ const heroSlide=(slide,i)=>{
  <div class="hero-copy"><p class="hero-sign"><i></i><span>${txt(slide.series)}</span><span lang="en">${txt(slide.english)}</span></p>
  <${handle} class="hero-title"><span>${txt(slide.headline[0])}</span><span>${txt(slide.headline[1])}${stamp}</span></${handle}>
  <p class="hero-desc">${txt(slide.line)}</p>
- <div class="hero-ctas">${button(slide.to==='/collection/'?'#catalog':slide.to,slide.cta,'btn-gold')}${slide.play?clipTrigger():''}</div></div>
+ <div class="hero-ctas">${button(slide.to==='/collection/'?'#catalog':slide.to,slide.cta,'btn-gold')}</div></div>
  </div></article>`;
 }
 const carousel=H.length===1?`<section class="hero" aria-label="順願閣精選系列">${heroSlide(H[0],0)}</section>`:`<section class="hero" data-interval="5000" aria-label="順願閣精選系列" aria-describedby="hero-instructions" aria-roledescription="輪播" aria-keyshortcuts="ArrowLeft ArrowRight Space" tabindex="0">
  ${map(H,heroSlide)}
  <p class="sr" id="hero-instructions">拖曳主圖或用左右方向鍵切換系列。輕觸主圖或按空白鍵可暫停或繼續輪播。</p>
  <p class="sr" aria-live="polite" id="slide-status"></p></section>`;
-const entrances=`<nav class="entrances" aria-label="首頁分區">
- <div class="entrance-inner shell">
- <a href="#catalog">${I('bracelet')}<span><strong>產品系列</strong><small>${C.map(c=>txt(c.name)).join('　·　')}</small></span>${I('down')}</a>
- <a href="#rituals">${I('censer')}<span><strong>祈福服務</strong><small>${S.map(s=>txt(s.name)).join('　·　')}</small></span>${I('down')}</a>
- </div></nav>`;
 const faithNote=(message=F.summary)=>`<a class="faith-note" href="${faithPath}">${constellation}<span>${txt(message)}</span>${I('next')}</a>`;
-const seriesTiles=`<nav class="collection-choices" aria-label="選擇系列">${map(C,c=>`<a href="${catUrl(c)}" data-series="${c.id}" data-series-name="${txt(c.name)}" class="series-choice"><span class="choice-mark">${I(({bracelet:'bracelet',chips:'sun',cord:'bond'})[c.id])}</span>
- <span class="choice-name">${txt(c.name)}</span><small translate="no">${P.filter(p=>p.category===c.id).length}</small>${I('next')}</a>`)}</nav>`;
+const seriesTiles=`<nav class="collection-choices" aria-label="選擇系列">${map(C,c=>`
+ <a href="${catUrl(c)}" data-series="${c.id}" data-series-name="${txt(c.name)}" class="series-choice">
+  <span class="choice-art"><img src="/assets/media/${c.image}.webp" width="1100" height="660" alt="" loading="lazy" decoding="async"></span>
+  <span class="choice-caption"><span class="choice-name">${txt(c.name)}</span><small>${P.filter(p=>p.category===c.id).length} 款</small></span>
+  ${arr}
+ </a>`)}</nav>`;
 const byFeatured=(a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured));
 const allPieces=[...P].sort(byFeatured);
 function catalogueResults(list,collapsed=false){
@@ -273,7 +272,7 @@ const practiceNote=`<section class="shell practice-note" id="${kindness.id}" ari
  <div>${tag('Everyday Kindness')}<h2 id="practice-title">${txt(kindness.name)}</h2></div>
  <div>${map(kindness.text,t=>`<p class="prose">${txt(t)}</p>`)}</div></section>`;
 const homeQuestions=`<section class="shell section faq-home"><div>${secTitle('First Visit','初次結緣') }${textLink('/guide/','閱讀結緣指南')}</div>${faq(['blessing-and-ritual','karma-and-kindness',showcase?'layering':'orders','size','amulet','safety'].map(id=>get(G,id)).filter(Boolean))}</section>`;
-page('/','','/',carousel+entrances+categoryTiles+homeExamples+homeServices+homeStory+homeQuestions+contactStrip(),{film:true,home:true,json:{'@type':'Organization',name:B.name,alternateName:B.english,telephone:'+'+B.whatsapp,description:siteDescription,...(base?{url:base+'/'}:{})}});
+page('/','','/',carousel+categoryTiles+homeExamples+homeServices+homeStory+homeQuestions+contactStrip(),{film:true,home:true,json:{'@type':'Organization',name:B.name,alternateName:B.english,telephone:'+'+B.whatsapp,description:siteDescription,...(base?{url:base+'/'}:{})}});
 const categoryTabs=(cur)=>`<nav class="tabs" aria-label="選物種類">
  ${shopLink(cur,'/collection/','產品總覽') }${map(C,c=>shopLink(cur,catUrl(c),txt(c.name)))}</nav>`;
 for(const c of [null,...C]){
