@@ -2,6 +2,7 @@ window.shunyiEnglish = {
   "驅邪服務": "Protection Rituals",
   "*10% 撥作派飯、捐米及流浪動物糧": "*10% goes towards distributing meals, donating rice and feeding stray animals.",
   "（按此查看合作機構）": "(View partner organisations)",
+  "合作機構": "Partner organisations",
   "合作機構名單將於確認後公布。": "We’ll list our partner organisations here once confirmed.",
   "順願閣你好，我想了解以下選物的結緣價、實物相及供應情況。": "Hello Shun Yuen Kok, could you send prices, photos and availability for the following pieces?",
   "謝謝。": "Thank you.",

@@ -100,10 +100,7 @@ const sideContact=()=>`<div class="contact-card">
 const closeBtn=(label='關閉')=>`<button type="button" class="tools close" data-close aria-label="${label}">${I('close')}</button>`;
 const drawer=(id,title,content,cls='')=>`<dialog id="${id}" class="drawer ${cls}" aria-labelledby="${id}-title"><div class="dialog-body"><div class="dialog-title"><h2 id="${id}-title"${id==='menu'?' tabindex="-1" autofocus':''}>${id==='menu'?lotus:''}${title}</h2>${id==='menu'?languageSwitch:''}${closeBtn()}</div>${content}</div></dialog>`;
 const memberGate=prefix=>`<div id="${prefix}-gate" class="cart-gate" hidden><p id="${prefix}-gate-message">請先註冊或登入會員，再加入購物車。</p><div><a id="${prefix}-register" class="btn btn-solid" href="/members/?mode=register">建立會員</a><a id="${prefix}-signin" class="btn btn-border" href="/members/?mode=signin">登入</a></div></div>`;
-const givingNote=`<details class="giving-note">
- <summary>*10% 撥作派飯、捐米及流浪動物糧<span>（按此查看合作機構）</span></summary>
- <p>合作機構名單將於確認後公布。 <a ${waAttrs()}>WhatsApp 查詢</a></p>
-</details>`;
+const givingNote=`<p class="giving-note">*10% 撥作派飯、捐米及流浪動物糧<button type="button" class="interactive" data-open="partners" aria-controls="partners" aria-haspopup="dialog">（按此查看合作機構）</button></p>`;
 const cartDrawer=()=>drawer('cart','購物車',`<div class="cart-content">
  ${memberGate('cart')}
  <p id="cart-status" role="status"></p><ul id="cart-items" class="cart-items"></ul>
@@ -148,6 +145,12 @@ function dialogs(active,path){
  <a class="btn btn-solid" id="bag-wa" ${waAttrs()}>${I('contact')}WhatsApp 查詢清單</a>
  <button class="copy-btn" type="button" data-close>繼續選物</button></div>`}`)}
  ${cartDrawer()}
+ <dialog id="partners" aria-labelledby="partners-title" aria-describedby="partners-status">
+  <div class="dialog-body">
+   <div class="dialog-title"><h2 id="partners-title">合作機構</h2>${closeBtn()}</div>
+   <p id="partners-status">合作機構名單將於確認後公布。</p>
+  </div>
+ </dialog>
 
  <div class="toast" role="status" aria-live="polite"></div>`
 }
@@ -183,12 +186,12 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=548" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=550-borderless">
+ <link rel="stylesheet" href="/assets/css/site.css?v=552-partners">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=16">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=1">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
- <script src="/assets/scripts/english.js?v=549-group" defer></script>
- <script src="/assets/scripts/translations.js?v=549-group" defer></script>
+ <script src="/assets/scripts/english.js?v=552-partners" defer></script>
+ <script src="/assets/scripts/translations.js?v=552-partners" defer></script>
  <script src="/assets/scripts/store-words.js?v=538-photos" defer></script>
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=546-wrist" defer></script>
@@ -196,7 +199,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/fx.js?v=541" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=17-procurement" defer></script>
- <script src="/assets/scripts/site.js?v=549-group" defer></script>
+ <script src="/assets/scripts/site.js?v=552-partners" defer></script>
  <script src="/assets/scripts/cart.js?v=2" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=16" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}

@@ -119,7 +119,8 @@
   function openModal(id) {
     const d=document.getElementById(id);
     if(!d?.showModal || d.open) return;
-    dialogs.forEach(o=>{if(o.open)o.close()});
+    // Keep the checkout underneath the partner list. Closing the cart clears its contact field.
+    if(id!=='partners')dialogs.forEach(o=>{if(o.open)o.close()});
     d.showModal();
     document.body.classList.add('is-modal');
     document.dispatchEvent(new Event('shunyi:dialogchange'));
