@@ -171,7 +171,7 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=530" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=534-email">
+ <link rel="stylesheet" href="/assets/css/site.css?v=535-cards">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=14">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
  <script src="/assets/scripts/english.js?v=530" defer></script>
@@ -225,7 +225,7 @@ function card(p,priority=false){
  <div class="piece-picture">
  <a href="${href}" tabindex="-1" aria-hidden="true">${artwork(p,priority)}</a></div>
  <div class="piece-text"><span class="piece-meta">${txt(c.name)}<i></i>${txt(get(M,p.meaning[0]).name)}</span>
- <h3><a href="${href}" data-full-title="${txt(p.name)}">${txt(listingName(p.name))}</a>${I('out')}</h3>
+ <h3><a href="${href}" data-full-title="${txt(p.name)}">${txt(listingName(p.name))}</a></h3>
  ${priceText(p)}</div>
  </article>`;
 }
