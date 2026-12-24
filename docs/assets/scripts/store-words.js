@@ -84,8 +84,22 @@
       'Ihre erste Bestellung ist versandkostenfrei. Wir prüfen über WhatsApp, ob Sie zum ersten Mal bei uns bestellen.'
     ]
   };
+  const offerPeriod = {
+    en: ['Offer ends', '5 January', ''],
+    'zh-CN': ['优惠期至', '1月5日', '止'],
+    fil: ['Hanggang', 'Enero 5', ''],
+    id: ['Berlaku hingga', '5 Januari', ''],
+    hi: ['', '5 जनवरी', 'तक'],
+    th: ['ถึงวันที่', '5 มกราคม', ''],
+    ja: ['', '1月5日', 'まで'],
+    ko: ['', '1월 5일', '까지'],
+    ms: ['Sah sehingga', '5 Januari', ''],
+    fr: ['Jusqu’au', '5 janvier', ''],
+    de: ['Gültig bis', '5. Januar', '']
+  };
   for (const [code, labels] of Object.entries(christmas)) {
     christmasKeys.forEach((key, i) => { words[code][key] = labels[i]; });
+    [words[code]['優惠期至'], words[code]['1月5日'], words[code]['止']] = offerPeriod[code];
   }
   const contactIntro = {
     en: 'Contact Shun Yuen Kok by email or WhatsApp.',

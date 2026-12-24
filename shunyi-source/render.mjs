@@ -81,14 +81,15 @@ const navigation=[['/','首頁'],...departments,['/examples/','配搭範例'],..
 const languageSwitch='<button type="button" class="tools language-switch interactive" data-language-switch aria-label="選擇語言" aria-haspopup="dialog" aria-controls="languages"><img src="/assets/icons/flag-hk.svg" alt="" width="24" height="18"><span>繁體中文</span></button>';
 const snowflake=`<svg class="snowflake" aria-hidden="true" viewBox="0 0 32 32" width="28" height="28" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1.45">${map([0,60,120,180,240,300],angle=>`<path transform="rotate(${angle} 16 16)" d="M16 1v15m-4-12 4 4 4-4m-7.5 7 3.5 1.8 3.5-1.8"/>`)}</svg>`;
 const offerText='<span class="offer-copy"><strong>精選商品 9 折</strong><i aria-hidden="true"></i><span>首單免運費</span></span>';
-const christmasBanner=path=>`<a class="christmas-banner" href="${path===salePath?'#catalog':salePath}">
- <img class="christmas-script" src="/assets/icons/christmas-lettering.svg" alt="" width="220" height="97">
- <span class="offer-message"><span class="offer-title">聖誕禮遇</span>${offerText}</span>
- <span class="offer-cta"><span>選購優惠</span>${arr}</span>
+const offerPeriod='<span class="offer-period">優惠期至 <time datetime="01-05">1月5日</time> 止</span>';
+const christmasBanner=(path,compact)=>`<a class="christmas-banner" href="${path===salePath?'#catalog':salePath}"${compact?' data-compact':''}>
+ ${compact?'':'<img class="christmas-script" src="/assets/icons/christmas-lettering.svg" alt="" width="220" height="97">'}
+ <span class="offer-message"><span class="offer-title">聖誕禮遇</span>${offerText}${compact?'':offerPeriod}</span>
+ <span class="offer-action">${compact?offerPeriod:''}<span class="offer-cta"><span>選購優惠</span>${arr}</span></span>
 </a>`;
-function header(active,path){
+function header(active,path,compact){
  return `<a class="skip" href="#main">跳至主要內容</a>
- ${christmasIds.size && (active==='/'||active==='/collection/') ? christmasBanner(path) : ''}
+ ${christmasIds.size && (active==='/'||active==='/collection/') ? christmasBanner(path,compact) : ''}
  <header class="mast"><div class="topline shell">
  <button type="button" class="tools menu-open interactive" data-open="menu" aria-label="開啟選單" aria-haspopup="dialog">${I('menu')}</button>
  ${logo(active)}
@@ -201,13 +202,13 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=572-ribbon">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=5">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=574-deadline">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=6">':''}
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
  <script src="/assets/scripts/english.js?v=572-wa" defer></script>
  <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
- <script src="/assets/scripts/store-words.js?v=565-christmas" defer></script>
+ <script src="/assets/scripts/store-words.js?v=574-deadline" defer></script>
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=557-hearts" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>
@@ -220,7 +221,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
 <body class="${home?'home':'inner'} ${kind}" id="top" data-page="${path==='404.html'?'':path}" data-phone="${txt(B.whatsapp)}" data-site-path="${prefix}" data-profile="${showcase?'pages':'template'}">
-${header(active,path)}
+${header(active,path,home||kind==='product-page')}
 <nav class="contact-shortcut" aria-label="快捷聯絡"><a class="contact-link" href="${whatsapp}" aria-label="用 WhatsApp 聯絡${brand}">${I('contact')}</a></nav>
 <main id="main" tabindex="-1">${inner}</main>
 ${footer()}

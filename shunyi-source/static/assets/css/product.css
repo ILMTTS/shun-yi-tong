@@ -1,15 +1,3 @@
-/* Keep the offer accessible without pushing the product below the fold. */
-body.product-page .christmas-banner,html:not(:lang(zh)) .product-page .christmas-banner{
- --spray:clamp(100px,13vw,214px);display:flex;min-height:42px;padding:.55rem 12%;gap:1.5rem;
- background:#782334;font-size:.84rem;letter-spacing:.08em;text-shadow:none
-}
-.product-page .christmas-script,.product-page .offer-title::before,.product-page .offer-title::after{display:none}
-.product-page .christmas-banner::before{opacity:.22}
-.product-page .offer-message,.product-page .offer-copy{display:flex;flex-direction:row;align-items:center;gap:.9rem}
-.product-page .offer-title,.product-page .offer-copy,.product-page .offer-cta{font-size:.84rem;font-weight:500}
-.product-page .offer-copy i{width:3px;height:3px}
-.product-page .offer-cta{gap:.35rem;border:0}
-.product-page .offer-cta .arrowline{width:20px}
 .product-page .mast{border-bottom:1px solid #e9e4de;background:#fffffff7}
 .product-page{background:#fff;--edge:clamp(1rem,3.5vw,4rem)}
 .product-page .contact-shortcut{display:none}
@@ -103,12 +91,6 @@ html:not(.js) .prod-buy .btn{grid-column:1/-1}
  :root{--bar-space:calc(5rem + env(safe-area-inset-bottom,0px))}
  .product-page{--edge:clamp(14px,4vw,26px)}
 
- body.product-page .christmas-banner,html:not(:lang(zh)) .product-page .christmas-banner{min-height:35px;--spray:clamp(62px,15vw,110px);padding:.45rem 9%;gap:.5rem}
- .product-page .offer-title,.product-page .offer-copy{font-size:.76rem;letter-spacing:.035em}
- .product-page .offer-copy,.product-page .offer-message{gap:.55rem}
- .product-page .offer-cta,html:not(:lang(zh)) .product-page .offer-title{display:none}
- html:not(:lang(zh)) .product-page .offer-copy{display:grid;gap:.05rem;line-height:1.4}
- html:not(:lang(zh)) body.product-page .christmas-banner{padding-inline:10%}
  .product-shell.shell{padding:0 0 3.25rem;max-width:680px;gap:clamp(18px,5.8vw,28px);grid-template-columns:minmax(0,1fr)}
  .gallery{--photo-height:min(100vw,47vh,600px);position:relative;top:auto}
  @supports (height:1svh){.gallery{--photo-height:min(100vw,47svh,600px)}}

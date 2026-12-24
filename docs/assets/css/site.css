@@ -1560,6 +1560,9 @@ html:not(:lang(zh)) .product-en{display:none}
 .christmas-script{width:clamp(162px,14.5vw,220px);height:auto;filter:drop-shadow(0 2px 2px #7610208c);flex:none}
 .offer-title,.offer-cta,.offer-copy,.sale-heading,.sale-heading h1{display:flex;align-items:center;justify-content:center}
 .offer-message{display:grid;gap:.28rem}
+.offer-period{color:#ffebc0;font-size:.9rem;font-weight:500;letter-spacing:.04em;white-space:nowrap}
+.offer-period time{color:#fff3cd;font-weight:750}
+.offer-action{display:flex;align-items:center;gap:1.5rem}
 .offer-title{color:#ffe8aa;font-size:1.07rem;letter-spacing:.22em;gap:.85rem}
 .offer-title::before,.offer-title::after{content:"";height:1px;width:2.3rem;background:linear-gradient(90deg,transparent,#ffd495)}
 .offer-title::after{transform:rotate(180deg)}
@@ -1608,7 +1611,7 @@ html:not(:lang(zh)) .offer-title{font-size:.95rem;letter-spacing:.04em}
 html:not(:lang(zh)) .offer-copy{font-size:1.03rem;gap:.7rem;text-wrap:balance}
 @media(max-width:1150px){
  .christmas-banner{padding-inline:19%;gap:1.7rem}
- .offer-cta{display:none}
+ .christmas-banner:not([data-compact]) .offer-action{display:none}
  .offer-copy{font-size:1.12rem}
  html:not(:lang(zh)) .offer-copy{display:grid;gap:0;font-size:.92rem}
  html:not(:lang(zh)) .offer-copy i{display:none}
@@ -1619,7 +1622,9 @@ html:not(:lang(zh)) .offer-copy{font-size:1.03rem;gap:.7rem;text-wrap:balance}
   --spray:clamp(125px,33vw,210px);min-height:134px;padding:.6rem 12% .85rem
  }
  .christmas-script{width:clamp(129px,35vw,151px)}
- .offer-message{display:flex;flex-direction:column-reverse;align-items:center;gap:.18rem}
+ .offer-message{display:flex;flex-direction:column;align-items:center;gap:.18rem}
+ .offer-title{order:1}
+ .offer-period{font-size:.8rem}
  .offer-copy{font-size:clamp(.95rem,4.25vw,1.13rem);gap:.68rem;letter-spacing:.05em}
  .offer-title,html:not(:lang(zh)) .offer-title{font-size:.78rem;letter-spacing:.125em;gap:.55rem}
  .offer-title::before{display:none}
@@ -1628,6 +1633,36 @@ html:not(:lang(zh)) .offer-copy{font-size:1.03rem;gap:.7rem;text-wrap:balance}
  .christmas-banner::before{background-size:420px 126px;mask-image:linear-gradient(90deg,#000,#0002 22%,#0001 78%,#000)}
  html:not(:lang(zh)) .offer-copy{font-size:.84rem;line-height:1.35}
  html:not(:lang(zh)) .offer-title{letter-spacing:.02em}
+}
+/* The home and product pages share a slim announcement above the masthead. */
+.christmas-banner[data-compact],html:not(:lang(zh)) .christmas-banner[data-compact]{
+ --spray:clamp(100px,13vw,214px);display:flex;flex-wrap:wrap;min-height:42px;padding:.55rem 12%;gap:.15rem 1.4rem;
+ background:#782334;font-size:.84rem;letter-spacing:.08em;text-shadow:none
+}
+[data-compact] .offer-title::before,[data-compact] .offer-title::after{display:none}
+.christmas-banner[data-compact]::before{opacity:.22}
+[data-compact] .offer-message,[data-compact] .offer-copy{display:flex;flex-direction:row;align-items:center;gap:.9rem}
+.christmas-banner[data-compact] :is(.offer-title,.offer-copy,.offer-cta,.offer-period){
+ font-size:inherit;font-weight:500;letter-spacing:inherit;order:0
+}
+[data-compact] .offer-copy i{width:3px;height:3px}
+[data-compact] .offer-cta{gap:.35rem;border:0;padding:0}
+[data-compact] .offer-cta .arrowline{width:20px}
+html:not(:lang(zh)) .christmas-banner[data-compact]{letter-spacing:0}
+@media(max-width:790px){
+ .christmas-banner[data-compact],html:not(:lang(zh)) .christmas-banner[data-compact]{
+  --spray:clamp(54px,14vw,110px);min-height:35px;padding:.4rem 9%;gap:.08rem 1rem;font-size:.78rem;letter-spacing:.035em
+ }
+ [data-compact] .offer-copy,[data-compact] .offer-message{gap:.55rem}
+ [data-compact] .offer-action{gap:1rem}
+ html:not(:lang(zh)) [data-compact] .offer-title{display:none}
+ html:not(:lang(zh)) [data-compact] .offer-copy{display:grid;gap:0;line-height:1.35}
+}
+@media(max-width:620px){
+ .christmas-banner[data-compact]{flex-direction:column}
+}
+@media(max-width:380px){
+ html:not(:lang(zh)) [data-compact] .offer-cta{display:none}
 }
 @media(max-width:700px){
  .sale-heading{margin:.2rem 0 1.25rem}
