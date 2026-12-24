@@ -46,7 +46,7 @@ test('only the Christmas landing page uses the full banner',()=>{
   }
 });
 
-test('all variants use 90% of the posted HKD price for sale products only',()=>{
+test('all sale variants round 90% of the posted HKD price to whole dollars',()=>{
   for(const p of products){
     const row=index.get(p.id),sale=selected.has(p.id);
     assert.equal(Boolean(row.sale),sale,p.id);
@@ -56,12 +56,19 @@ test('all variants use 90% of the posted HKD price for sale products only',()=>{
     assert.equal(price.includes('data-sale'),sale,p.id);
     assert.equal(price.includes('<del '),sale,p.id);
     const original=v=>Math.round(v/(p.currency==='TWD'?4.2233:1));
-    const expected=v=>original(v)*(sale?9:10);
-    assert.equal(price.match(/>HKD\u00a0([^<]+)/)[1],(expected(p.low)/10).toLocaleString('en-HK'),p.id);
+    const expected=v=>sale?Math.round(original(v)*.9):original(v);
+    assert.equal(price.match(/>HKD\u00a0([^<]+)/)[1],expected(p.low).toLocaleString('en-HK'),p.id);
     for(const v of row.variants){
-      const tenths=fx.unitTenths(v.price,row.currency,row.sale);
-      assert.equal(tenths,expected(v.price),p.id);
-      assert.equal(fx.format(tenths/10),'HKD\u00a0'+(expected(v.price)/10).toLocaleString('en-HK'),p.id);
+      const amount=fx.unitPrice(v.price,row.currency,row.sale);
+      assert.equal(amount,expected(v.price),p.id);
+      assert.equal(fx.format(amount),'HKD\u00a0'+expected(v.price).toLocaleString('en-HK'),p.id);
     }
   }
+});
+
+test('sale rounding works on both sides of the half-dollar boundary',()=>{
+  assert.equal(fx.unitPrice(106,'HKD',true),95);
+  assert.equal(fx.unitPrice(105,'HKD',true),95);
+  assert.equal(fx.unitPrice(104,'HKD',true),94);
+  assert.equal(fx.unitPrice(106,'HKD'),106);
 });

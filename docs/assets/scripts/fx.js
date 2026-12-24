@@ -42,18 +42,16 @@
   const formatters = new Map();
   function decimal(value, code) {
     const tag = code==='HKD'?'en-HK':document.documentElement.lang||'zh-HK';
-    const digits=code==='HKD'?1:0;
-    const key=tag+':'+digits;
-    if (!formatters.has(key)) formatters.set(key,new Intl.NumberFormat(tag,{maximumFractionDigits:digits}));
-    return formatters.get(key).format(value);
+    if (!formatters.has(tag)) formatters.set(tag,new Intl.NumberFormat(tag,{maximumFractionDigits:0}));
+    return formatters.get(tag).format(value);
   }
   function hkd(value, currency='HKD') {
     return Number(value) / quote.rates[currency];
   }
-  // Apply the offer to the displayed whole-dollar HKD price. Work in tenths
-  // of a dollar until the final display, including when adding multiple rows.
-  function unitTenths(value,currency,sale=false) {
-    return Math.round(hkd(value,currency))*(sale?9:10);
+  // Apply the offer to the displayed HKD price and round each unit before totaling.
+  function unitPrice(value,currency,sale=false) {
+    const original=Math.round(hkd(value,currency));
+    return sale?Math.round(original*9/10):original;
   }
   function format(low, upper, currency='HKD') {
     const foreign = localCurrency();
@@ -70,7 +68,7 @@
   function update(el) {
     const {money,upper,currency}=el.dataset;
     const sale=el.hasAttribute('data-sale');
-    const price=n=>unitTenths(n,currency,sale)/10;
+    const price=n=>unitPrice(n,currency,sale);
     const value = format(price(money),upper?price(upper):null);
     if (el.textContent!==value) el.textContent=value;
   }
@@ -125,7 +123,7 @@
     })().finally(()=>{inFlight=null;});
     return inFlight;
   }
-  window.ShopFX = {render,format,hkd,unitTenths,refresh};
+  window.ShopFX = {render,format,hkd,unitPrice,refresh};
   const start = () => {
     const poll = () => {
       if (!document.hidden && document.querySelector(selector)) refresh();

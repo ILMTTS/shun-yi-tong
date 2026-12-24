@@ -41,12 +41,12 @@
   }
 
   const key = ({id,variant}) => id+':'+variant;
-  const lineTenths = row => fx.unitTenths(row.option.price,row.product.currency,row.product.sale)*row.quantity;
-  const subtotal = () => currentRows.reduce((sum,row) => row.option ? sum+lineTenths(row) : sum,0)/10;
+  const linePrice = row => fx.unitPrice(row.option.price,row.product.currency,row.product.sale)*row.quantity;
+  const subtotal = () => currentRows.reduce((sum,row) => row.option ? sum+linePrice(row) : sum,0);
   function prices() {
     if (!dialog.open) return;
     for (const [i,row] of currentRows.entries()) {
-      list.children[i].querySelector('.cart-row-price').textContent = row.option ? fx.format(lineTenths(row)/10) : '';
+      list.children[i].querySelector('.cart-row-price').textContent = row.option ? fx.format(linePrice(row)) : '';
     }
     byId('cart-amount').textContent = fx.format(subtotal());
   }
@@ -200,7 +200,7 @@
       return reject('請輸入有效的聯絡電話。');
     }
     const lines = currentRows.map(row => row.id.toUpperCase()+(row.option.title?' / '+row.option.title:'')+
-      ' × '+row.quantity+(row.product.sale?'（聖誕 9 折）':'')+' HKD '+lineTenths(row)/10);
+      ' × '+row.quantity+(row.product.sale?'（聖誕 9 折）':'')+' HKD '+linePrice(row));
     const message = ['你好，我想確認這張訂單。',...lines,'商品小計（參考） HKD '+subtotal(),
       '首單免運費，請幫我核對是否首次訂購。',
       (isEmail?'聯絡電郵 ':'聯絡電話 ')+value].join('\n');

@@ -291,7 +291,7 @@
   const searchPrice=$('#search-price');
   function withinBudget(range,price,currency,sale) {
     const [min,max]=range.split(':');
-    const value=window.ShopFX.unitTenths(price,currency,sale)/10;
+    const value=window.ShopFX.unitPrice(price,currency,sale);
     return value>=Number(min) && (!max || value<Number(max)+1);
   }
   const scopePaths = {products:'/products/',services:'/services/',faith:'/tianpeng/',examples:'/examples/',guides:'/guide/'};

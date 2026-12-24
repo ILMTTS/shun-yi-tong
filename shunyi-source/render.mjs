@@ -212,11 +212,11 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=557-hearts" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>
- <script src="/assets/scripts/fx.js?v=567-hkd" defer></script>
+ <script src="/assets/scripts/fx.js?v=576-price" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=17-procurement" defer></script>
- <script src="/assets/scripts/site.js?v=573-slide" defer></script>
- <script src="/assets/scripts/cart.js?v=572-wa" defer></script>
+ <script src="/assets/scripts/site.js?v=576-price" defer></script>
+ <script src="/assets/scripts/cart.js?v=576-price" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=16" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
@@ -256,7 +256,7 @@ function priceText(p,amount=p.low,live=false,placement='detail') {
  if(!['TWD','HKD'].includes(p.currency)||!Number.isFinite(amount)||amount<0)throw Error('Invalid price '+p.id);
  const sale=onSale(p), original=Math.round(amount/(p.currency==='TWD'?4.2233:1));
  const money=`translate="no" data-money="${amount}" data-currency="${p.currency}"`;
- const current=sale?original*9/10:original;
+ const current=sale?Math.round(original*9/10):original;
  const previous=sale&&placement!=='button'?`<del ${money}>HKD ${original.toLocaleString('en-HK')}</del>`:'';
  return `<span class="price"${live?' aria-live="polite" aria-atomic="true"':''}><span ${money}${sale?' data-sale':''}>HKD ${current.toLocaleString('en-HK')}</span>${previous}${sale&&placement==='detail'?saleBadge:''}</span>`;
 }
