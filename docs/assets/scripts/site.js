@@ -96,7 +96,7 @@
   });
   async function loadIndex() {
     if (indexData) return indexData;
-    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=547-rituals'))
+    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=549-group'))
       .then(r=>{ if(!r.ok)throw Error('Unavailable');return r.json() })
       .then(records=>{
         indexData=records;
@@ -123,7 +123,11 @@
     d.showModal();
     document.body.classList.add('is-modal');
     document.dispatchEvent(new Event('shunyi:dialogchange'));
-    if(id==='menu') track('menu',title);
+    if(id==='menu'){
+      const group=$('.ritual-group',d);
+      if(group)group.open=false;
+      track('menu',title);
+    }
     if(id==='search') {track('search','');form.focus({preventScroll:true});renderSearch()}
     if(id==='bag') {
       track('collection',saved.size+' 款', '/members/');
@@ -327,7 +331,16 @@
       const group=create('section','search-section');
       const head=create('h3','results-group',label);
       head.append(create('span','',String(items.length)));
-      group.append(head,...items.map(r=>result(r)));
+      group.append(head);
+      // Leave explicit search hits directly accessible. Fold the browsing list.
+      const protection=words.length?[]:items.filter(r=>r.group==='protection');
+      if(protection.length){
+        const details=create('details','ritual-group');
+        const summary=create('summary');
+        summary.append(create('span','','驅邪服務'));
+        details.append(summary,...protection.map(r=>result(r)));
+        group.append(...items.filter(r=>r.group!=='protection').map(r=>result(r)),details);
+      }else group.append(...items.map(r=>result(r)));
       content.append(group);
     }
     box.replaceChildren(content);

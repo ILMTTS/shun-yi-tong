@@ -1,4 +1,5 @@
 window.shunyiEnglish = {
+  "驅邪服務": "Protection Rituals",
   "*10% 撥作派飯、捐米及流浪動物糧": "*10% goes towards distributing meals, donating rice and feeding stray animals.",
   "（按此查看合作機構）": "(View partner organisations)",
   "合作機構名單將於確認後公布。": "We’ll list our partner organisations here once confirmed.",

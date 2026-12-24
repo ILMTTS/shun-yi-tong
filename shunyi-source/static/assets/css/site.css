@@ -529,7 +529,7 @@ html:lang(en) .ritual-text>.kicker{display:none}
 .ritual-text li{display:flex;gap:.41rem}
 .ritual-text li::before{padding-top:.21rem;min-width:1.58rem}
 .ritual-note{padding:1rem 1.18rem;background:#ece3d4;border-left:2px solid #ae8a57;font:450 .87rem/1.8 var(--sans);color:#554027;margin:1.5rem 0}
-.other-services>div:nth-child(2){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem}
+.other-services .ritual-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem}
 @media(min-width:791px) and (max-width:1120px){
  .other-services a{flex-wrap:wrap;align-content:start}
  .other-services a .arrowline{display:none}
@@ -792,7 +792,7 @@ html:not(:lang(zh)) .giving-note>summary span{margin-inline-start:.28em}
  .about-lead img{aspect-ratio:1.23}
  .ritual-portrait img{object-position:50% 48%}
  .ritual-text{padding-top:0}
- .other-services>div:nth-child(2){grid-template-columns:1fr}
+ .other-services .ritual-links{grid-template-columns:1fr}
  .other-services a{padding:1rem}
  .other-services .section-title{margin-bottom:1.4rem}
  .filters{gap:.32rem}
@@ -971,6 +971,59 @@ html:not(:lang(zh)) .giving-note>summary span{margin-inline-start:.28em}
  .home .service-menu .service-with-hint{grid-template-columns:1.44rem minmax(0,1fr) 1.84rem}
 }
 
+/* Protection rituals share a native disclosure in each directory. */
+.ritual-group{min-width:0}
+.ritual-group>summary{display:flex;align-items:center;gap:.75rem;min-height:48px;list-style:none;cursor:pointer;font-weight:600;letter-spacing:.07em;line-height:1.5;color:var(--pine);overflow-wrap:anywhere}
+.ritual-group>summary::-webkit-details-marker{display:none}
+.ritual-group>summary:focus-visible{outline-offset:-2px}
+.ritual-group>summary .ico{width:1.35rem;height:1.35rem;flex:none;color:var(--honey)}
+.ritual-group>summary .disclosure-icon{position:relative;flex:none;margin-left:auto;width:1.16rem;height:1.16rem;color:var(--honey)}
+.ritual-group>summary .disclosure-icon::before,.ritual-group>summary .disclosure-icon::after{content:"";position:absolute;inset:50% 12% auto;height:1px;background:currentColor}
+.ritual-group>summary .disclosure-icon::after{transform:rotate(90deg)}
+.ritual-group[open]>summary .disclosure-icon::after{display:none}
+.ritual-group>summary:is(:hover,:focus-visible){color:var(--honey)}
+.mobile-nav>.ritual-group{border-top:1px solid #d8c8aa;padding-block:.18rem}
+.mobile-nav>.ritual-group>summary{min-height:clamp(48px,5.9dvh,56px);font-size:1.14rem;letter-spacing:.105em;gap:.9rem}
+.mobile-nav>.ritual-group .menu-sub{margin-bottom:.32rem;padding-left:.6rem;border-left:1px solid #d8c8aa}
+.mobile-nav>.ritual-group .menu-sub a{gap:.55rem;padding-block:.53rem}
+.dark .ritual-group>summary,.foot .ritual-group>summary{color:inherit}
+.dark .ritual-group>summary :is(.ico,.disclosure-icon),.foot .ritual-group>summary :is(.ico,.disclosure-icon){color:#e4c695}
+.dark .ritual-group>summary:is(:hover,:focus-visible),.foot .ritual-group>summary:is(:hover,:focus-visible){color:#f2cf91;outline-color:#e4c695}
+.service-menu .ritual-group{border-block:1px solid #ba9e7556}
+.service-menu .ritual-group>summary{min-height:72px;padding:.88rem .2rem;font-size:clamp(1.05rem,1.37vw,1.4rem);letter-spacing:.12em;gap:.62rem}
+.service-menu .ritual-group>summary .ico:first-child{width:2.15rem;height:24px;padding-right:.65rem}
+.service-menu .ritual-group>summary .disclosure-icon{margin-right:.38rem}
+.service-menu .ritual-group a:last-child{border-bottom:0}
+.foot .ritual-group>summary{font-size:.93rem;min-height:2.25rem;font-weight:520;gap:.32rem;letter-spacing:.02em;justify-content:flex-start}
+.foot .ritual-group>summary .ico:first-child{display:none}
+.foot .ritual-group>summary .disclosure-icon{margin:0;width:1rem}
+.foot .ritual-group[open]{padding-bottom:.3rem}
+.foot .ritual-group a{padding-left:.5rem;border-left:1px solid #ba9e7577}
+:is(.ritual-index,.other-services,#ritual-scenes) .ritual-group{margin-top:clamp(1.15rem,2.4vw,2rem)}
+:is(.ritual-index,.other-services,#ritual-scenes) .ritual-group>summary{padding:.95rem clamp(1rem,2vw,1.8rem);min-height:64px;background:#f1ede0;border:1px solid #d9cca9;font-size:clamp(1.15rem,1.55vw,1.45rem);letter-spacing:.09em}
+:is(.ritual-index,.other-services,#ritual-scenes) .ritual-group[open]>summary{margin-bottom:1.18rem}
+.ritual-tabs .ritual-group{flex-basis:100%;grid-column:1/-1;border-top:1px solid #bba57664}
+.ritual-tabs .ritual-group>summary{padding-inline:.55rem;gap:.55rem;font-size:.95rem}
+.ritual-tabs .ritual-group a{display:inline-block;width:33.33%;vertical-align:middle}
+html:not(:lang(zh)) .ritual-tabs .ritual-group a{height:auto;width:100%}
+.search-section .ritual-group>summary{border-bottom:1px solid var(--border);font-size:1rem}
+.search-section .ritual-group>summary::after{content:"+";margin-left:auto;font:400 1.4rem/1 var(--sans);color:var(--honey)}
+.search-section .ritual-group[open]>summary::after{content:"−"}
+@media(min-width:1121px){
+ .ritual-index .ritual-group .ritual-card{flex-basis:calc((100% - 2 * var(--space)) / 3)}
+}
+@media(min-width:791px){
+ .other-services .ritual-links:has(a:nth-child(4)),.other-services .ritual-group .ritual-links:has(a:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:940px){
+ .service-menu .ritual-group>summary{min-height:66px;padding-inline:0;gap:.55rem}
+ .service-menu .ritual-group>summary .ico:first-child{width:1.64rem;height:21px;padding-right:.34rem}
+}
+@media(max-width:620px){
+ .foot .ritual-group>summary{font-size:.85rem;gap:.18rem}
+ .service-menu .ritual-group>summary{gap:.38rem}
+}
+
 .guide-layout .fold .text-link{margin-top:.82rem}
 @media(max-width:790px){
  .guide-nav{align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1058,7 +1111,7 @@ html:not(:lang(zh)) .giving-note>summary span{margin-inline-start:.28em}
 html:not(:lang(zh)) .ritual-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;gap:.3rem}
 html:not(:lang(zh)) .ritual-tabs a{align-content:center;height:100%;letter-spacing:.01em;line-height:1.4}
 .ritual-tabs a[aria-current]{background:#dfbd8014;box-shadow:inset 0 0 0 1px #dfbd8077}
-html:not(:lang(zh)) .ritual-tabs a:last-child:nth-child(odd){grid-column:1/-1}
+
 .ritual-connection{margin:.8rem 0 0;text-wrap:pretty}
 .ritual-connection a{font-size:.89rem}
 @media(max-width:960px){

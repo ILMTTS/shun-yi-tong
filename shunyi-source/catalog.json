@@ -26995,7 +26995,7 @@
         "用一句話說出心願，毋須透露私隱。",
         "如希望安靜祈願，可先詢問無煙的方式。"
       ],
-      "menuSummary": true
+      "group": "protection"
     },
     {
       "id": "space-protection",
@@ -27035,7 +27035,7 @@
         "與家人或店員商量合適的時間。",
         "確認場地對燃香、明火及煙霧的限制。"
       ],
-      "menuSummary": true
+      "group": "protection"
     },
     {
       "id": "calming-ritual",
@@ -27075,7 +27075,7 @@
         "毋須重述受驚經過，說出心願即可。",
         "如對聲音或香氣敏感，可先說明。"
       ],
-      "menuSummary": true
+      "group": "protection"
     }
   ],
   "guides": [
