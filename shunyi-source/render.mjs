@@ -187,7 +187,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=548" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=562-lookbook">
+ <link rel="stylesheet" href="/assets/css/site.css?v=563-three">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
@@ -325,7 +325,7 @@ const byCover=(a,b)=>Number(hasCover(b))-Number(hasCover(a));
 const byFeatured=(a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured));
 const allPieces=[...P].sort((a,b)=>byCover(a,b)||byFeatured(a,b));
 const categoryPicks=C.map(c=>allPieces.find(p=>p.category===c.id)).filter(Boolean);
-const productsPerRow=4;
+const productsPerRow=3;
 const homePicks=[...new Set([...categoryPicks,...allPieces])].sort(byCover).slice(0,productsPerRow);
 const seriesFilter=`<select id="catalog-series" aria-label="分類"><option value="">所有分類</option>${map(C,c=>`<option value="${c.id}">${txt(c.name)}</option>`)}</select>`;
 function catalogueResults(list,overview){
