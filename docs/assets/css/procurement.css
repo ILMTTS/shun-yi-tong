@@ -1,11 +1,11 @@
-.supply-panel{min-width:0;margin:1.3rem 0;padding:clamp(1rem,2.5vw,1.8rem);border:1px solid var(--border);border-top:3px solid var(--mark);background:var(--paper);color:var(--ink);font:400 .94rem/1.62 var(--sans);overflow-wrap:anywhere}
+.supply-panel{min-width:0;margin:1.3rem 0;padding:clamp(1rem,2.5vw,1.8rem);background:var(--paper);color:var(--ink);font:400 .94rem/1.62 var(--sans);overflow-wrap:anywhere}
 .supply-panel .supply-head,.supply-actions,.supply-shop{display:flex;align-items:center;gap:.4rem 1rem;flex-wrap:wrap}
 .supply-panel .supply-head{gap:.45rem .8rem}
 .supply-head h2{font:600 1.34rem/1.5 var(--serif);letter-spacing:.08em}
 .supply-code,.supply-count,.supply-shop{font-size:.83rem;font-weight:600;color:var(--honey)}
 .supply-panel .supply-search{margin-left:auto;min-width:0;flex:0 1 21rem;background:white;color:var(--ink);border:1px solid #ad9e87;padding:.64rem .85rem;font:1rem/1.45 var(--sans)}
-.supply-panel .supply-results{margin-top:1rem;border-top:1px solid var(--border)}
-.supply-row{border-bottom:1px solid var(--border)}
+.supply-panel .supply-results{margin-top:1rem}
+.supply-row+.supply-row{border-top:1px solid #ad8a5733}
 .supply-row>summary{display:grid;grid-template-columns:5.8rem minmax(10rem,1fr) minmax(0,1.5fr) auto;align-items:center;gap:.25rem 1rem;cursor:pointer;padding:.9rem 0;list-style:none}
 .supply-row>summary::-webkit-details-marker{display:none}
 .supply-row>summary::after{content:"+";grid-area:1/4;color:var(--honey);font:1.25rem/1 var(--sans)}
@@ -19,7 +19,6 @@
 .supply-group h3{display:flex;gap:.65rem;align-items:center;padding:.46rem .75rem;background:#f3efe6;font:600 1rem/1.5 var(--sans)}
 .supply-group h3 span{font-size:.78rem;color:var(--honey);border-right:1px solid #c7b593;padding-right:.65rem;flex:none}
 .supply-offer{padding:.88rem 0 .72rem}
-.supply-offer+.supply-offer{border-top:1px dashed var(--border)}
 .supply-shop{color:var(--pine);gap:.3rem .7rem}
 .supply-shop span{color:var(--honey);font-weight:500}
 .supply-offer .supply-title{margin:.18rem 0 .68rem}
