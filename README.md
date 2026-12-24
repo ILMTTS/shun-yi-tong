@@ -30,7 +30,7 @@ On your first visit, the welcome window suggests Traditional Chinese, Simplified
 順願閣尊奉天蓬元帥，相信每一件產品都承載元帥賦予的庇佑與力量。手鏈系列為「一念・隨身 | YAT NIM」，品牌聯絡為 WhatsApp +852 6272 8891。
 
 - [天蓬元帥](https://ilmtts.github.io/shun-yi-tong/tianpeng/) 介紹北極四聖、順願閣的信仰與全線產品的祝願，並附道教文化中心資料庫的經典介紹。
-- [產品系列](https://ilmtts.github.io/shun-yi-tong/collection/) 有 463 款水晶手鏈、38 款碎石與瓶飾，以及 11 款手繩與腳鏈。按心願篩選商品，或輸入品名、石材或編號搜尋。
+- [產品系列](https://ilmtts.github.io/shun-yi-tong/collection/) 有 211 款水晶手鏈、38 款碎石與瓶飾，以及 11 款手繩與腳鏈。按心願篩選商品，或輸入品名、石材或編號搜尋。
 - [祈福服務](https://ilmtts.github.io/shun-yi-tong/services/) 包括物品開光、淨宅祈安、安康祈福、寵物法事、驅邪化煞、驅邪鎮宅及驅邪收驚。每項都有準備事項及情境範例。按本閣信仰，全線產品均承載天蓬元帥的庇佑，不必額外預約。
 - [寵物法事](https://ilmtts.github.io/shun-yi-tong/services/pet-rituals/) 介紹如何為身邊的愛寵祈安，或為離世的寵物超度。可參考新領養小狗和送別愛貓的兩個例子。祈福不能代替獸醫診治。
 
@@ -38,9 +38,9 @@ On your first visit, the welcome window suggests Traditional Chinese, Simplified
 
 電腦與手機瀏覽時，右下角的 WhatsApp 圖示會直達順願閣對話。聯絡頁亦提供二維碼與電話號碼。
 
-目錄每次顯示 24 款，商品顯示最低規格的價格。商品詳情頁會預選最低價規格，點選其他規格時即時顯示該規格的價格。新台幣商品按匯率換算港幣，原價以整數顯示。切換語言時會加上當地貨幣，英文以美元為副幣。瀏覽器在前景每兩分鐘向 Coinbase 更新參考匯率。如無法連線，會改用每日匯率、最近保存的報價或內置匯率換算。頁頂搜尋可按分類、寓意及港幣價格篩選，也可搭配關鍵字。
+目錄每次顯示 24 款，商品顯示最低的應付價格。只差珠徑或色澤的同款手串共用一個商品頁。每個實物規格保留獨立的商品編號、相片和售價，詳情頁按珠徑排列實物縮圖。點選規格會切換相片、售價和 WhatsApp 查詢編號。舊商品連結仍可開啟對應規格。新台幣商品按匯率換算港幣，原價以整數顯示。切換語言時會加上當地貨幣，英文以美元為副幣。瀏覽器在前景每兩分鐘向 Coinbase 更新參考匯率。如無法連線，會改用每日匯率、最近保存的報價或內置匯率換算。頁頂搜尋可按分類、寓意及港幣價格篩選，也可搭配關鍵字。
 
-[聖誕禮遇](https://ilmtts.github.io/shun-yi-tong/christmas/) 的商品編號保存在 `shunyi-source/catalog.json` 的 `christmasIds`，重新建置時會沿用同一份名單。每個規格按顯示的港幣原價計九折，保留至一毫。所有商品首單免運費，由店方在 WhatsApp 按成交紀錄核實。
+[聖誕禮遇](https://ilmtts.github.io/shun-yi-tong/christmas/) 的商品編號保存在 `shunyi-source/catalog.json` 的 `christmasIds`，重新建置時會沿用同一份名單。指定規格按顯示的港幣原價計九折，四捨五入至整元。同款手串的其他規格維持原價。所有商品首單免運費，由店方在 WhatsApp 按成交紀錄核實。
 
 - [瀏覽 6 組日常及送禮配搭](https://ilmtts.github.io/shun-yi-tong/examples/)
 - [下載完整網站模板與離線內容編輯器](https://github.com/ILMTTS/shun-yi-tong/releases/latest)

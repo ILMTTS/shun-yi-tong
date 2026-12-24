@@ -6,25 +6,33 @@ import {runInNewContext} from 'node:vm';
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const {products,categories,christmasIds}=JSON.parse(read('shunyi-source/catalog.json'));
 const selected=new Set(christmasIds);
-const index=new Map(JSON.parse(read('docs/assets/search-index.json')).map(row=>[row.id,row]));
+const index=new Map(JSON.parse(read('docs/assets/search-index.json')).filter(row=>row.category).map(row=>[row.id,row]));
 const window={};
 runInNewContext(read('docs/assets/scripts/fx.js'),{window,document:{readyState:'loading',addEventListener(){},documentElement:{lang:'zh-Hant-HK'}}});
 const fx=window.ShopFX;
 
-test('Christmas collection includes the fixed 30% sample and matches search and checkout',()=>{
+test('Christmas collection groups cards while keeping discounts on the original SKU selection',()=>{
   assert.equal(selected.size,Math.round(products.length*.30));
   assert.equal(christmasIds.length,selected.size);
   const salePage=read('docs/christmas/index.html');
-  const ids=[...salePage.matchAll(/<article class="piece" data-id="([^"]+)"/g)].map(match=>match[1]);
-  assert.deepEqual(ids.sort(),[...selected].sort());
-  assert.equal(ids.filter(id=>index.get(id)?.sale).length,selected.size);
-  const collection=read('docs/collection/index.html');
-  const cards=[...collection.matchAll(/<article class="piece" data-id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
-  assert.equal(cards.length,products.length);
-  for(const [,id,card] of cards){
-    assert.equal(card.includes('class="sale-badge sale-ribbon"><span>聖誕禮遇</span>'),selected.has(id),id);
+  const cards=html=>[...html.matchAll(/<article class="piece" data-id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+  const saleCards=cards(salePage);
+  const eligible=row=>row.sale||row.variants.some(v=>v.sale);
+  assert.deepEqual(saleCards.map(([,id])=>id).sort(),[...index.values()].filter(eligible).map(r=>r.id).sort());
+  for(const [,id,card] of saleCards){
+    const row=index.get(id);
+    assert.match(card,/class="sale-badge sale-ribbon"/);
+    if(row.variants[0].sku){
+      const sku=card.match(/\?variant=([a-z0-9-]+)/)[1];
+      assert.ok(row.variants.find(v=>v.sku===sku)?.sale,sku);
+    }
   }
-  assert.equal((salePage.match(/class="sale-badge sale-ribbon"/g)||[]).length,selected.size);
+  const collection=read('docs/collection/index.html');
+  const all=cards(collection);
+  assert.equal(all.length,index.size);
+  for(const [,id,card] of all){
+    assert.equal(card.includes('class="sale-badge sale-ribbon"><span>聖誕禮遇</span>'),Boolean(eligible(index.get(id))),id);
+  }
   assert.doesNotMatch(collection,/sale-pennant/);
   assert.doesNotMatch(salePage,/sale-pennant/);
   assert.match(salePage,/christmas-lettering\.svg/);
@@ -46,24 +54,19 @@ test('only the Christmas landing page uses the full banner',()=>{
   }
 });
 
-test('all sale variants round 90% of the posted HKD price to whole dollars',()=>{
-  for(const p of products){
-    const row=index.get(p.id),sale=selected.has(p.id);
-    assert.equal(Boolean(row.sale),sale,p.id);
-    assert.deepEqual(row.variants,p.variants,p.id);
-    const html=read('docs/products/'+p.id+'/index.html');
+test('sale prices round 90% of the posted HKD price and match the selected variant',()=>{
+  for(const row of index.values()){
+    const original=v=>Math.round(v/(row.currency==='TWD'?4.2233:1));
+    const expected=v=>(v.sale??row.sale)?Math.round(original(v.price)*.9):original(v.price);
+    const lowest=[...row.variants].sort((a,b)=>expected(a)-expected(b)||a.price-b.price)[0];
+    const html=read('docs/products/'+row.id+'/index.html');
     const price=html.match(/<div class="ask-line">(.+?)<a href/)[1];
-    assert.equal(price.includes('data-sale'),sale,p.id);
-    assert.equal(price.includes('<del '),sale,p.id);
-    assert.equal(price.includes('<span class="sale-badge">聖誕禮遇</span>'),sale,p.id);
-    assert.doesNotMatch(price,/聖誕 9 折/,p.id);
-    const original=v=>Math.round(v/(p.currency==='TWD'?4.2233:1));
-    const expected=v=>sale?Math.round(original(v)*.9):original(v);
-    assert.equal(price.match(/>HKD\u00a0([^<]+)/)[1],expected(p.low).toLocaleString('en-HK'),p.id);
+    const sale=Boolean(lowest.sale??row.sale);
+    assert.equal(price.includes('data-sale'),sale,row.id);
+    assert.equal(price.includes('<span class="sale-badge">聖誕禮遇</span>'),sale,row.id);
+    assert.equal(price.match(/>HKD\u00a0([^<]+)/)[1],expected(lowest).toLocaleString('en-HK'),row.id);
     for(const v of row.variants){
-      const amount=fx.unitPrice(v.price,row.currency,row.sale);
-      assert.equal(amount,expected(v.price),p.id);
-      assert.equal(fx.format(amount),'HKD\u00a0'+expected(v.price).toLocaleString('en-HK'),p.id);
+      assert.equal(fx.unitPrice(v.price,row.currency,v.sale??row.sale),expected(v),row.id);
     }
   }
 });

@@ -27,6 +27,10 @@
   const storageKey = showcase ? 'shunyi.showcase.saved.v1' : 'shunyi.saved.v1';
   const validId = x => typeof x === 'string' && /^[a-z0-9-]{1,70}$/.test(x);
   let indexData, loading, timer;
+  const productGroups=window.shopProductGroups||{};
+  const productGroup=id=>Object.hasOwn(productGroups,id)?productGroups[id]:id;
+  const groupIds=()=>new Set([...saved].map(productGroup));
+  const savedVariants=id=>[...saved].filter(code=>productGroup(code)===id);
   function readSaved() {
     try {
       const data = JSON.parse(localStorage.getItem(storageKey) || '[]');
@@ -42,13 +46,14 @@
     timer = setTimeout(() => toast.classList.remove('show'),2550);
   }
   function updateSaved() {
+    const groups=groupIds();
     $$('[data-count]').forEach(e=>{
-      e.textContent=String(saved.size);
-      e.hidden=!saved.size;
-      e.parentElement.setAttribute('aria-label',savedLabel+'，共 '+ saved.size +' 款');
+      e.textContent=String(groups.size);
+      e.hidden=!groups.size;
+      e.parentElement.setAttribute('aria-label',savedLabel+'，共 ' + groups.size +' 款');
     });
     saveButtons.forEach(b=>{
-      const on=saved.has(b.dataset.add);
+      const on=groups.has(b.dataset.add);
       if(b.getAttribute('aria-pressed')===String(on))return;
       b.setAttribute('aria-pressed',String(on));
       const name=b.dataset.itemName;
@@ -98,11 +103,11 @@
   });
   async function loadIndex() {
     if (indexData) return indexData;
-    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=565-christmas'))
+    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=578-variants'))
       .then(r=>{ if(!r.ok)throw Error('Unavailable');return r.json() })
       .then(records=>{
         indexData=records;
-        const allowed=new Set(records.filter(x=>x.to.startsWith('/products/')).map(r=>r.id));
+        const allowed=new Set(records.filter(x=>x.to.startsWith('/products/')).flatMap(r=>[r.id,...(r.variants||[]).map(v=>v.sku).filter(Boolean)]));
         const kept=new Set([...saved].filter(id=>allowed.has(id)));
         if(kept.size!==saved.size){
           if(owner)member.pruneSaved(allowed).catch(()=>notify('未能更新清單。'));
@@ -114,7 +119,7 @@
     return loading;
   }
 
-  window.shunyiStore = {loadIndex,sitePath,notify};
+  window.shunyiStore = {loadIndex,sitePath,notify,productGroup};
 
   // Dialogs use native focus management, keyboard escape and focus return.
   const dialogs=$$('dialog');
@@ -133,7 +138,7 @@
     }
     if(id==='search') {track('search','');form.focus({preventScroll:true});renderSearch()}
     if(id==='bag') {
-      track('collection',saved.size+' 款', '/members/');
+      track('collection',groupIds().size+' 款', '/members/');
       renderBag();
     }
     if(id==='film') {
@@ -169,23 +174,39 @@
     setTimeout(()=>{b.replaceChildren(...original);delete b.dataset.busy},3200);
   }));
 
-  function result(r, removable=false){
+  async function removeSaved(id,title){
+    const ids=savedVariants(id);
+    if(owner){
+      for(const code of ids)await member.toggleSaved(code,title,true);
+    }else{
+      ids.forEach(code=>saved.delete(code));
+      store();
+    }
+  }
+
+  function result(r, removable=false, variant=null){
     const row=create('div','result');
     const a=create('a','result-link');
-    a.href=sitePath(r.to);
+    const to=r.to+(variant?.sku?'?variant='+variant.sku:'');
+    a.href=sitePath(to);
     if(!removable)a.addEventListener('click',()=>track('result',r.title,r.to));
-    if(r.img){const img=create('img');img.loading='lazy';img.alt='';img.src=window.shopCover?.(r.id)||sitePath(r.img);img.width=65;img.height=70;a.append(img)}
+    if(r.img){const img=create('img');img.loading='lazy';img.alt='';img.src=window.shopCover?.(variant?.sku||r.photo||r.id)||sitePath(r.img);img.width=65;img.height=70;a.append(img)}
     const text=create('span');
     const name=create('strong','',r.listingTitle||r.title);
-    if(r.listingTitle)name.dataset.fullTitle=r.title;
+    if(r.listingTitle)name.dataset.fullTitle=r.fullTitle||r.title;
     text.append(name,create('small','',r.category?r.type:r.type===resultGroup(r)?r.short:r.type+' · '+r.short));
     if(r.variants?.length) {
       const price=create('span');
       price.setAttribute('translate','no');
-      Object.assign(price.dataset,{currency:r.currency,money:Math.min(...r.variants.map(v=>v.price))});
+      const fx=window.ShopFX;
+      const choice=variant||r.variants.reduce((best,v)=>{
+        const amount=v=>fx.unitPrice(v.price,r.currency,v.sale??r.sale);
+        return amount(v)<amount(best)||(amount(v)===amount(best)&&v.price<best.price)?v:best;
+      });
+      Object.assign(price.dataset,{currency:r.currency,money:choice.price});
       const prices=create('small','result-price');
       prices.append(price);
-      if(r.sale){
+      if(choice.sale??r.sale){
         const original=create('del');
         Object.assign(original.dataset,price.dataset);
         original.setAttribute('translate','no');
@@ -204,13 +225,8 @@
       remove.append($('.close svg',bag).cloneNode(true));
       remove.addEventListener('click',async()=>{
         const position=$$('.result',bag).indexOf(row);
-        if (owner) {
-          try { await member.toggleSaved(r.id,r.title,true); }
-          catch { notify('移除失敗，請再試一次。');return }
-        } else {
-          saved.delete(r.id);
-          store();
-        }
+        try { await removeSaved(r.id,r.title); }
+        catch { notify('移除失敗，請再試一次。');return }
         await renderBag();
         const buttons=$$('.result button',bag);
         (buttons[Math.min(position,buttons.length-1)]||$('.nothing a',bag)||$('.close',bag)).focus({preventScroll:true});
@@ -236,14 +252,15 @@
     if(owner){
       b.dataset.busy='1';
       try {
-        await member.toggleSaved(id,b.dataset.itemName);
+        if(savedVariants(id).length)await removeSaved(id,b.dataset.itemName);
+        else await member.toggleSaved(id,b.dataset.itemName);
       } catch (error) {
         notify(error.code==='limit'?error.message:'未能更新會員清單，請再試一次。');
       } finally {delete b.dataset.busy}
       return;
     }
-    const add=!saved.has(id);
-    if(add)saved.add(id);else saved.delete(id);
+    const ids=savedVariants(id);
+    if(ids.length)ids.forEach(code=>saved.delete(code));else saved.add(id);
     if(!store())notify('未能儲存這次活動，請檢查瀏覽器的儲存空間。');
   }));
   async function renderBag() {
@@ -255,7 +272,7 @@
     try{
       if(saved.size) {
         const records=await loadIndex();
-        selected=[...saved].map(id=>records.find(x=>x.id===id)).filter(Boolean);
+        selected=[...groupIds()].map(id=>records.find(x=>x.id===id)).filter(Boolean);
       }
     }catch {serviceError(box);return}
     if(!selected.length) {
@@ -303,8 +320,11 @@
     const type=searchType.value,wish=searchWish.value,range=searchPrice.value,filtered=Boolean(type||wish||range);
     searchReset.hidden=!filtered;
     if(filtered)list=list.filter(r=>(!type||(scopePaths[type]?r.to.startsWith(scopePaths[type]):r.category===type))&&(!wish||r.wishes?.includes(wish))&&
-      (!range||r.variants?.some(v=>withinBudget(range,v.price,r.currency,r.sale))));
+      (!range||r.variants?.some(v=>withinBudget(range,v.price,r.currency,v.sale??r.sale))));
     const query=form.value.trim();
+    const requestedSku=clean(query);
+    const hit=r=>r.variants?.find(v=>v.sku&&clean(v.sku)===requestedSku);
+    const searchResult=r=>result(r,false,hit(r));
     const words=query.split(/\s+/).map(w=>syn(clean(w))).filter(Boolean);
     let matches=[];
     if(!words.length) matches=filtered?list:list.filter(x=>x.type==='祈福服務'||['fc-0089','fc-0935','fc-0951','tianpeng'].includes(x.id))
@@ -347,9 +367,9 @@
         const details=create('details','ritual-group');
         const summary=create('summary');
         summary.append(create('span','','驅邪服務'));
-        details.append(summary,...protection.map(r=>result(r)));
-        group.append(...items.filter(r=>r.group!=='protection').map(r=>result(r)),details);
-      }else group.append(...items.map(r=>result(r)));
+        details.append(summary,...protection.map(searchResult));
+        group.append(...items.filter(r=>r.group!=='protection').map(searchResult),details);
+      }else group.append(...items.map(searchResult));
       content.append(group);
     }
     box.replaceChildren(content);
@@ -404,13 +424,14 @@
     const categoryLinks=$$('.tabs a',catalog);
     const input=$('[data-catalog-search]',catalog),more=$('[data-catalog-more]',catalog);
     const budget=$('#catalog-price',catalog);
-    const prices=pieces.map(el=>({currency:$('[data-money]',el).dataset.currency,sale:!!$('[data-sale]',el),amounts:el.dataset.prices.split(',')}));
+    const prices=pieces.map(el=>({currency:$('[data-money]',el).dataset.currency,
+      sales:el.dataset.sales.split(',').map(x=>x==='1'),amounts:el.dataset.prices.split(',')}));
     budget.value=history.state?.budget||'';
     const batch=24;
     let limit=Math.max(batch,Number(history.state?.limit)||batch);
     input.value=history.state?.keyword||'';
     const keywords=pieces.map((p,i)=>syn(clean(p.dataset.keywords+' '+(window.storeWords?.['zh-CN']?.[$('h3 a',p).dataset.fullTitle]||'')+
-      (prices[i].sale?' 聖誕 圣诞 Christmas 9折 九折':''))));
+      (p.dataset.promotion==='1'?' 聖誕 圣诞 Christmas 9折 九折':''))));
     function applyFilters(url) {
       const terms=input.value.trim().split(/\s+/).filter(Boolean).map(x=>syn(clean(x)));
       if(series){
@@ -427,7 +448,7 @@
       pieces.forEach((piece,i)=>{
         const show=terms.every(term=>keywords[i].includes(term))&&(!series?.value||piece.dataset.category===series.value)&&
           (!active||piece.dataset.meanings.split(' ').includes(active))&&
-          (!budget.value||prices[i].amounts.some(n=>withinBudget(budget.value,n,prices[i].currency,prices[i].sale)));
+          (!budget.value||prices[i].amounts.some((n,j)=>withinBudget(budget.value,n,prices[i].currency,prices[i].sales[j])));
         piece.hidden=!show||length>=limit;
         if(show)length++;
       });
@@ -637,8 +658,9 @@
     }
   }
   const gallery=$('.gallery');
-  if(gallery?.querySelector('[data-photo]')) {
-    const thumbs=$$('[data-photo]',gallery),main=$('.main-photo',gallery),zoom=$('#zoom'),big=$('img',zoom);
+  if(gallery?.querySelector('.main-photo')) {
+    let thumbs=$$('[data-photo]',gallery);
+    const main=$('.main-photo',gallery),zoom=$('#zoom'),big=$('img',zoom);
     const frame=$('.zoom-frame',zoom),openPhoto=$('.js-zoom',gallery);
     const steps=$$('[data-photo-step]',gallery);
     let selected=0, enlarged=false, x=0, y=0, drag=null, moved=false;
@@ -745,7 +767,7 @@
       img.src=url;
     }
     function recover(img){
-      if(!img.parentElement.classList.contains('photo-failed'))return false;
+      if(!thumbs.length || !img.parentElement.classList.contains('photo-failed'))return false;
       requestHD(img,thumbs[selected].dataset.full,true);
       return true;
     }
@@ -798,6 +820,7 @@
     zoom.addEventListener('close',()=>{reset();viewer.clear()});
     window.addEventListener('resize',()=>{if(enlarged)pan(x,y)});
     function change(by,absolute=false,log=true){
+      if(!thumbs.length)return;
       reset();
       const from=selected;
       selected=wrap((absolute?0:selected)+by);
@@ -823,15 +846,23 @@
         $('#image-count').textContent=(selected+1)+' / '+thumbs.length;
       }
     }
-    thumbs.forEach((b,i)=>b.addEventListener('click',()=>change(i,true)));
+    $('.thumbs',gallery).addEventListener('click',event=>{
+      const thumb=event.target.closest('[data-photo]');
+      if(thumb)change(thumbs.indexOf(thumb),true);
+    });
     // Only the thumbnail strip stops at the ends. The viewer wraps like keyboard and swipe navigation.
-    for(const button of [...steps,...$$('[data-photo-step]',zoom)]){
+    const photoButtons=[...steps,...$$('[data-photo-step]',zoom)];
+    for(const button of photoButtons){
       button.hidden=thumbs.length<2;
       button.addEventListener('click',()=>{
         if(button.getAttribute('aria-disabled')!=='true')change(Number(button.dataset.photoStep));
       });
     }
-    openPhoto.addEventListener('click',()=>{if(!recover(main)){openModal('zoom');change(0)}});
+    const variantView=$('#variant-view');
+    if(variantView)variantView.hidden=!thumbs.length;
+    const openGallery=()=>{if(thumbs.length&&!recover(main)){openModal('zoom');change(0)}};
+    openPhoto.addEventListener('click',openGallery);
+    variantView?.addEventListener('click',openGallery);
     zoom.addEventListener('keydown',e=>{
       if(enlarged && e.target===frame && e.key.startsWith('Arrow')){
         e.preventDefault();
@@ -874,6 +905,21 @@
     }
     swipe(zoom,viewer);
     swipe(gallery,primary);
+    document.addEventListener('shunyi:variant',event=>{
+      const code=event.detail.code;
+      if(!code || gallery.dataset.productGallery===code)return;
+      if(zoom.open)zoom.close();
+      primary.clear();viewer.clear();
+      thumbs=window.shopGalleryPhotos(code);
+      photoButtons.forEach(button=>{button.hidden=thumbs.length<2});
+      if(variantView)variantView.hidden=!thumbs.length;
+      if(thumbs.length)change(0,true,false);
+      else {
+        main.onload=main.onerror=null;
+        main.removeAttribute('src');
+        delete main.dataset.full;
+      }
+    });
     const photo = Number(new URL(location.href).searchParams.get('photo'));
     const match=thumbs.findIndex(b=>Number(b.dataset.order)===photo);
     change(Math.max(0,match),true,false);

@@ -18,7 +18,12 @@
 
   function products() {
     if (!pending) pending = loadIndex().then(records => {
-      catalog = new Map(records.filter(r => r.category && r.variants?.length).map(r => [r.id,r]));
+      catalog = new Map();
+      for(const product of records.filter(r => r.category && r.variants?.length)){
+        if(product.variants[0].sku){
+          for(const option of product.variants)catalog.set(option.sku,{product,option});
+        }else catalog.set(product.id,{product});
+      }
     }).finally(() => { pending = null; });
     return pending;
   }
@@ -41,7 +46,7 @@
   }
 
   const key = ({id,variant}) => id+':'+variant;
-  const linePrice = row => fx.unitPrice(row.option.price,row.product.currency,row.product.sale)*row.quantity;
+  const linePrice = row => fx.unitPrice(row.option.price,row.product.currency,row.option.sale??row.product.sale)*row.quantity;
   const subtotal = () => currentRows.reduce((sum,row) => row.option ? sum+linePrice(row) : sum,0);
   function prices() {
     if (!dialog.open) return;
@@ -56,10 +61,10 @@
     li.dataset.line = key(row);
     const name = li.querySelector('a'), option = li.querySelector('.cart-variant');
     name.textContent = row.product?.title || row.id.toUpperCase();
-    if (row.product) name.href = sitePath(row.product.to);
-    option.textContent = row.option ? row.option.title : '此規格已下架';
+    if (row.product) name.href = sitePath(row.product.to+(row.option?.sku?'?variant='+row.option.sku:''));
+    option.textContent = row.option ? [row.option.title,row.option.code].filter(Boolean).join(' · ') : '此規格已下架';
     option.hidden = !option.textContent;
-    if (row.option && row.product.sale) {
+    if (row.option && (row.option.sale??row.product.sale)) {
       const label=document.createElement('span');
       label.className='sale-badge';
       label.textContent='聖誕禮遇';
@@ -92,8 +97,8 @@
     summary.hidden = !catalog || !rows.length;
     status.textContent = profile && !rows.length ? '購物車尚未有商品。' : '';
     currentRows = catalog ? rows.map(row => {
-      const product = catalog.get(row.id);
-      return {...row,product,option:product?.variants.find(v => v.title === row.variant)};
+      const {product,option}=catalog.get(row.id)||{};
+      return {...row,product,option:option?(row.variant===''?option:undefined):product?.variants.find(v=>v.title===row.variant)};
     }) : [];
     list.replaceChildren(...currentRows.map(line));
     form.hidden = currentRows.some(row => !row.option);
@@ -133,25 +138,63 @@
     if (restored) restored.checked = true;
     if (options.length) {
       const productPrices = document.querySelectorAll('.ask-line [data-money], #cart-add [data-money]');
+      const saleLabel = document.querySelector('.ask-line .sale-badge');
+      const contactLink = document.querySelector('[data-variant-contact]');
+      let lastContactCode;
+      function updateContact(){
+        const code=selected()?.dataset.code;
+        if(!contactLink||!code)return;
+        const url=new URL(contactLink.href);
+        const originalCode=contactLink.dataset.contactCode;
+        const message=url.searchParams.get('text');
+        const next=message?.replace(/\b[A-Z]{2}-[A-Z0-9]+\b/g,value=>value===originalCode||value===lastContactCode?code:value);
+        if(next&&next!==message){
+          url.searchParams.set('text',next);
+          contactLink.href=url.href;
+        }
+        lastContactCode=code;
+      }
+      window.addEventListener('shunyi:language',updateContact);
       const titles = [...byId('variant-title').children];
       const updateSelection = () => {
         const option = selected();
         titles.forEach((title,i) => { title.hidden = options[i] !== option; });
+        const {sku,code,size,sale}=option.dataset;
         for (const price of productPrices) {
-          if (price.dataset.money === option.dataset.price) continue;
+          if(sku){
+            if(price.matches('del'))price.hidden=sale!=='1';
+            else price.toggleAttribute('data-sale',sale==='1');
+          }
           price.dataset.money = option.dataset.price;
           fx.render(price);
         }
+        if(sku){
+          if(saleLabel)saleLabel.hidden=sale!=='1';
+          for(const el of document.querySelectorAll('[data-current-code]'))el.textContent=code;
+          for(const el of document.querySelectorAll('[data-current-size]'))el.textContent=size;
+          updateContact();
+          document.dispatchEvent(new CustomEvent('shunyi:variant',{detail:{sku,code}}));
+        }
         if (!byId('purchase-gate').hidden) showPurchaseGate();
       };
-      purchase.querySelector('.variant-options').addEventListener('change',updateSelection);
+      purchase.querySelector('.variant-options').addEventListener('change',()=>{
+        const sku=selected()?.dataset.sku;
+        if(sku){
+          const url=new URL(location.href);
+          url.searchParams.set('variant',sku);
+          url.searchParams.delete('photo');
+          try { history.replaceState(history.state,'',url); } catch {}
+        }
+        updateSelection();
+      });
       window.addEventListener('pageshow',updateSelection);
       updateSelection();
     }
     add.addEventListener('click', async () => {
       if (busy) return;
       busy = true;
-      const id = purchase.dataset.product, variant = selected()?.dataset.variant ?? purchase.dataset.variant;
+      const option=selected();
+      const id=option?.dataset.sku||purchase.dataset.product, variant=option?.dataset.variant??purchase.dataset.variant;
       const feedback = byId('cart-product-status');
       feedback.textContent = '';
       try {
@@ -200,7 +243,7 @@
       return reject('請輸入有效的聯絡電話。');
     }
     const lines = currentRows.map(row => row.id.toUpperCase()+(row.option.title?' / '+row.option.title:'')+
-      ' × '+row.quantity+(row.product.sale?'（聖誕禮遇）':'')+' HKD '+linePrice(row));
+      ' × '+row.quantity+((row.option.sale??row.product.sale)?'（聖誕禮遇）':'')+' HKD '+linePrice(row));
     const message = ['你好，我想確認這張訂單。',...lines,'商品小計（參考） HKD '+subtotal(),
       '首單免運費，請幫我核對是否首次訂購。',
       (isEmail?'聯絡電郵 ':'聯絡電話 ')+value].join('\n');

@@ -262,12 +262,15 @@
       } else {
         await member.signIn(nameInput.value, password.value);
       }
+      const group=window.shunyiStore.productGroup(item);
       const purchase = /^[a-z0-9-]{1,70}$/.test(item || '') ?
-        (await window.shunyiStore.loadIndex().catch(() => [])).find(row => row.id === item && row.to === '/products/'+item+'/') : null;
+        (await window.shunyiStore.loadIndex().catch(() => [])).find(row => row.id === group && row.to === '/products/'+group+'/') : null;
       if (purchase) {
         const destination = new URL(pageLink(purchase.to),location.href);
         const variant = params.get('variant'), lang = params.get('lang');
-        if (variant !== null && /^[0-9]{1,2}$/.test(variant)) destination.searchParams.set('variant',variant);
+        if(purchase.variants.some(v=>v.sku===variant))destination.searchParams.set('variant',variant);
+        else if(purchase.variants.some(v=>v.sku===item))destination.searchParams.set('variant',item);
+        else if(variant!==null && /^[0-9]{1,2}$/.test(variant))destination.searchParams.set('variant',variant);
         if (lang) destination.searchParams.set('lang',lang);
         destination.hash = 'purchase';
         location.assign(destination);
@@ -316,7 +319,10 @@
     confirmPanel = byId('member-confirm');
     admin.hidden = false;
     window.shunyiStore.loadIndex().then(records => {
-      for (const product of records) if (product.to.startsWith('/products/')) productLinks.set(product.id,product);
+      for(const product of records)if(product.to.startsWith('/products/')){
+        productLinks.set(product.id,product);
+        for(const v of product.variants||[])if(v.sku&&v.sku!==product.id)productLinks.set(v.sku,{...product,to:'/products/'+v.sku+'/'});
+      }
       renderHistory();
     }).catch(() => {});
     bindPanel();

@@ -33,28 +33,49 @@
   }
   const gallery=document.querySelector('[data-product-gallery]');
   if(!gallery)return;
-  const key=gallery.dataset.productGallery, slots=map.get(key);
-  if(!slots?.length)return;
+  const first=gallery.querySelector('.product-artwork');
+  const variantGallery=gallery.hasAttribute('data-variant-gallery');
+  if(!variantGallery&&!map.has(gallery.dataset.productGallery))return;
   const content=gallery.querySelector('template').content.cloneNode(true);
   const main=content.querySelector('.main-photo'),thumbs=content.querySelector('.thumbs');
-  const first=gallery.querySelector('.product-artwork');
-  for(const slot of slots){
-    const n=Number(slot.slice(-3)),thumb=document.createElement('button'),img=new Image();
-    thumb.type='button';thumb.dataset.photo=slot;thumb.dataset.order=n;
-    thumb.setAttribute('aria-label','第 '+n+' 張');
-    thumb.setAttribute('aria-pressed',String(slot===slots[0]));
-    thumb.dataset.full=fullURL(slot);
-    img.src=photoURL(slot);img.alt='';
-    thumb.append(img);thumbs.append(thumb);
-  }
+  const controls=content.querySelector('.gallery-controls');
+  const large=content.querySelector('.large-image');
+  const fallback=document.createElement('span');
+  fallback.className='product-artwork';fallback.hidden=true;
+  const pending=new Image();
+  pending.className='pending-art';pending.alt='';pending.loading='lazy';
+  pending.src=new URL('assets/icons/product-pending.svg',root).href;
+  const caption=document.createElement('span');
+  caption.className='pending-caption';caption.textContent='相片準備中';
+  const code=document.createElement('small');code.setAttribute('translate','no');
+  fallback.append(pending,caption,code);
+  first.replaceWith(fallback,content);
   main.fetchPriority='high';
-  if(!cover(key)){
-    const marker=document.createElement('span');
-    marker.className='no-cover';
-    marker.textContent='01 · ';
-    marker.append(first.querySelector('.pending-caption').cloneNode(true));
-    thumbs.prepend(marker);
-  }
-  // Keep the favourite button in place when the photo viewer is ready.
-  first.replaceWith(content);
+  window.shopGalleryPhotos=key=>{
+    gallery.dataset.productGallery=key;
+    const slots=map.get(key)||[];
+    const fragment=document.createDocumentFragment(),buttons=[];
+    if(slots.length&&!cover(key)){
+      const marker=document.createElement('span');
+      marker.className='no-cover';
+      marker.textContent='01 · ';
+      marker.append(caption.cloneNode(true));
+      fragment.append(marker);
+    }
+    for(const slot of slots){
+      const n=Number(slot.slice(-3)),thumb=document.createElement('button'),img=new Image();
+      thumb.type='button';thumb.dataset.photo=slot;thumb.dataset.order=n;
+      thumb.setAttribute('aria-label','第 '+n+' 張');
+      thumb.setAttribute('aria-pressed',String(slot===slots[0]));
+      thumb.dataset.full=fullURL(slot);
+      img.src=photoURL(slot);img.alt='';
+      thumb.append(img);fragment.append(thumb);buttons.push(thumb);
+    }
+    thumbs.replaceChildren(fragment);
+    large.hidden=controls.hidden=!slots.length;
+    fallback.hidden=Boolean(slots.length);
+    code.textContent=key;
+    return buttons;
+  };
+  window.shopGalleryPhotos(gallery.dataset.productGallery);
 })();

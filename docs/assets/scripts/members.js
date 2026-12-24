@@ -522,14 +522,17 @@
 
 
   // Only a verified administrator on a relevant page needs the private catalogue.
-  const item = document.getElementById('purchase')?.dataset.product;
+  const purchase = document.getElementById('purchase');
+  const selectedSku = () => purchase?.querySelector('[name="variant"]:checked')?.dataset.sku || purchase?.dataset.product;
+  let item = selectedSku();
   const dashboard = document.getElementById('member-admin');
   if (item || dashboard) {
-    let current, panel;
+    let current, currentItem, panel, request=0;
     async function syncProcurement() {
       const opened = snapshot()?.admin ? session : null;
-      if (opened === current) return;
+      if (opened === current && item === currentItem) return;
       current = opened;
+      const sku=currentItem=item, run=++request;
       panel?.remove();
       panel = null;
       if (!opened) return;
@@ -539,15 +542,15 @@
           import('./procurement-data.js?v=1'),
           import('./procurement.js?v=1')
         ]);
-        if (opened !== current || opened !== session || !snapshot()?.admin) return;
+        if (run !== request || opened !== session || !snapshot()?.admin) return;
         const bytes = await crypto.subtle.decrypt({
           name:'AES-GCM', iv:from64(sealed.iv),
           additionalData:encoder.encode('shunyi-procurement:v1:' + opened.id),
         }, opened.key, from64(sealed.data));
-        if (opened !== current || opened !== session || !snapshot()?.admin) return;
-        next = view(JSON.parse(decoder.decode(bytes)),item);
+        if (run !== request || opened !== session || !snapshot()?.admin) return;
+        next = view(JSON.parse(decoder.decode(bytes)),sku);
       } catch {
-        if (opened !== current || opened !== session || !snapshot()?.admin) return;
+        if (run !== request || opened !== session || !snapshot()?.admin) return;
         next = document.createElement('p');
         next.setAttribute('role','status');
         next.textContent = '未能載入採購資料，請重新整理頁面。';
@@ -557,6 +560,10 @@
       else dashboard.before(panel);
       if (location.hash === '#procurement') panel.scrollIntoView({block:'start'});
     }
+    document.addEventListener('shunyi:variant',event=>{
+      item=event.detail.sku;
+      syncProcurement();
+    });
     window.addEventListener('shunyi:memberchange',syncProcurement);
     ready.then(syncProcurement);
   }
