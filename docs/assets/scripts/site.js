@@ -96,7 +96,7 @@
   });
   async function loadIndex() {
     if (indexData) return indexData;
-    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=539-hd'))
+    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=540-focus'))
       .then(r=>{ if(!r.ok)throw Error('Unavailable');return r.json() })
       .then(records=>{
         indexData=records;
@@ -623,31 +623,120 @@
   const gallery=$('.gallery');
   if(gallery?.querySelector('[data-photo]')) {
     const thumbs=$$('[data-photo]',gallery),main=$('.main-photo',gallery),zoom=$('#zoom'),big=$('img',zoom);
-    let selected=0;
+    const frame=$('.zoom-frame',zoom),openPhoto=$('.js-zoom',gallery);
+    let selected=0, enlarged=false, x=0, y=0, drag=null, moved=false;
+    function requestHD(img,full,retry=false){
+      const button=img.parentElement;
+      if(!retry && img.dataset.full===full && !button.classList.contains('photo-failed'))return;
+      img.dataset.full=full;
+      const url=retry?full+'&retry='+Date.now():full;
+      const label=button.dataset.label || button.getAttribute('aria-label');
+      button.dataset.label=label;
+      button.setAttribute('aria-label',label);
+      button.classList.remove('photo-failed');
+      button.classList.add('photo-loading');
+      button.setAttribute('aria-busy','true');
+      img.onload=()=>{
+        if(img.currentSrc!==url)return;
+        button.classList.remove('photo-loading');
+        button.removeAttribute('aria-busy');
+      };
+      img.onerror=()=>{
+        if(img.src!==url || img.dataset.full!==full)return;
+        if(!retry){requestHD(img,full,true);return}
+        const lang=document.documentElement.lang;
+        const prompt=lang.startsWith('zh')?(lang.includes('Hans')?'高清图加载失败，点按重试':'高清圖載入失敗，點按重試'):'HD image unavailable. Tap to retry';
+        button.classList.remove('photo-loading');
+        button.classList.add('photo-failed');
+        button.removeAttribute('aria-busy');
+        button.dataset.retry=prompt;
+        button.setAttribute('aria-label',prompt);
+      };
+      img.src=url;
+    }
+    function recover(img){
+      if(!img.parentElement.classList.contains('photo-failed'))return false;
+      requestHD(img,thumbs[selected].dataset.full,true);
+      return true;
+    }
+    window.addEventListener('online',()=>{recover(main);if(zoom.open)recover(big)});
+    const scale=1.75;
+    function pan(dx,dy){
+      const maxX=frame.clientWidth*(scale-1)/2,maxY=frame.clientHeight*(scale-1)/2;
+      x=Math.max(-maxX,Math.min(maxX,dx));
+      y=Math.max(-maxY,Math.min(maxY,dy));
+      big.style.transform=enlarged?'translate('+x+'px,'+y+'px) scale('+scale+')':'';
+    }
+    function reset(){
+      drag=null;enlarged=false;
+      frame.setAttribute('aria-pressed','false');
+      pan(0,0);
+    }
+    function focusPhoto(event,atPoint){
+      if(recover(big))return;
+      if(enlarged){reset();return}
+      const rect=frame.getBoundingClientRect();
+      enlarged=true;
+      frame.setAttribute('aria-pressed','true');
+      pan(atPoint?(rect.left+rect.width/2-event.clientX)*scale:0,
+          atPoint?(rect.top+rect.height/2-event.clientY)*scale:0);
+    }
+    let touchHandled=false;
+    frame.addEventListener('click',e=>{
+      if(e.detail && (touchHandled || moved))return;
+      focusPhoto(e,!!e.detail);
+    });
+    frame.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      moved=false;touchHandled=false;
+      drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,x,y};
+      frame.setPointerCapture(e.pointerId);
+    });
+    frame.addEventListener('pointermove',e=>{
+      if(drag?.id!==e.pointerId)return;
+      const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+      if(Math.hypot(dx,dy)>6)moved=true;
+      if(enlarged && moved)pan(drag.x+dx,drag.y+dy);
+    });
+    frame.addEventListener('pointerup',e=>{
+      if(drag?.id!==e.pointerId || e.pointerType!=='touch')return;
+      touchHandled=true;
+      if(!moved && Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<=6)focusPhoto(e,true);
+    });
+    frame.addEventListener('lostpointercapture',()=>{drag=null});
+    zoom.addEventListener('close',reset);
+    window.addEventListener('resize',()=>{if(enlarged)pan(x,y)});
     function change(by,absolute=false,log=true){
+      reset();
       selected=( (absolute?0:selected)+by+thumbs.length)%thumbs.length;
       const thumb=thumbs[selected];
       const src=$('img',thumb);
       if(log)track(!absolute && by===0?'zoom':'photo',title+' · 第 '+thumb.dataset.order+' 張',route+'?photo='+thumb.dataset.order);
       const full=thumb.dataset.full || src.src;
-      if(main.src!==full)main.src=full;
+      requestHD(main,full);
       main.alt=gallery.dataset.itemName || source(src,'alt');
       thumbs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
       if(zoom.open){
-        big.src=full;
+        requestHD(big,full);
         big.alt=main.alt;
         $('#image-count').textContent=(selected+1)+' / '+thumbs.length;
       }
     }
     thumbs.forEach((b,i)=>b.addEventListener('click',()=>change(i,true)));
-    $('.js-zoom').addEventListener('click',()=>{openModal('zoom');change(0)});
+    openPhoto.addEventListener('click',()=>{if(!recover(main)){openModal('zoom');change(0)}});
     $$('[data-cycle]').forEach(b=>b.addEventListener('click',()=>change(Number(b.dataset.cycle))));
-    zoom.addEventListener('keydown',e=>{if(e.key==='ArrowRight')change(1);if(e.key==='ArrowLeft')change(-1)});
-    swipe(zoom,change);
+    zoom.addEventListener('keydown',e=>{
+      if(enlarged && e.target===frame && e.key.startsWith('Arrow')){
+        e.preventDefault();
+        pan(x+({ArrowLeft:48,ArrowRight:-48}[e.key]||0),y+({ArrowUp:48,ArrowDown:-48}[e.key]||0));
+      }else if(e.key==='ArrowRight')change(1);
+      else if(e.key==='ArrowLeft')change(-1);
+    });
+    swipe(zoom,by=>{if(!enlarged)change(by)});
     swipe(gallery,change);
     const photo = Number(new URL(location.href).searchParams.get('photo'));
     const match=thumbs.findIndex(b=>Number(b.dataset.order)===photo);
-    if(match>=0)change(match,true,false);
+    change(Math.max(0,match),true,false);
   }
   function revealHash() {
     if(location.hash.length<2)return;

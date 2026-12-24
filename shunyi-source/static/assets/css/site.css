@@ -731,7 +731,14 @@ dialog::backdrop{background:#100c09a5;backdrop-filter:blur(5px)}
 .film-inner,.zoom-inner{position:relative;display:flex;flex-direction:column;align-items:center;gap:.85rem}
 .film-inner video{width:min(91vw,48svh,560px);aspect-ratio:9/16;max-height:88svh;display:block;background:#130e0a}
 .cinema .close,.lightbox .close{position:absolute;top:0;right:-53px;border:1px solid #fff8ee88;color:#fff4e1;background:#170e09a8;z-index:2}
-.zoom-inner>img{height:auto;width:auto;max-width:min(95vw,calc(100vw - 140px));max-height:83svh;object-fit:contain}
+.zoom-frame{display:block;position:relative;background:transparent;border:0;padding:0;overflow:hidden;width:min(66.4svh,95vw,calc(100vw - 140px));aspect-ratio:4/5;cursor:zoom-in;touch-action:pan-y pinch-zoom;user-select:none}
+.zoom-frame>img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.zoom-frame[aria-pressed="true"]{cursor:zoom-out;touch-action:none}
+.zoom-frame[aria-pressed="true"] .zoom-icon{display:none}
+.zoom-frame:active[aria-pressed="true"]{cursor:grabbing}
+.zoom-frame .zoom-icon{border:0}
+.photo-loading img,.photo-failed img,.photo-failed .zoom-icon{visibility:hidden}
+.photo-failed::after{content:attr(data-retry);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:.7rem 1rem;background:#222;color:white;font-size:.9rem;white-space:nowrap}
 .zoom-controls{display:flex;align-items:center;gap:1.3rem;font:500 .89rem/1.2 var(--latin);color:#e4cfb0}
 .toast{position:fixed;z-index:52;bottom:calc(clamp(4.25rem,7.4vw,6.2rem) + env(safe-area-inset-bottom));left:50%;max-width:calc(100% - 2rem);width:max-content;transform:translate(-50%,12px);opacity:0;visibility:hidden;transition:.22s ease;background:#1c332be8;color:#fff4dc;border:1px solid #d6b37a80;font-size:.88rem;letter-spacing:.05em;padding:.69rem 1.35rem;pointer-events:none;text-align:center}
 .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
@@ -855,7 +862,7 @@ dialog::backdrop{background:#100c09a5;backdrop-filter:blur(5px)}
  .other-services .arrowline{width:22px}
  .direct-contact .contact-card{padding-inline:1rem}
  .cinema .close,.lightbox .close{top:.6rem;right:.6rem}
- .zoom-inner>img{max-width:99vw;max-height:80svh}
+ .zoom-frame{width:min(99vw,64svh)}
  .legal{gap:.55rem 1.18rem}.legal>span{width:100%}
 }
 @media(max-width:500px){
