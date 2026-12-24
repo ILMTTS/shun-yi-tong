@@ -171,7 +171,7 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=530" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=542">
+ <link rel="stylesheet" href="/assets/css/site.css?v=543">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=16">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=1">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
@@ -184,7 +184,7 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <script src="/assets/scripts/fx.js?v=541" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=17-procurement" defer></script>
- <script src="/assets/scripts/site.js?v=540-focus" defer></script>
+ <script src="/assets/scripts/site.js?v=543" defer></script>
  <script src="/assets/scripts/cart.js?v=2" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=16" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
@@ -363,7 +363,7 @@ function productPage(p){
  ${faq([{id:'piece-care',name:c.id==='fragrance'?'使用及保存':'佩戴及保養',text:[p.care]},get(G,c.id==='amulet'?'amulet-symbols':'blessing-and-ritual'),kindness,...(!showcase?[{id:'arrangement',name:'結緣及交收安排',text:get(G,'orders').text}]:[])])}
  ${appearances.length?`<div class="paired-with"><h2>這款的配搭範例</h2>${map(appearances,e=>textLink(exampleUrl(e),e.name))}</div>`:''}
  </div></section>
- <dialog class="lightbox" id="zoom" aria-label="${txt(p.name)}大圖"><div class="zoom-inner">${closeBtn('關閉大圖')}<button type="button" class="zoom-frame" aria-pressed="false" aria-label="放大${txt(p.name)}圖片"><img draggable="false" alt="${txt(p.name)}"><span class="zoom-icon" aria-hidden="true">${I('zoom')}</span></button><div class="zoom-controls"><button class="circle" data-cycle="-1" type="button" aria-label="上一張圖片">${I('left')}</button><span id="image-count" aria-live="polite"></span><button class="circle" data-cycle="1" type="button" aria-label="下一張圖片">${I('arrow')}</button></div></div></dialog>
+ <dialog class="lightbox" id="zoom" aria-label="${txt(p.name)}大圖"><div class="zoom-inner">${closeBtn('關閉大圖')}<button type="button" class="zoom-frame" aria-pressed="false" aria-label="放大${txt(p.name)}圖片"><img draggable="false" alt="${txt(p.name)}"><span class="zoom-icon" aria-hidden="true">${I('zoom')}</span></button><span class="sr" id="image-count" aria-live="polite"></span></div></dialog>
  <section class="section shell related">${secTitle('You May Also Like','也許你會喜歡')}<div class="piece-grid">${map(similar(p),q=>card(q))}</div></section>`;
  page(path,p.name,'/collection/',crumb([['/collection/','產品系列'],[catUrl(c),c.name]],p.name)+itemBody,{description:p.description+F.summary,image:'',kind:'product-page'});
 }

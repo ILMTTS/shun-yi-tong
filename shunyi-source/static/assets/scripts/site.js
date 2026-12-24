@@ -724,7 +724,6 @@
     }
     thumbs.forEach((b,i)=>b.addEventListener('click',()=>change(i,true)));
     openPhoto.addEventListener('click',()=>{if(!recover(main)){openModal('zoom');change(0)}});
-    $$('[data-cycle]').forEach(b=>b.addEventListener('click',()=>change(Number(b.dataset.cycle))));
     zoom.addEventListener('keydown',e=>{
       if(enlarged && e.target===frame && e.key.startsWith('Arrow')){
         e.preventDefault();

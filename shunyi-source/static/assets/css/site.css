@@ -742,7 +742,6 @@ dialog::backdrop{background:#100c09a5;backdrop-filter:blur(5px)}
 .zoom-frame .zoom-icon .ico{width:19px;height:19px}
 .photo-loading img,.photo-failed img,.photo-failed .zoom-icon{visibility:hidden}
 .photo-failed::after{content:attr(data-retry);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:.7rem 1rem;background:#222;color:white;font-size:.9rem;white-space:nowrap}
-.zoom-controls{display:flex;align-items:center;gap:1.3rem;font:500 .89rem/1.2 var(--latin);color:#e4cfb0}
 .toast{position:fixed;z-index:52;bottom:calc(clamp(4.25rem,7.4vw,6.2rem) + env(safe-area-inset-bottom));left:50%;max-width:calc(100% - 2rem);width:max-content;transform:translate(-50%,12px);opacity:0;visibility:hidden;transition:.22s ease;background:#1c332be8;color:#fff4dc;border:1px solid #d6b37a80;font-size:.88rem;letter-spacing:.05em;padding:.69rem 1.35rem;pointer-events:none;text-align:center}
 .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
 
