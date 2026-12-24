@@ -355,6 +355,27 @@
   $$('[data-query]').forEach(b=>b.addEventListener('click',()=>{form.value=t(b.dataset.query);form.focus();renderSearch()}));
 
   const catalog=$('#catalog');
+  const wishRow=$('.wish-row, .catalog-results .filters');
+  function showWishEdges(){
+    wishRow.classList.toggle('wish-before',wishRow.scrollLeft>1);
+    wishRow.classList.toggle('wish-after',wishRow.scrollLeft+wishRow.clientWidth<wishRow.scrollWidth-1);
+  }
+  // Reveal deep-linked and restored wishes without scrolling the page vertically.
+  function layoutWishes(){
+    const selected=$('[aria-pressed="true"]',wishRow);
+    if(selected && wishRow.scrollWidth>wishRow.clientWidth){
+      const row=wishRow.getBoundingClientRect(), item=selected.getBoundingClientRect();
+      if(item.left<row.left+22 || item.right>row.right-22)
+        wishRow.scrollLeft+=item.left-row.left+(item.width-row.width)/2;
+    }
+    showWishEdges();
+  }
+  if(wishRow){
+    wishRow.addEventListener('scroll',showWishEdges,{passive:true});
+    if(window.ResizeObserver)new ResizeObserver(layoutWishes).observe(wishRow);
+    window.addEventListener('shunyi:language',layoutWishes);
+    document.fonts.ready.then(layoutWishes);
+  }
   if(catalog && $('#series-results',catalog)) {
     const pieces=$$('.piece',catalog), filters=$$('[data-filter]',catalog);
     const resultPanel=$('#series-results',catalog), series=$('#catalog-series',catalog);
@@ -373,8 +394,12 @@
         series.value=url.searchParams.get('series')||'';
         if(series.selectedIndex<0)series.value='';
       }
-      const active=filters.find(b=>b.dataset.filter===url.searchParams.get('wish'))?.dataset.filter||'';
-      filters.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===active)));
+      const selected=filters.find(b=>b.dataset.filter===url.searchParams.get('wish'))||filters[0];
+      const active=selected.dataset.filter;
+      if(selected.getAttribute('aria-pressed')!=='true'){
+        filters.forEach(b=>b.setAttribute('aria-pressed',String(b===selected)));
+        layoutWishes();
+      }
       let length=0;
       pieces.forEach((piece,i)=>{
         const show=terms.every(term=>keywords[i].includes(term))&&(!series?.value||piece.dataset.category===series.value)&&

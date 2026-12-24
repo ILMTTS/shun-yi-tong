@@ -232,18 +232,25 @@ html:not(.js) .home .mast{margin-bottom:0;background:var(--deep)}
 .intro .kicker{display:flex;justify-content:center;align-items:center;gap:1rem}
 .intro .kicker::after{content:"";width:2.12rem;height:1px;background:currentColor;opacity:.7}
 .intro .kicker i{opacity:.7}
-.wish-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:clamp(.4rem,2.15vw,2.25rem);margin-top:clamp(.75rem,1.4vw,1.35rem);padding-block:.36rem;border-block:1px solid var(--border);color:var(--pine)}
-.wish-row a{display:flex;align-items:center;justify-content:center;gap:.42rem;min-height:44px;line-height:1.45;font-size:clamp(.87rem,1.26vw,1rem);letter-spacing:.035em;text-align:center;transition:color .2s}
+.wish-row,.catalog-results .filters{
+ display:flex;flex-wrap:nowrap;min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;
+ scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--soft) transparent;
+ mask-image:linear-gradient(to right,transparent,#000 var(--fade-left,0px),#000 calc(100% - var(--fade-right,0px)),transparent)
+}
+.wish-before{--fade-left:1.35rem}
+.wish-after{--fade-right:1.35rem}
+.wish-before:has(:focus-visible),.wish-after:has(:focus-visible){mask-image:none}
+.wish-row a,.catalog-results .filters button{flex:none;white-space:nowrap;scroll-snap-align:center;outline-offset:-3px}
+.wish-row{column-gap:clamp(.75rem,2.15vw,2.25rem);margin-top:clamp(.75rem,1.4vw,1.35rem);padding-block:.36rem;border-block:1px solid var(--border);color:var(--pine)}
+.wish-row a{display:flex;flex-grow:1;align-items:center;justify-content:center;gap:.42rem;min-height:44px;padding-inline:.35rem;line-height:1.45;font-size:clamp(.87rem,1.26vw,1rem);letter-spacing:.035em;text-align:center;transition:color .2s}
 .wish-row a:hover{color:var(--honey)}
 .wish-row .ico{flex:none;width:1.28em;height:1.28em;color:#886838;stroke-width:1.45}
-.wish-row span{min-width:0;overflow-wrap:anywhere;text-wrap:balance}
 .catalogue>.catalogue-more{text-align:center;margin-top:clamp(2rem,4vw,4.4rem)}
 @media(max-width:860px){
- .wish-row{grid-template-columns:repeat(3,minmax(0,1fr));padding-block:.15rem}
+ .wish-row{padding-block:.15rem}
  .wish-row a{gap:.32rem;font-size:clamp(.8rem,3.45vw,.92rem);letter-spacing:.02em}
 }
 @media(max-width:690px){
- html:not(:lang(zh)) .wish-row a{flex-direction:column;gap:.15rem;padding-block:.48rem;letter-spacing:0}
  .intro .kicker{gap:.83rem}
  .intro .kicker i,.intro .kicker::after{width:1.58rem}
 }
@@ -1364,7 +1371,7 @@ html:not(:lang(zh)) .product-en{display:none}
  .product-artwork{gap:.2rem}
  .product-artwork .pending-caption{font-size:.74rem;letter-spacing:.03em}
  .product-artwork small{font-size:.67rem}
- .js .filterbar .filters{display:flex;flex-wrap:wrap;gap:.32rem}
+ .js .filterbar .filters{display:flex;gap:.32rem}
  .catalog-results .filters button{min-height:38px;font-size:.8rem;padding:.46rem .65rem}
  .piece-meta{letter-spacing:0}
  .piece-text .price{font-size:.91rem}
