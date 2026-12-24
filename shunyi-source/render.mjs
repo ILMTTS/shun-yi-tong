@@ -187,7 +187,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=548" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=561-four">
+ <link rel="stylesheet" href="/assets/css/site.css?v=562-lookbook">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
@@ -365,11 +365,14 @@ function pairingCard(example,preview=false){
  const pieces=example.products.map(id=>get(P,id));
  const category=get(O,example.occasion);
  const photos=`<div class="pair-images">${map(pieces,p=>`<img src="${stylingPhoto(p)}" alt="${txt(p.name)}" width="640" height="800" loading="lazy" decoding="async">`)}</div>`;
- if(preview)return `<article class="pair-card">
+ if(preview){
+ const portrait='/assets/media/look-'+example.id+'.webp';
+ return `<article class="pair-card">
  <a class="pair-link" href="${exampleUrl(example)}">
- ${photos}
+ ${has(portrait)?`<img class="pair-portrait" src="${portrait}" alt="" width="1024" height="1280" loading="lazy" decoding="async">`:photos}
  <div class="pair-caption"><p class="occasion-label">${txt(category.name)}</p><h3>${txt(example.name)}${arr}</h3>
  <p class="pair-short">${txt(example.short)}</p></div></a></article>`;
+ }
  return `<article class="pair-card" id="${example.id}" data-occasion="${category.id}">
  ${photos}
  <div class="pair-content"><p class="occasion-label">${txt(category.name)}</p>
