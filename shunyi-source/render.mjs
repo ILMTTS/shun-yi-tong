@@ -204,7 +204,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=568-festive">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=3">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=569-zoom">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=3">':''}
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
@@ -217,7 +217,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/fx.js?v=567-hkd" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=17-procurement" defer></script>
- <script src="/assets/scripts/site.js?v=565-christmas" defer></script>
+ <script src="/assets/scripts/site.js?v=569-zoom" defer></script>
  <script src="/assets/scripts/cart.js?v=567-hkd" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=16" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
@@ -438,14 +438,15 @@ for(const c of [null,...C]){
  {kind:'browse',description:desc});
 }
 const similar=(p)=>[...P.filter(q=>q.id!==p.id&&q.category===p.category),...P.filter(q=>q.category!==p.category&&q.meaning.includes(p.meaning[0]))].sort(byCover).slice(0,productsPerRow);
+const photoStep=(by,cls)=>`<button type="button" class="${cls}" data-photo-step="${by}" aria-label="${by<0?'上一張圖片':'下一張圖片'}">${I(by<0?'previous':'next')}</button>`;
 function productPage(p){
  const c=get(C,p.category),path=productUrl(p);
  const msg=`你好，想查詢順願閣「${p.name}」（${p.code}）的規格、實物相及供應，謝謝。`;
  const appearances=E.filter(e=>e.products.includes(p.id));
  const itemBody=`<section class="product-shell shell"><div class="gallery" data-product-gallery="${txt(p.code)}" data-item-name="${txt(p.name)}">
  ${artwork(p,true,true)}<template><button class="large-image js-zoom" type="button" aria-label="放大${txt(p.name)}圖片" aria-haspopup="dialog"><img class="main-photo" alt="${txt(p.name)}"><span class="zoom-icon interactive">${I('zoom')}</span></button>
- <div class="gallery-controls" role="group" aria-label="產品相片"><button type="button" class="gallery-step" data-photo-step="-1" aria-label="上一張圖片">${I('previous')}</button>
- <div class="thumbs interactive"></div><button type="button" class="gallery-step" data-photo-step="1" aria-label="下一張圖片">${I('next')}</button></div></template>
+ <div class="gallery-controls" role="group" aria-label="產品相片">${photoStep(-1,'gallery-step')}
+ <div class="thumbs interactive"></div>${photoStep(1,'gallery-step')}</div></template>
  ${quickSave(p)}
  </div>
  <div class="product-summary">${tag(c.english+'  /  '+p.code)}<h1>${txt(p.name)}</h1>
@@ -463,7 +464,10 @@ function productPage(p){
  ${faq([{id:'piece-care',name:c.id==='fragrance'?'使用及保存':'佩戴及保養',text:[p.care]},get(G,c.id==='amulet'?'amulet-symbols':'blessing-and-ritual'),kindness,...(!showcase?[{id:'arrangement',name:'結緣及交收安排',text:get(G,'orders').text}]:[])])}
  ${appearances.length?`<div class="paired-with"><h2>這款的配搭範例</h2>${map(appearances,e=>textLink(exampleUrl(e),e.name))}</div>`:''}
  </div></section>
- <dialog class="lightbox" id="zoom" aria-label="${txt(p.name)}大圖"><div class="zoom-inner">${closeBtn('關閉大圖')}<button type="button" class="zoom-frame" aria-pressed="false" aria-label="放大${txt(p.name)}圖片"><img draggable="false" alt="${txt(p.name)}"><span class="zoom-icon" aria-hidden="true">${I('zoom')}</span></button><span class="sr" id="image-count" aria-live="polite"></span></div></dialog>
+ <dialog class="lightbox" id="zoom" aria-label="${txt(p.name)}大圖"><div class="zoom-inner">
+ <button type="button" class="zoom-frame" aria-pressed="false" aria-label="放大${txt(p.name)}圖片"><img draggable="false" alt="${txt(p.name)}"></button>
+ <div class="zoom-controls" role="group" aria-label="產品相片">${photoStep(-1,'zoom-step')}${closeBtn('關閉大圖')}${photoStep(1,'zoom-step')}</div>
+ <span class="sr" id="image-count" aria-live="polite"></span></div></dialog>
  <section class="section shell related">${secTitle('You May Also Like','也許你會喜歡')}<div class="piece-grid">${map(similar(p),q=>card(q))}</div></section>`;
  page(path,p.name,'/collection/',crumb([['/collection/','產品系列'],[catUrl(c),c.name]],p.name)+itemBody,{description:p.description+F.summary,image:'',kind:'product-page'});
 }

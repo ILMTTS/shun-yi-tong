@@ -661,7 +661,6 @@
     const thumbs=$$('[data-photo]',gallery),main=$('.main-photo',gallery),zoom=$('#zoom'),big=$('img',zoom);
     const frame=$('.zoom-frame',zoom),openPhoto=$('.js-zoom',gallery);
     const steps=$$('[data-photo-step]',gallery);
-    if(thumbs.length<2) steps.forEach(button=>{button.hidden=true});
     let selected=0, enlarged=false, x=0, y=0, drag=null, moved=false;
     function requestHD(img,full,retry=false){
       const button=img.parentElement;
@@ -765,9 +764,13 @@
       }
     }
     thumbs.forEach((b,i)=>b.addEventListener('click',()=>change(i,true)));
-    steps.forEach(button=>button.addEventListener('click',()=>{
-      if(button.getAttribute('aria-disabled')!=='true')change(Number(button.dataset.photoStep));
-    }));
+    // Only the thumbnail strip stops at the ends. The viewer wraps like keyboard and swipe navigation.
+    for(const button of [...steps,...$$('[data-photo-step]',zoom)]){
+      button.hidden=thumbs.length<2;
+      button.addEventListener('click',()=>{
+        if(button.getAttribute('aria-disabled')!=='true')change(Number(button.dataset.photoStep));
+      });
+    }
     openPhoto.addEventListener('click',()=>{if(!recover(main)){openModal('zoom');change(0)}});
     zoom.addEventListener('keydown',e=>{
       if(enlarged && e.target===frame && e.key.startsWith('Arrow')){
