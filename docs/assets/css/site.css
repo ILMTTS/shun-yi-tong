@@ -1336,7 +1336,6 @@ html:not(:lang(zh)) .choice-name{letter-spacing:0;hyphens:auto}
 .catalog-next{text-align:center;margin-top:1.7rem}
 .catalog-next small{font:500 .82rem var(--sans)}
 .catalog-next button[hidden],.piece[hidden]{display:none!important}
-.fx-note{display:block;margin:.7rem 0 1.25rem;font:400 .78rem/1.55 var(--sans);letter-spacing:.012em;color:#665f50;overflow-wrap:anywhere}
 .catalog-results .filterbar{margin:1rem 0 .6rem}
 .catalog-results .result-count{flex:none}
 .catalog-results .piece-grid{margin-top:1.15rem}
@@ -1384,7 +1383,6 @@ html:not(:lang(zh)) .product-en{display:none}
  .piece-text .price{font-size:.91rem}
  .ask-line>.price{font-size:1.26rem}
  .variant-list .price{font-size:.9rem}
- .fx-note{font-size:.72rem}
  .catalog-results .filterbar{gap:.42rem}
  .gallery>.product-artwork{aspect-ratio:1.48}
 }

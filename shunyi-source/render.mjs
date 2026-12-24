@@ -171,7 +171,7 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=530" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=540-focus">
+ <link rel="stylesheet" href="/assets/css/site.css?v=541">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=16">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=1">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
@@ -181,7 +181,7 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=540-focus" defer></script>
  <script src="/assets/scripts/language.js?v=529" defer></script>
- <script src="/assets/scripts/fx.js?v=513" defer></script>
+ <script src="/assets/scripts/fx.js?v=541" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=17-procurement" defer></script>
  <script src="/assets/scripts/site.js?v=540-focus" defer></script>
@@ -213,7 +213,6 @@ function priceText(p,low=p.low,high=p.high) {
  const a=hkd(low),b=hkd(high);
  return `<span class="price"><span translate="no" data-money="${low}" data-upper="${high}" data-currency="${p.currency}">HK$${a}${a===b?'':'–'+b}</span></span>`;
 }
-const fxNote='<small class="fx-note" translate="no" data-fx-info>離線參考匯率 · Frankfurter · 2026-12-23</small>';
 const variantList=p=>p.variants?.length>1||p.variants?.[0]?.title?`<details class="variant-list" open><summary>規格及售價</summary><dl>${map(p.variants,(v,i)=>`<div><dt>${txt(v.title||String(i+1))}</dt><dd>${priceText(p,v.price,v.price)}</dd></div>`)}</dl></details>`:'';
 function purchase(p){
  return `<div class="product-purchase interactive" id="purchase" data-product="${p.id}" data-variant="${txt(p.variants[0].title)}">
@@ -272,7 +271,6 @@ function catalogueResults(list,overview){
   </div></div>
  <div class="filterbar interactive"><div class="filters" aria-label="按心願篩選" role="group"><span class="filter-label">${I('tune')}寓意</span>
  <button type="button" data-filter="" aria-pressed="true">全部</button>${map(M,m=>`<button type="button" data-filter="${m.id}" aria-pressed="false">${txt(m.name)}</button>`)}</div><span class="result-count" aria-live="polite">共 ${list.length} 款</span></div>
-  ${fxNote}
   <div class="piece-grid">${map(list,(p,i)=>card(p,i<3))}</div>
   <div class="catalog-next interactive"><button class="btn btn-border" data-catalog-more type="button" hidden><span>顯示更多</span> <small translate="no"></small> ${I('down')}</button></div>
  <div class="empty" hidden><p>這個分類暫時沒有符合心願的選物。</p><button type="button" class="text-link" data-reset>清除篩選 ${arr}</button></div>
@@ -282,7 +280,7 @@ const wishLinks=`<nav class="wish-row" aria-label="按心願選物">${map(M,m=>`
 const categoryTiles=`<section class="shell collection-block section" id="catalog" aria-label="產品系列">
  <div class="section-head"><h2>產品系列</h2>${textLink('/collection/','查看全部商品')}</div>
  ${wishLinks}
- <div class="home-picks"><div class="piece-grid">${map(homePicks,p=>card(p))}</div>${fxNote}
+ <div class="home-picks"><div class="piece-grid">${map(homePicks,p=>card(p))}</div>
  <p class="catalogue-more">${button('/collection/','查看全部商品','btn-border')}</p></div>
  </section>`;
 const homeServices=`<section class="home-service dark" id="rituals" aria-label="祈福服務"><div class="home-service-image">${photo('incense','木桌上的銅香爐升起一縷輕煙','(max-width: 740px) 100vw, 49vw')}</div>
@@ -355,7 +353,7 @@ function productPage(p){
  </div>
  <div class="product-summary">${tag(c.english+'  /  '+p.code)}<h1>${txt(p.name)}</h1>
  <p class="product-en" lang="en">${txt(p.english)}</p>
- <div class="ask-line">${priceText(p)}<a href="/guide/#${txt(c.guide)}">${I('guide')}${txt(c.guideText)}</a></div>${fxNote}${variantList(p)}${purchase(p)}
+ <div class="ask-line">${priceText(p)}<a href="/guide/#${txt(c.guide)}">${I('guide')}${txt(c.guideText)}</a></div>${variantList(p)}${purchase(p)}
  <div class="meanings">${map(p.meaning,id=>`<a href="/collection/?wish=${id}" data-wish-link="${txt(get(M,id).name)}">${I(get(M,id).icon)}${txt(get(M,id).name)}</a>`)}</div>
  <p class="prose">${txt(p.description)}</p>
  <a href="${faithPath}" class="product-blessing">${constellation}<span><strong>${faithName}的庇佑與力量</strong><span>${txt(p.blessing||c.blessing)}</span></span>${I('next')}</a>

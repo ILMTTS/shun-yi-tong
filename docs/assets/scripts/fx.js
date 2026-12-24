@@ -3,21 +3,11 @@
    Its Last-Modified is the API response time, not a market trade time. */
 (() => {
   'use strict';
-  const locales = {
-    zh:    ['', '參考匯率', '上次報價', '每日參考匯率', '離線參考匯率', '查詢時間'],
-    cn:    ['CNY', '参考汇率', '上次报价', '每日参考汇率', '离线参考汇率', '查询时间'],
-    en:    ['USD', 'Indicative rates', 'Last quote', 'Daily rates', 'Offline rates', 'Checked'],
-    fil:   ['PHP', 'Tantiyang palitan', 'Huling palitan', 'Arawang palitan', 'Offline na palitan', 'Sinuri'],
-    id:    ['IDR', 'Kurs acuan', 'Kurs terakhir', 'Kurs harian', 'Kurs luring', 'Diperiksa'],
-    hi:    ['INR', 'सांकेतिक दरें', 'पिछली दरें', 'दैनिक दरें', 'ऑफ़लाइन दरें', 'जाँच समय'],
-    th:    ['THB', 'อัตราอ้างอิง', 'อัตราก่อนหน้า', 'อัตรารายวัน', 'อัตราออฟไลน์', 'ตรวจสอบเมื่อ'],
-    ja:    ['JPY', '参考為替レート', '前回の参考レート', '日次レート', 'オフライン参考レート', '取得日時'],
-    ko:    ['KRW', '참고 환율', '이전 환율', '일별 환율', '오프라인 환율', '조회 시각'],
-    ms:    ['MYR', 'Kadar rujukan', 'Kadar terakhir', 'Kadar harian', 'Kadar luar talian', 'Disemak'],
-    fr:    ['EUR', 'Taux indicatifs', 'Derniers taux', 'Taux journaliers', 'Taux hors ligne', 'Consulté le'],
-    de:    ['EUR', 'Referenzkurse', 'Letzte Kurse', 'Tageskurse', 'Offline-Kurse', 'Abgerufen']
+  const currencies = {
+    zh:'', cn:'CNY', en:'USD', fil:'PHP', id:'IDR', hi:'INR',
+    th:'THB', ja:'JPY', ko:'KRW', ms:'MYR', fr:'EUR', de:'EUR'
   };
-  const codes = [...new Set(['TWD',...Object.values(locales).map(v=>v[0]).filter(Boolean)])];
+  const codes = [...new Set(['TWD',...Object.values(currencies).filter(Boolean)])];
   const currentURL = 'https://api.coinbase.com/v2/exchange-rates?currency=HKD';
   const dailyURL = 'https://api.frankfurter.dev/v2/rates?base=HKD&quotes=' + codes.join(',');
   const storageKey = 'syk.fx.v1', interval = 120000;
@@ -43,11 +33,11 @@
       return {...rec,rates:readRates(rec.rates)};
     } catch {return null;}
   }
-  let quote = cached() || backup, offline = false, inFlight, attempted = 0;
-  const locale = () => {
+  let quote = cached() || backup, inFlight, attempted = 0;
+  const localCurrency = () => {
     const tag = document.documentElement.lang.toLowerCase();
-    if (/^zh-(?:cn|hans)/.test(tag)) return locales.cn;
-    return locales[tag.split('-')[0]] || locales.zh;
+    if (/^zh-(?:cn|hans)/.test(tag)) return currencies.cn;
+    return currencies[tag.split('-')[0]] || currencies.zh;
   };
   const formatters = new Map();
   function decimal(value, code) {
@@ -59,7 +49,7 @@
     return Number(value) / quote.rates[currency];
   }
   function format(low, upper, currency='HKD') {
-    const foreign = locale()[0];
+    const foreign = localCurrency();
     const a = hkd(low,currency);
     const b = upper==null || upper===''?a:hkd(upper,currency);
     if (!Number.isFinite(a)||!Number.isFinite(b)) return '—';
@@ -69,17 +59,9 @@
     };
     return 'HK$'+range('HKD')+(foreign?'  ≈ '+foreign+' '+range(foreign):'');
   }
-  function info() {
-    const words = locale();
-    const stale = !quote.daily && (Date.now()-Date.parse(quote.time)>600000 ||
-      Date.now()-quote.checked>600000 || [0,6].includes(new Date().getUTCDay()));
-    const status = !quote.checked || offline ? 4 : quote.daily ? 3 : stale ? 2 : 1;
-    const when = quote.daily?quote.time:words[5]+' '+new Date(quote.time).toISOString().slice(0,16).replace('T',' ')+' UTC';
-    return words[status]+' · '+quote.provider+' · '+when;
-  }
-  const selector = '[data-money],[data-fx-info]';
+  const selector = '[data-money]';
   function update(el) {
-    const value = el.hasAttribute('data-money')?format(el.dataset.money,el.dataset.upper,el.dataset.currency||'HKD'):info();
+    const value = format(el.dataset.money,el.dataset.upper,el.dataset.currency||'HKD');
     if (el.textContent!==value) el.textContent=value;
   }
   function render(root=document) {
@@ -115,7 +97,7 @@
   function refresh(force=false) {
     if (inFlight) return inFlight;
     const newer = cached();
-    if (newer && newer.checked>quote.checked) {quote=newer;offline=false;render();}
+    if (newer && newer.checked>quote.checked) {quote=newer;render();}
     if (!force && Date.now()-Math.max(attempted,quote.checked)<interval) return Promise.resolve();
     attempted=Date.now();
     inFlight = (async()=>{
@@ -126,15 +108,14 @@
       }
       if (result && (result.provider==='Coinbase'||Date.parse(result.time)>=Date.parse(quote.time))) {
         quote=result;
-        offline=false;
         try {localStorage.setItem(storageKey,JSON.stringify(quote));} catch {}
-      } else offline=true;
+      }
       render();
       window.dispatchEvent(new Event('shopfx:update'));
     })().finally(()=>{inFlight=null;});
     return inFlight;
   }
-  window.ShopFX = {render,format,hkd,refresh,info};
+  window.ShopFX = {render,format,hkd,refresh};
   const start = () => {
     const poll = () => {
       if (!document.hidden && document.querySelector(selector)) refresh();
