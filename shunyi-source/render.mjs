@@ -174,7 +174,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
  <title>${txt(titleLine)}</title>
- <meta name="theme-color" content="${home?'#10201b':'#faf8f2'}">
+ <meta name="theme-color" content="${home?'#10201b':'#faf6f3'}">
  <meta name="description" content="${txt(description)}">
  ${showcase?`<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://api.coinbase.com https://api.frankfurter.dev; form-action 'none'; base-uri 'none'; object-src 'none'">`:''}
  ${noindex?'<meta name="robots" content="noindex">':''}
@@ -186,7 +186,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=548" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=552-partners">
+ <link rel="stylesheet" href="/assets/css/site.css?v=554-canvas">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=16">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=1">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
