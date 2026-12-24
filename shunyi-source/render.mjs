@@ -187,21 +187,21 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=548" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=559-sc">
+ <link rel="stylesheet" href="/assets/css/site.css?v=560-options">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
  <script src="/assets/scripts/english.js?v=552-partners" defer></script>
  <script src="/assets/scripts/translations.js?v=552-partners" defer></script>
- <script src="/assets/scripts/store-words.js?v=557-hearts" defer></script>
+ <script src="/assets/scripts/store-words.js?v=560-options" defer></script>
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=557-hearts" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>
  <script src="/assets/scripts/fx.js?v=541" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=17-procurement" defer></script>
- <script src="/assets/scripts/site.js?v=557-hearts" defer></script>
- <script src="/assets/scripts/cart.js?v=2" defer></script>
+ <script src="/assets/scripts/site.js?v=560-options" defer></script>
+ <script src="/assets/scripts/cart.js?v=560-options" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=16" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
@@ -237,18 +237,52 @@ ${dialogs(active,path)}
    .replace(/\bsrcset="([^"]+)"/g,(_,set)=>'srcset="'+set.replace(/(^|,\s*)\/(?!\/)/g,'$1'+prefix+'/')+'"'):html;
  write(path==='404.html'?path:path.substring(1)+'index.html',resolved.replace(/[ \t]+$/gm,''))
 }
-function priceText(p,low=p.low,high=p.high) {
- if(!['TWD','HKD'].includes(p.currency)||!Number.isFinite(low)||!Number.isFinite(high)||low<0||high<low)throw Error('Invalid price '+p.id);
- const hkd=n=>(n/(p.currency==='TWD'?4.2233:1)).toLocaleString('en-HK',{maximumFractionDigits:0});
- const a=hkd(low),b=hkd(high);
- return `<span class="price"><span translate="no" data-money="${low}" data-upper="${high}" data-currency="${p.currency}">HK$${a}${a===b?'':'–'+b}</span></span>`;
+function priceText(p,amount=p.low,live=false) {
+ if(!['TWD','HKD'].includes(p.currency)||!Number.isFinite(amount)||amount<0)throw Error('Invalid price '+p.id);
+ const hkd=(amount/(p.currency==='TWD'?4.2233:1)).toLocaleString('en-HK',{maximumFractionDigits:0});
+ return `<span class="price"${live?' aria-live="polite" aria-atomic="true"':''}><span translate="no" data-money="${amount}" data-currency="${p.currency}">HK$${hkd}</span></span>`;
 }
-const variantList=p=>p.variants?.length>1||p.variants?.[0]?.title?`<details class="variant-list" open><summary>規格及售價</summary><dl>${map(p.variants,(v,i)=>`<div><dt>${txt(v.title||String(i+1))}</dt><dd>${priceText(p,v.price,v.price)}</dd></div>`)}</dl></details>`:'';
+const colours=new Map([['大紅','red'],['暗紅','burgundy'],['黑','black']]);
+const wristSize=/^(?:手圍)?(\d+(?:\.\d+)?)(?:cm)?-(\d+(?:\.\d+)?)cm(?:[\s/-]+(.+))?$/i;
+function variantOptions(p){
+ const options=p.variants;
+ const initial=options.findIndex(v=>v.price===p.low);
+ if(initial<0)throw Error('Missing lowest price option '+p.id);
+ const bead=options.every(v=>/^\d+(?:\.\d+)?mm$/i.test(v.title));
+ const sizes=options.map(v=>v.title.match(wristSize));
+ const wrist=sizes.every(Boolean);
+ const colour=options.every(v=>colours.has(v.title));
+ const heading=bead?'珠徑':wrist?'手圍':colour?'顏色':'選擇規格';
+ const tone=p.materials==='白水晶'?'clear':p.materials.includes('金')?'gold':p.materials.includes('銀')?'silver':'dark';
+ const title=(v,i)=>txt(v.title||String(i+1));
+ const labels=map(options,(v,i)=>{
+   const size=wrist&&sizes[i];
+   const name=size?`<span translate="no">${size[1]}–${size[2]} cm</span>${size[3]?` <span>${txt(size[3])}</span>`:''}`:title(v,i);
+   return `<span${i===initial?'':' hidden'}>${name}</span>`;
+ });
+ return `<fieldset class="variant-options"><legend><span>${heading}</span><strong id="variant-title" aria-hidden="true">${labels}</strong></legend>
+ <div class="variant-choices">${map(options,(v,i)=>{
+   const size=wrist&&sizes[i];
+   let icon='',caption=title(v,i);
+   if(bead)icon=`<span class="bead bead-${tone}" data-mm="${parseFloat(v.title)}"></span>`;
+   if(colour)icon=`<span class="swatch swatch-${colours.get(v.title)}"></span>`;
+   if(size){
+     icon=`<span class="wrist-size" translate="no">${size[1]}–${size[2]}<small>cm</small></span>`;
+     caption=txt(size[3]);
+   }
+   return `<label class="variant-choice${size?' variant-wrist':''}">
+    <input type="radio" name="variant" value="${i}" data-variant="${txt(v.title)}" data-price="${v.price}" aria-label="${title(v,i)}" autocomplete="off"${i===initial?' checked':''}>
+    <span class="variant-circle" aria-hidden="true">${icon||txt(i+1)}</span>${caption?`<span class="variant-caption">${caption}</span>`:''}
+   </label>`;
+ })}</div></fieldset>`;
+}
 function purchase(p){
- return `<div class="product-purchase interactive" id="purchase" data-product="${p.id}" data-variant="${txt(p.variants[0].title)}">
- ${p.variants.length>1?`<label for="cart-select">選擇規格</label><select id="cart-select" required><option value="">請選擇規格</option>${map(p.variants,(v,i)=>`<option value="${i}" data-variant="${txt(v.title)}">${txt(v.title||String(i+1))}</option>`)}</select>`:''}
+ const multiple=p.variants.length>1;
+ const fallback=multiple?`<noscript>${map(p.variants,v=>`<p>${txt(v.title)} · ${priceText(p,v.price)}</p>`)}</noscript>`:'';
+ return `<div class="product-purchase interactive" id="purchase" data-product="${p.id}"${multiple?'':` data-variant="${txt(p.variants[0].title)}"`}>
+ ${multiple?variantOptions(p):''}
  <button type="button" class="btn btn-solid" id="cart-add">${I('cart')}<span>加入購物車</span></button>
- <div aria-live="polite">${memberGate('purchase')}<p id="cart-product-status"></p></div></div>`;
+ <div aria-live="polite">${memberGate('purchase')}<p id="cart-product-status"></p></div></div>${fallback}`;
 }
 function card(p,priority=false){
  const c=get(C,p.category),href=productUrl(p);
@@ -382,9 +416,9 @@ function productPage(p){
  </div>
  <div class="product-summary">${tag(c.english+'  /  '+p.code)}<h1>${txt(p.name)}</h1>
  <p class="product-en" lang="en">${txt(p.english)}</p>
- <div class="ask-line">${priceText(p)}<a href="/guide/#${txt(c.guide)}">${I('guide')}${txt(c.guideText)}</a></div>
+ <div class="ask-line">${priceText(p,p.low,p.variants.length>1)}<a href="/guide/#${txt(c.guide)}">${I('guide')}${txt(c.guideText)}</a></div>
  ${givingNote}
- ${variantList(p)}${purchase(p)}
+ ${purchase(p)}
  <div class="meanings">${map(p.meaning,id=>`<a href="/collection/?wish=${id}" data-wish-link="${txt(get(M,id).name)}">${I(get(M,id).icon)}${txt(get(M,id).name)}</a>`)}</div>
  <p class="prose">${txt(p.description)}</p>
  <a href="${faithPath}" class="product-blessing">${constellation}<span><strong>${faithName}的庇佑與力量</strong><span>${txt(p.blessing||c.blessing)}</span></span>${I('next')}</a>

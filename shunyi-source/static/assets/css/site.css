@@ -655,9 +655,45 @@ html:lang(zh) :is(.menu-sub a small,.service-with-hint small,.ritual-summary){wo
 }
 .search-filters select:disabled{opacity:.65}
 .product-purchase,.cart-content{font-family:var(--sans);letter-spacing:0}
-.js .product-purchase.interactive{display:grid!important;gap:.5rem;justify-items:start;margin:1.1rem 0;scroll-margin-top:calc(var(--mast) + 1rem)}
-.product-purchase select,.cart-content input{width:100%;min-height:44px;min-width:0;padding:.48rem .7rem;border:1px solid var(--border);background:white;color:var(--ink);font:inherit}
-.product-purchase select{width:min(100%,20rem)}
+.js .product-purchase.interactive{display:grid!important;gap:.85rem;justify-items:start;margin:1.1rem 0;scroll-margin-top:calc(var(--mast) + 1rem)}
+.cart-content input{width:100%;min-height:44px;min-width:0;padding:.48rem .7rem;border:1px solid var(--border);background:white;color:var(--ink);font:inherit}
+.variant-options{padding:0;margin:0;border:0;min-inline-size:0;max-inline-size:100%}
+.variant-options legend{padding:0;font-size:.88rem;color:var(--text);overflow-wrap:anywhere}
+.variant-options legend strong{margin-inline-start:.55em;color:var(--ink);font-weight:650}
+.variant-choices{display:flex;flex-wrap:wrap;align-items:start;gap:.42rem .6rem;margin-top:.5rem}
+.variant-choice{display:grid;position:relative;justify-items:center;align-content:start;gap:.26rem;max-width:5.3rem;padding:.12rem 0;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
+.variant-choice input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.variant-circle{display:grid;place-items:center;width:47px;height:47px;border:1px solid #bdb7aa;border-radius:50%;background:var(--paper);color:var(--pine);font-size:.83rem;font-weight:580;line-height:1.1}
+.variant-wrist .variant-circle{width:3.75rem;height:3.75rem}
+.variant-choices:has(.wrist-size):has([data-variant*="."]) .variant-circle{width:4.75rem;height:4.75rem}
+.variant-choices:has(.variant-wrist:nth-child(6)){display:grid;grid-template-columns:repeat(3,minmax(0,5.3rem))}
+.variant-choice input:checked+.variant-circle{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.variant-choice input:focus-visible+.variant-circle{outline:2px solid #a06c29;outline-offset:3px}
+@media(hover:hover){.variant-choice:hover .variant-circle{border-color:var(--honey)}}
+@media(forced-colors:active){.variant-choice input:checked+.variant-circle{border:2px solid Highlight}}
+.variant-caption{font-size:.78rem;line-height:1.35;color:var(--text);overflow-wrap:anywhere}
+.variant-choice input:checked~.variant-caption{color:var(--ink);font-weight:680}
+.wrist-size{font-size:.72rem;white-space:nowrap;letter-spacing:0}
+.wrist-size small{display:block;font-size:.8em;margin-top:.15em}
+.variant-circle :is(.bead,.swatch){border-radius:50%}
+.bead{--size:19px;--shine:#a1a9a6;--middle:#3a3e3c;--shadow:#121918;
+ width:var(--size);height:var(--size);background:radial-gradient(ellipse at 31% 22%,#ffffffa6 1%,transparent 13%),radial-gradient(circle at 34% 29%,var(--shine),var(--middle) 36%,var(--shadow) 80%);box-shadow:inset -1px -2px 3px #fff2,0 2px 4px #11231f3b}
+.bead-gold{--shine:#e8cd85;--middle:#886848;--shadow:#2e221b}
+.bead-silver{--shine:#e3e9eb;--middle:#899294;--shadow:#383d3e}
+.bead-clear{--shine:#fff;--middle:#e3e1d9;--shadow:#999c95}
+.bead[data-mm="8.5"]{--size:20px}
+.bead[data-mm="10"]{--size:23px}
+.bead[data-mm="10.5"]{--size:24px}
+.bead[data-mm="11"]{--size:25px}
+.bead[data-mm="12"]{--size:27px}
+.bead[data-mm="12.5"]{--size:28px}
+.bead[data-mm="13"]{--size:29px}
+.bead[data-mm="14"]{--size:31px}
+.bead[data-mm="14.5"]{--size:32px}
+.swatch{width:35px;height:35px}
+.swatch-red{background:#b43335}
+.swatch-burgundy{background:#742e3e}
+.swatch-black{background:#242322}
 .cart-gate div{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.9rem}
 #purchase-gate{margin-top:.3rem;padding:.9rem 1rem;background:var(--pale);border-left:2px solid var(--mark)}
 #purchase-gate .btn{min-height:44px;white-space:normal}
@@ -677,7 +713,7 @@ html:lang(zh) :is(.menu-sub a small,.service-with-hint small,.ritual-summary){wo
 .giving-note button{max-width:100%;background:none;border:0;padding:.6rem 0;margin-block:-.6rem;color:var(--honey);font-weight:600;text-decoration:underline;text-underline-offset:.23em}
 html:not(:lang(zh)) .giving-note button{margin-inline-start:.28em;max-width:calc(100% - .28em)}
 .giving-note button:hover{color:var(--pine)}
-.giving-note+.variant-list,.js .giving-note+.product-purchase.interactive{margin-top:.4rem}
+.js .giving-note+.product-purchase.interactive{margin-top:.72rem}
 #partners{margin:auto;width:min(26rem,90vw);max-height:90dvh;border-radius:16px;box-shadow:0 14px 62px #061d1840;overscroll-behavior:contain;overflow-wrap:anywhere}
 #partners .dialog-body{padding:1.15rem clamp(1.2rem,5vw,1.8rem) 1.7rem}
 #partners .dialog-title{margin-bottom:1.15rem;padding-bottom:.65rem}
@@ -1456,17 +1492,9 @@ html:not(:lang(zh)) .choice-name{letter-spacing:0;hyphens:auto}
 .faith-series .ico{width:32%;height:62%;stroke-width:1}
 .home-picks{margin-top:clamp(1.2rem,2.3vw,2.2rem)}
 .home-picks .catalogue-more{text-align:center}
-.piece-text,.piece-text h3 a,.price,.product-summary,.variant-list dd{min-width:0;overflow-wrap:anywhere}
+.piece-text,.piece-text h3 a,.price,.product-summary{min-width:0;overflow-wrap:anywhere}
 .price{white-space:normal;letter-spacing:.01em}
 .ask-line{flex-wrap:wrap;row-gap:.45rem}
-.variant-list{margin:1.1rem 0}
-.variant-list summary{cursor:pointer;padding:.7rem 0;font-weight:600}
-.variant-list dl{margin:0 0 .7rem}
-.variant-list dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.55rem 0}
-.variant-list dl>div+div{border-top:1px solid #ad8a5733}
-.variant-list dt{flex:1 1 32%;overflow-wrap:anywhere}
-.variant-list dd{margin:0;text-align:right;max-width:67%}
-.variant-list .price{font-size:1rem}
 .thumbs{overflow:auto;padding:.4rem 0}
 .thumbs button{flex:none}
 .no-cover{font:500 .75rem var(--sans);min-width:5rem;text-align:center}
@@ -1484,7 +1512,6 @@ html:not(:lang(zh)) .product-en{display:none}
  .piece-meta{letter-spacing:0}
  .piece-text .price{font-size:.91rem}
  .ask-line>.price{font-size:1.26rem}
- .variant-list .price{font-size:.9rem}
  .catalog-results .filterbar{gap:.42rem}
  .gallery>.product-artwork{aspect-ratio:1.48}
 }

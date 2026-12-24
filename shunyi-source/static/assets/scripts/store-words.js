@@ -47,8 +47,13 @@
     fr: 'Contactez Shun Yuen Kok par e-mail ou sur WhatsApp.',
     de: 'Kontaktieren Sie Shun Yuen Kok per E-Mail oder WhatsApp.'
   };
+  const colourLabels = {
+    en:'Colour', 'zh-CN':'颜色', fil:'Kulay', id:'Warna', hi:'रंग', th:'สี',
+    ja:'色', ko:'색상', ms:'Warna', fr:'Couleur', de:'Farbe'
+  };
   for (const code of Object.keys(words)) {
     words[code]['歡迎透過電郵或 WhatsApp 聯絡順願閣。'] = contactIntro[code];
+    words[code]['顏色'] = colourLabels[code];
     if (code !== 'en' && code !== 'zh-CN') words[code] = {...words.en, ...words[code]};
   }
   window.storeWords = words;

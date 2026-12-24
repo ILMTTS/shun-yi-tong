@@ -10,7 +10,9 @@
   const contact = byId('cart-contact'), error = byId('cart-error');
   const emailCheck = document.createElement('input');
   emailCheck.type = 'email';
-  const purchase = byId('purchase'), select = byId('cart-select'), add = byId('cart-add');
+  const purchase = byId('purchase'), add = byId('cart-add');
+  const options = [...(purchase?.querySelectorAll('input[name="variant"]') || [])];
+  const selected = () => options.find(option => option.checked);
   const itemTemplate = byId('cart-row-template');
   let catalog, pending, busy = false, account, currentRows = [];
 
@@ -22,12 +24,11 @@
   }
 
   function showPurchaseGate() {
-    const variant = select ? select.value : '0';
+    const variant = selected()?.value || '0';
     for (const link of [byId('purchase-register'),byId('purchase-signin')]) {
       const url = new URL(link.href);
       url.searchParams.set('item',purchase.dataset.product);
-      if (variant === '') url.searchParams.delete('variant');
-      else url.searchParams.set('variant',variant);
+      url.searchParams.set('variant',variant);
       link.href = url.href;
     }
     byId('purchase-gate').hidden = false;
@@ -123,22 +124,35 @@
 
   if (add) {
     const requested = new URL(location.href).searchParams.get('variant');
-    if (select && requested !== null && [...select.options].some(o => o.value === requested)) select.value = requested;
-    select?.addEventListener('change', () => {
-      if (!byId('purchase-gate').hidden) showPurchaseGate();
-    });
+    const restored = options.find(option => option.value === requested);
+    if (restored) restored.checked = true;
+    if (options.length) {
+      const price = document.querySelector('.ask-line [data-money]');
+      const titles = [...byId('variant-title').children];
+      const updateSelection = () => {
+        const option = selected();
+        titles.forEach((title,i) => { title.hidden = options[i] !== option; });
+        if (price.dataset.money !== option.dataset.price) {
+          price.dataset.money = option.dataset.price;
+          fx.render(price);
+        }
+        if (!byId('purchase-gate').hidden) showPurchaseGate();
+      };
+      purchase.querySelector('.variant-options').addEventListener('change',updateSelection);
+      window.addEventListener('pageshow',updateSelection);
+      updateSelection();
+    }
     add.addEventListener('click', async () => {
       if (busy) return;
       busy = true;
-      const id = purchase.dataset.product, choice = select ? select.value : '0';
+      const id = purchase.dataset.product, variant = selected()?.dataset.variant ?? purchase.dataset.variant;
       const feedback = byId('cart-product-status');
       feedback.textContent = '';
       try {
         await member.ready;
         if (!member.supported) { feedback.textContent = '請在支援本機會員的瀏覽器開啟此網站。'; return; }
         if (!member.snapshot()) { showPurchaseGate(); return; }
-        if (choice === '') { select.reportValidity(); return; }
-        await member.changeCart(id,select ? select.selectedOptions[0].dataset.variant : purchase.dataset.variant,1);
+        await member.changeCart(id,variant,1);
         notify('已加入購物車');
       } catch (err) { feedback.textContent = err.code ? err.message : '未能更新購物車，請再試一次。'; }
       finally { busy = false; }

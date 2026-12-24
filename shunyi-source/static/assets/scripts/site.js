@@ -181,9 +181,8 @@
     text.append(name,create('small','',r.category?r.type:r.type===resultGroup(r)?r.short:r.type+' · '+r.short));
     if(r.variants?.length) {
       const price=create('small','result-price');
-      const prices=r.variants.map(v=>v.price);
       price.setAttribute('translate','no');
-      Object.assign(price.dataset,{currency:r.currency,money:Math.min(...prices),upper:Math.max(...prices)});
+      Object.assign(price.dataset,{currency:r.currency,money:Math.min(...r.variants.map(v=>v.price))});
       window.ShopFX.render(price);
       text.append(price);
     }
