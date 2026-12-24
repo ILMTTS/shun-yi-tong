@@ -127,7 +127,7 @@ const cartDrawer=()=>drawer('cart','購物車',`<div class="cart-content">
  <template id="cart-row-template"><li class="cart-row"><div class="cart-item-info"><a></a><small class="cart-variant"></small></div><strong class="cart-row-price" translate="no"></strong>
  <div class="cart-quantity"><button type="button" class="tools" data-cart-step="-1" aria-label="減少數量">${I('minus')}</button><span class="cart-units"></span><button type="button" class="tools" data-cart-step="1" aria-label="增加數量">${I('plus')}</button></div>
  <button type="button" class="tools cart-remove" data-cart-step="0" aria-label="移除商品">${I('remove')}</button></li></template></div>`);
-const budgetFilter=id=>`<label class="budget"><span>HK$</span><select id="${id}" aria-label="HK$"><option value="">全部</option><option value="0:299">0 – 299</option><option value="300:599">300 – 599</option><option value="600:999">600 – 999</option><option value="1000:1999">1,000 – 1,999</option><option value="2000:">2,000 +</option></select></label>`;
+const budgetFilter=id=>`<label class="budget"><span>HKD</span><select id="${id}" aria-label="HKD"><option value="">全部</option><option value="0:299">0 – 299</option><option value="300:599">300 – 599</option><option value="600:999">600 – 999</option><option value="1000:1999">1,000 – 1,999</option><option value="2000:">2,000 +</option></select></label>`;
 const searchPrompt=`<div class="search-entry">${I('search')}<input type="search" id="keyword" enterkeyhint="search" maxlength="60" placeholder="搜尋水晶、編繩或服務" autocomplete="off" aria-label="輸入搜尋字詞"></div>
  <div class="search-filters">
  <label><span>分類</span><select id="search-type"><option value="">所有分類</option><option value="products">產品系列</option>${map(C,c=>`<option value="${c.id}">${txt(c.name)}</option>`)}<option value="services">祈福服務</option><option value="faith">本閣信仰</option><option value="examples">產品配搭</option><option value="guides">結緣指南</option></select></label>
@@ -200,7 +200,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=566-prices">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=2">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=567-hkd">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=2">':''}
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
@@ -210,11 +210,11 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=557-hearts" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>
- <script src="/assets/scripts/fx.js?v=565-christmas" defer></script>
+ <script src="/assets/scripts/fx.js?v=567-hkd" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=17-procurement" defer></script>
  <script src="/assets/scripts/site.js?v=565-christmas" defer></script>
- <script src="/assets/scripts/cart.js?v=565-christmas" defer></script>
+ <script src="/assets/scripts/cart.js?v=567-hkd" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=16" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
@@ -255,8 +255,8 @@ function priceText(p,amount=p.low,live=false,placement='detail') {
  const sale=onSale(p), original=Math.round(amount/(p.currency==='TWD'?4.2233:1));
  const money=`translate="no" data-money="${amount}" data-currency="${p.currency}"`;
  const current=sale?original*9/10:original;
- const previous=sale&&placement!=='button'?`<del ${money}>HK$${original.toLocaleString('en-HK')}</del>`:'';
- return `<span class="price"${live?' aria-live="polite" aria-atomic="true"':''}><span ${money}${sale?' data-sale':''}>HK$${current.toLocaleString('en-HK')}</span>${previous}${sale&&placement==='detail'?saleBadge:''}</span>`;
+ const previous=sale&&placement!=='button'?`<del ${money}>HKD ${original.toLocaleString('en-HK')}</del>`:'';
+ return `<span class="price"${live?' aria-live="polite" aria-atomic="true"':''}><span ${money}${sale?' data-sale':''}>HKD ${current.toLocaleString('en-HK')}</span>${previous}${sale&&placement==='detail'?saleBadge:''}</span>`;
 }
 const colours=new Map([['大紅','red'],['暗紅','burgundy'],['黑','black']]);
 const wristSize=/^(?:手圍)?(\d+(?:\.\d+)?)(?:cm)?-(\d+(?:\.\d+)?)cm(?:[\s/-]+(.+))?$/i;

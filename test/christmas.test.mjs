@@ -33,11 +33,11 @@ test('all variants use 90% of the posted HKD price for sale products only',()=>{
     assert.equal(price.includes('<del '),sale,p.id);
     const original=v=>Math.round(v/(p.currency==='TWD'?4.2233:1));
     const expected=v=>original(v)*(sale?9:10);
-    assert.equal(price.match(/>HK\$([^<]+)/)[1],(expected(p.low)/10).toLocaleString('en-HK'),p.id);
+    assert.equal(price.match(/>HKD\u00a0([^<]+)/)[1],(expected(p.low)/10).toLocaleString('en-HK'),p.id);
     for(const v of row.variants){
       const tenths=fx.unitTenths(v.price,row.currency,row.sale);
       assert.equal(tenths,expected(v.price),p.id);
-      assert.equal(fx.format(tenths/10),'HK$'+(expected(v.price)/10).toLocaleString('en-HK'),p.id);
+      assert.equal(fx.format(tenths/10),'HKD\u00a0'+(expected(v.price)/10).toLocaleString('en-HK'),p.id);
     }
   }
 });

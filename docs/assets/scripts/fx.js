@@ -64,7 +64,7 @@
       const x = decimal(a*quote.rates[code],code), y = decimal(b*quote.rates[code],code);
       return x===y?x:x+'–'+y;
     };
-    return 'HK$'+range('HKD')+(foreign?'  ≈ '+foreign+' '+range(foreign):'');
+    return 'HKD '+range('HKD')+(foreign?'  ≈ '+foreign+' '+range(foreign):'');
   }
   const selector = '[data-money]';
   function update(el) {

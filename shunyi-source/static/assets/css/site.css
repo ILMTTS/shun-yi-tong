@@ -294,6 +294,7 @@ body[data-profile="pages"] [data-open="bag"]:has([data-count]:not([hidden])) .ic
 .piece-text h3 a:hover{text-decoration:underline;text-decoration-color:var(--mark);text-underline-offset:.24em}
 .piece-text p{margin-top:.46rem;color:var(--text);font-size:.92rem;letter-spacing:.04em}
 .price{display:inline-flex;flex-wrap:wrap;gap:.2rem .52rem;align-items:baseline;color:var(--pine);font:var(--price-weight) 1.05rem/1.5 var(--sans);font-variant-numeric:tabular-nums}
+[data-money],.cart-row-price,#cart-amount,.budget>span,.budget select{opacity:.7}
 .price small{font-size:.72rem;color:#6b6252;letter-spacing:.045em}
 .home-story{position:relative;isolation:isolate;overflow:hidden;background:#f1efe5;padding-block:clamp(2.5rem,5.25vw,5.5rem)}
 .home-story::before{content:"";position:absolute;inset:auto 0 0;height:69%;background:url('../icons/hills.svg') center bottom/cover no-repeat;opacity:.24;pointer-events:none;z-index:-1}
