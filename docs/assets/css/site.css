@@ -342,13 +342,17 @@ body[data-profile="pages"] [data-open="bag"]:has([data-count]:not([hidden])) .ic
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .pair-link:is(:hover,:focus-visible) .pair-images img{transform:scale(1.012)}
 }
-.home-examples{background:var(--canvas)}
 .pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(2.25rem,4vw,4.8rem) clamp(1.25rem,3.8vw,4.5rem)}
-.pair-grid.pair-preview{grid-template-columns:repeat(3,minmax(0,1fr))}
 .pair-card{scroll-margin-top:1rem;min-width:0;position:relative}
+/* Only the homepage photos run edge to edge. Keep captions inside each pair. */
+.home-examples{background:var(--canvas);padding-block:clamp(1rem,1.9vw,2rem) clamp(2.6rem,4.2vw,4.5rem)}
+.pair-grid.pair-preview{grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.pair-preview .pair-images{gap:0;aspect-ratio:4/3;grid-template-rows:minmax(0,1fr)}
+.pair-preview .pair-images img{height:100%;aspect-ratio:auto}
 .pair-link{height:100%;display:flex;flex-direction:column}
+.pair-link:focus-visible{outline-offset:-3px}
 .pair-link:hover .arrowline{transform:translateX(3px)}
-.pair-caption{padding-top:1.32rem}
+.pair-caption{padding:clamp(1.1rem,1.65vw,1.8rem) clamp(1rem,2.6vw,3rem) 0;overflow-wrap:anywhere}
 .pair-caption h3{display:flex;justify-content:space-between;align-items:center;gap:.8rem;letter-spacing:.072em;font-size:clamp(1.32rem,2vw,1.92rem);margin:.48rem 0}
 .pair-caption .arrowline{width:clamp(24px,2.35vw,38px);flex:none;color:var(--honey)}
 .occasion-label{font:520 .81rem/1.5 var(--serif);color:var(--honey);letter-spacing:.15em;display:flex;align-items:center;gap:.63rem}
@@ -361,18 +365,15 @@ body[data-profile="pages"] [data-open="bag"]:has([data-count]:not([hidden])) .ic
 .pair-pieces a{display:inline-flex;align-items:center;gap:.35rem;color:var(--honey);padding:.43rem 0;font-size:.88rem;letter-spacing:.05em}
 .pair-pieces a:hover{color:var(--pine)}
 .pair-pieces .ico{width:13px;height:13px}
-@media(max-width:890px){
- .pair-grid.pair-preview{grid-template-columns:minmax(0,1fr);gap:1.5rem}
- .pair-link{display:grid;grid-template-columns:48% minmax(0,1fr);align-items:center;gap:5%}
- .pair-caption{padding:0}
+@media(max-width:760px){
+ .pair-grid.pair-preview{grid-template-columns:minmax(0,1fr);gap:1.75rem}
+ .pair-caption{padding:1rem var(--gutter) 0}
  .pair-caption h3{font-size:clamp(1.14rem,3.5vw,1.65rem);margin:.27rem 0}
 }
 @media(max-width:600px){
- .pair-link{display:flex;align-items:stretch;gap:.8rem}
  .pair-caption h3{font-size:1.2rem;gap:.48rem;margin:.16rem 0}
  .pair-caption .arrowline{width:24px}
  .pair-caption .occasion-label{font-size:.78rem;letter-spacing:.09em}
- .pair-caption .occasion-label::before{width:1.1rem}
  .pair-caption .pair-short{font-size:.9rem;letter-spacing:.025em}
 }
 .example-catalogue{padding-bottom:var(--section)}
@@ -937,7 +938,6 @@ html:not(:lang(zh)) .giving-note button{margin-inline-start:.28em;max-width:calc
 .ritual-connection a{display:inline-flex;align-items:center;color:var(--honey);font-weight:620;gap:.44rem;letter-spacing:.055em;font-size:.89rem}
 .ritual-connection a:hover{color:var(--pine)}
 .ritual-connection .ico{width:14px;height:14px}
-.home-examples>.shell{padding-top:clamp(1rem,1.9vw,2rem);padding-bottom:clamp(3rem,5.95vw,6rem)}
 .home-examples .section-title h2{font-size:clamp(1.5rem,2.1vw,2.14rem)}
 .home-examples .section-head{margin-bottom:.55rem}
 .home .service-menu a{min-height:72px;padding-block:1rem}

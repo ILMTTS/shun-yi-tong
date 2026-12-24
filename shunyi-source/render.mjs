@@ -187,7 +187,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=548" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=557-hearts">
+ <link rel="stylesheet" href="/assets/css/site.css?v=558-pairings">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
@@ -343,11 +343,11 @@ function pairingCard(example,preview=false){
  <p class="pair-detail">${txt(example.detail)}</p><ul class="pair-pieces" aria-label="配搭選物">${map(pieces,p=>`<li><a href="${productUrl(p)}">${txt(p.name)}${I('next')}</a></li>`)}</ul>
  </div></article>`;
 }
-const homeExamples=E.length?`<section class="home-examples" aria-labelledby="home-example-heading"><div class="shell section">
+const homeExamples=E.length?`<section class="home-examples" aria-labelledby="home-example-heading"><div class="shell">
  <div class="section-head"><div class="section-title"><p class="micro" lang="en">Pairing Notes</p><h2 id="home-example-heading">產品配搭</h2></div>${textLink('/examples/','看全部配搭')}</div>
- ${stylingNote}
+ ${stylingNote}</div>
  <div class="pair-grid pair-preview">${map(O.map(o=>E.find(e=>e.occasion===o.id)).filter(Boolean),e=>pairingCard(e,true))}</div>
- </div></section>`:'';
+ </section>`:'';
 const kindness=get(G,'karma-and-kindness');
 const practiceNote=`<section class="shell practice-note" id="${kindness.id}" aria-labelledby="practice-title">
  <div>${tag('Everyday Kindness')}<h2 id="practice-title">${txt(kindness.name)}</h2></div>
