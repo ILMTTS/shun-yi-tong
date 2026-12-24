@@ -4,9 +4,13 @@
 
 ## 選擇語言
 
-首次瀏覽預設為繁體中文。按頁頂的旗幟或手機選單右上方的語言按鈕，選擇所需語言。站內連結會保留所選語言。切換時會保留目前頁面、篩選、收藏及表格內容。搜尋可用目前語言、繁體中文或英文。
+首次瀏覽時，歡迎視窗會依照瀏覽器的語言偏好順序，預選繁體中文、簡體中文或英文。按「確認並進入」可記住選擇。直接關閉則沿用建議語言，同一分頁內不再提示。已選過語言或從指定語言的連結進入時，會直接顯示網頁。
 
-Select the flag at the top of any page or in the mobile menu to choose a language. Links keep your selection when you open another page or tab.
+中文以繁簡標記為準，未標明時，中國大陸、新加坡及馬來西亞的中文設定顯示簡體，其他中文設定顯示繁體。三種語言都不符合時預設為繁體中文。
+
+按頁頂的旗幟或手機選單右上方的語言按鈕，可從下列語言中選擇。瀏覽器會記住手動選擇，網址指定的語言則優先於已儲存的偏好。站內連結會保留所選語言。切換時會保留目前頁面、篩選、收藏及表格內容。搜尋可用目前語言、繁體中文或英文。
+
+On your first visit, the welcome window suggests Traditional Chinese, Simplified Chinese or English based on your browser settings. It defaults to Traditional Chinese if none match. Choose Continue to save your preference or close the window to use the suggestion for this tab. You can change languages using the flag at the top of any page or in the mobile menu.
 
 | 語言 | 旗幟 | 網址參數 |
 |---|---|---|

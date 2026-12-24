@@ -186,16 +186,16 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=548" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=554-canvas">
+ <link rel="stylesheet" href="/assets/css/site.css?v=555-language">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=16">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=1">':''}
- <script src="/assets/scripts/load.js?v=14"></script>
+ <script src="/assets/scripts/load.js?v=15"></script>
  <script src="/assets/scripts/english.js?v=552-partners" defer></script>
  <script src="/assets/scripts/translations.js?v=552-partners" defer></script>
  <script src="/assets/scripts/store-words.js?v=538-photos" defer></script>
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=546-wrist" defer></script>
- <script src="/assets/scripts/language.js?v=529" defer></script>
+ <script src="/assets/scripts/language.js?v=551" defer></script>
  <script src="/assets/scripts/fx.js?v=541" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=17-procurement" defer></script>
@@ -214,6 +214,20 @@ ${dialogs(active,path)}
  <div class="dialog-title"><h2 id="language-title">選擇語言</h2>${closeBtn()}</div>
  <div class="language-options"></div>
 </div></dialog>
+<dialog id="language-welcome" translate="no" aria-labelledby="welcome-title" aria-describedby="welcome-note">
+ <div class="welcome-layout">
+  <div class="welcome-photo" aria-hidden="true"></div>
+  <form class="welcome-content">
+   <div class="welcome-mark" aria-hidden="true">${lotus}</div>
+   <h2 id="welcome-title" tabindex="-1" autofocus></h2>
+   <p id="welcome-note"></p>
+   <label for="welcome-language"></label>
+   <div class="welcome-field"><select id="welcome-language"></select>${I('next')}</div>
+   <button type="submit" class="btn btn-solid"><span></span>${arr}</button>
+  </form>
+  ${closeBtn()}
+ </div>
+</dialog>
 </body>
 </html>`;
  if(!noindex)urls.push(path);

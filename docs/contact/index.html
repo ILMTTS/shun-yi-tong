@@ -16,16 +16,16 @@
  <link rel="icon" type="image/svg+xml" href="/shun-yi-tong/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/shun-yi-tong/assets/icons/touch.png">
  <link rel="preload" href="/shun-yi-tong/assets/fonts/ming.woff2?v=548" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/shun-yi-tong/assets/css/site.css?v=554-canvas">
+ <link rel="stylesheet" href="/shun-yi-tong/assets/css/site.css?v=555-language">
 
 
- <script src="/shun-yi-tong/assets/scripts/load.js?v=14"></script>
+ <script src="/shun-yi-tong/assets/scripts/load.js?v=15"></script>
  <script src="/shun-yi-tong/assets/scripts/english.js?v=552-partners" defer></script>
  <script src="/shun-yi-tong/assets/scripts/translations.js?v=552-partners" defer></script>
  <script src="/shun-yi-tong/assets/scripts/store-words.js?v=538-photos" defer></script>
  <script src="/shun-yi-tong/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/shun-yi-tong/assets/scripts/store-photos.js?v=546-wrist" defer></script>
- <script src="/shun-yi-tong/assets/scripts/language.js?v=529" defer></script>
+ <script src="/shun-yi-tong/assets/scripts/language.js?v=551" defer></script>
  <script src="/shun-yi-tong/assets/scripts/fx.js?v=541" defer></script>
  <script src="/shun-yi-tong/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/shun-yi-tong/assets/scripts/members.js?v=17-procurement" defer></script>
@@ -134,5 +134,25 @@
  <div class="dialog-title"><h2 id="language-title">選擇語言</h2><button type="button" class="tools close" data-close aria-label="關閉"><svg class="ico " width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
  <div class="language-options"></div>
 </div></dialog>
+<dialog id="language-welcome" translate="no" aria-labelledby="welcome-title" aria-describedby="welcome-note">
+ <div class="welcome-layout">
+  <div class="welcome-photo" aria-hidden="true"></div>
+  <form class="welcome-content">
+   <div class="welcome-mark" aria-hidden="true"><svg class="emblem" aria-hidden="true" viewBox="0 0 68 66" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M10 38A25 25 0 1 1 58 38" stroke-width="1.1"/><path d="M34 43C23 34 25 23 34 12c9 11 11 22 0 31Z"/>
+ <path d="M34 43C28 28 18 25 9 24c1 11 10 21 25 19Zm0 0c6-15 16-18 25-19-1 11-10 21-25 19Z"/>
+ <path d="M34 43C23 38 14 38 3 41c9 11 22 13 31 2Zm0 0c11-5 20-5 31-2-9 11-22 13-31 2Z"/>
+ <path d="M16 54q18 6 36 0M25 59q9 3 18 0M34 23v18" stroke-width="1.12"/>
+ <circle cx="34" cy="6.5" r="1.6" fill="currentColor" stroke="none"/>
+</svg></div>
+   <h2 id="welcome-title" tabindex="-1" autofocus></h2>
+   <p id="welcome-note"></p>
+   <label for="welcome-language"></label>
+   <div class="welcome-field"><select id="welcome-language"></select><svg class="ico " width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></div>
+   <button type="submit" class="btn btn-solid"><span></span><svg aria-hidden="true" class="arrowline" width="37" height="16" viewBox="0 0 37 16" fill="none" stroke="currentColor" stroke-width="1.15"><path d="M0 8h35M28 1l7 7-7 7"/></svg></button>
+  </form>
+  <button type="button" class="tools close" data-close aria-label="關閉"><svg class="ico " width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+ </div>
+</dialog>
 </body>
 </html>

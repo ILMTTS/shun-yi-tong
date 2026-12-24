@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const words = window.shunyiEnglish;
-  const {key, initial, languages, resolve} = window.shunyiLanguage;
+  const {key, initial, languages, resolve, saved} = window.shunyiLanguage;
   const root = document.documentElement;
   const buttons = document.querySelectorAll('[data-language-switch]');
   const base = new URL(document.body.dataset.relative || document.body.dataset.sitePath+'/', location.href);
@@ -18,7 +18,7 @@
   const picker=document.querySelector('#languages');
   const options=picker.querySelector('.language-options');
   const flag=code=>new URL('assets/icons/flag-'+code+'.svg',base).href;
-  let current='zh', translated=false, stored=false;
+  let current='zh', translated=false, preference=saved;
   const simplified={Results:'结果',Pieces:'款',Pairings:'组',Activities:'活动',Photo:'照片',Delete:'删除',Image:'图片',
     'Add to favourites':'加入收藏','Remove from favourites':'取消收藏','Add to my list':'加入清单','Remove from my list':'移出清单',
     'Added to favourites':'已加入收藏','Removed from favourites':'已取消收藏','Added to my list':'已加入清单','Removed from my list':'已移出清单',
@@ -183,15 +183,15 @@
   function captions(video) {
     for(const track of video.textTracks)track.mode=translated&&track.language===root.lang?'showing':'disabled';
   }
-  function select(lang,save=true) {
+  function select(lang,save=false) {
     current=lang;
     translated=current!=='zh';
     const [,tag,region,name,heading,og]=languages.find(item=>item[0]===lang);
     if(save) {
       try {
         if(localStorage.getItem(key)!==lang)localStorage.setItem(key,lang);
-        stored=true;
-      } catch {stored=false;}
+        preference=lang;
+      } catch {}
     }
     observer.disconnect();
     root.lang=tag;
@@ -231,8 +231,46 @@
     url.searchParams.set('lang',lang);
     try{history.replaceState(history.state,'',url);}catch{/* file previews may restrict changes to the address */}
   }
+  function welcomeVisitor(){
+    const dialog=document.getElementById('language-welcome');
+    if(!dialog?.showModal)return;
+    const field=dialog.querySelector('select');
+    const text={
+      zh:['歡迎來到順願閣','請選擇瀏覽語言，之後可在頁頂更改。','顯示語言','確認並進入','關閉'],
+      'zh-CN':['欢迎来到顺愿阁','请选择浏览语言，之后可在页顶更改。','显示语言','确认并进入','关闭'],
+      en:['Welcome to Shun Yuen Kok','Choose your preferred language. You can change it at the top of any page.','Language','Continue','Close']
+    };
+    for(const [code,tag,,name] of languages){
+      if(!Object.hasOwn(text,code))continue;
+      const option=new Option(name,code);
+      option.lang=tag;
+      field.add(option);
+    }
+    function preview(){
+      const [title,note,label,action,close]=text[field.value];
+      dialog.lang=field.selectedOptions[0].lang;
+      dialog.querySelector('h2').textContent=title;
+      dialog.querySelector('p').textContent=note;
+      dialog.querySelector('label').textContent=label;
+      dialog.querySelector('[type=submit] span').textContent=action;
+      dialog.querySelector('[data-close]').setAttribute('aria-label',close);
+    }
+    field.value=initial;
+    preview();
+    field.addEventListener('change',preview);
+    dialog.querySelector('form').addEventListener('submit',event=>{
+      event.preventDefault();
+      syncAddress(field.value);
+      select(field.value,true);
+      dialog.close();
+    });
+    dialog.showModal();
+    document.body.classList.add('is-modal');
+    try {sessionStorage.setItem(window.shunyiLanguage.welcomeKey,'1');} catch {}
+  }
   select(initial);
   if(new URL(location.href).searchParams.has('lang'))syncAddress(initial);
+  if(window.shunyiLanguage.showWelcome)welcomeVisitor();
   buttons.forEach(button=>button.addEventListener('click',()=>{
     picker.showModal();
     document.body.classList.add('is-modal');
@@ -244,17 +282,18 @@
     if(!option)return;
     const lang=option.dataset.language;
     syncAddress(lang);
-    select(lang);
+    select(lang,true);
     picker.close();
   });
   window.addEventListener('popstate',()=>syncAddress(current));
   window.addEventListener('pageshow',event=>{
-    if(!event.persisted || !stored)return;
+    if(!event.persisted)return;
     try{
       const lang=resolve(localStorage.getItem(key));
-      if(lang && lang!==current){
+      if(lang && lang!==preference){
+        preference=lang;
         syncAddress(lang);
-        select(lang,false);
+        select(lang);
       }
     }catch{}
   });
