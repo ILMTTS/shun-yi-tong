@@ -27,7 +27,7 @@ Select the flag at the top of any page or in the mobile menu to choose a languag
 
 - [天蓬元帥](https://ilmtts.github.io/shun-yi-tong/tianpeng/) 介紹北極四聖、順願閣的信仰與全線產品的祝願，並附道教文化中心資料庫的經典介紹。
 - [產品系列](https://ilmtts.github.io/shun-yi-tong/collection/) 有 463 款水晶手鏈、38 款碎石與瓶飾，以及 11 款手繩與腳鏈。按心願篩選商品，或輸入品名、石材或編號搜尋。
-- [祈福服務](https://ilmtts.github.io/shun-yi-tong/services/) 分為物品開光、淨宅祈安、安康祈福及寵物法事。每項都有準備事項及情境範例。按本閣信仰，全線產品均承載天蓬元帥的庇佑，不必額外預約。
+- [祈福服務](https://ilmtts.github.io/shun-yi-tong/services/) 包括物品開光、淨宅祈安、安康祈福、寵物法事、驅邪化煞、驅邪鎮宅及驅邪收驚。每項都有準備事項及情境範例。按本閣信仰，全線產品均承載天蓬元帥的庇佑，不必額外預約。
 - [寵物法事](https://ilmtts.github.io/shun-yi-tong/services/pet-rituals/) 介紹如何為身邊的愛寵祈安，或為離世的寵物超度。可參考新領養小狗和送別愛貓的兩個例子。祈福不能代替獸醫診治。
 
 首頁保留「一念・隨身」品牌主圖。產品頁以固定編號標示相片位置。

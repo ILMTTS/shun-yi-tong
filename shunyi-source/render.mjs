@@ -117,7 +117,7 @@ const searchPrompt=`<div class="search-entry">${I('search')}<input type="search"
 function dialogs(active,film,path){
  const menuGroup=(href,title,items,url,icon)=>`<div class="menu-department">
   ${shopLink(path,href,title+arr)}
-  <div class="menu-sub">${map(items,item=>shopLink(path,url(item),I(icon(item))+'<span>'+txt(item.name)+'</span>'))}</div>
+  <div class="menu-sub">${map(items,item=>shopLink(path,url(item),I(icon(item))+'<span>'+txt(item.name)+(item.menuSummary?'<small>'+txt(item.short)+'</small>':'')+'</span>'))}</div>
  </div>`;
  return `${drawer('menu','選單',`<nav class="mobile-nav" aria-label="手機選單">
  ${menuGroup('/collection/','產品系列',C,catUrl,c=>({bracelet:'bracelet',chips:'crystals',cord:'cord'})[c.id]||'bracelet')}
@@ -170,13 +170,13 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  ${base&&!noindex?`<link rel="canonical" href="${base+path}"><meta property="og:url" content="${base+path}">`:''}
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
- <link rel="preload" href="/assets/fonts/ming.woff2?v=530" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=543">
+ <link rel="preload" href="/assets/fonts/ming.woff2?v=547" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="/assets/css/site.css?v=547-rituals">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=16">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=1">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
- <script src="/assets/scripts/english.js?v=${home?'545-hero':'534'}" defer></script>
- <script src="/assets/scripts/translations.js?v=${home?'545-hero':'534'}" defer></script>
+ <script src="/assets/scripts/english.js?v=547-rituals" defer></script>
+ <script src="/assets/scripts/translations.js?v=547-rituals" defer></script>
  <script src="/assets/scripts/store-words.js?v=538-photos" defer></script>
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=546-wrist" defer></script>
@@ -184,7 +184,7 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <script src="/assets/scripts/fx.js?v=541" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=17-procurement" defer></script>
- <script src="/assets/scripts/site.js?v=543" defer></script>
+ <script src="/assets/scripts/site.js?v=547-rituals" defer></script>
  <script src="/assets/scripts/cart.js?v=2" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=16" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
@@ -286,7 +286,7 @@ const categoryTiles=`<section class="shell collection-block section" id="catalog
 const homeServices=`<section class="home-service dark" id="rituals" aria-label="祈福服務"><div class="home-service-image">${photo('incense','木桌上的銅香爐升起一縷輕煙','(max-width: 740px) 100vw, 49vw')}</div>
  <div class="home-service-info section">${secTitle('Rituals & Blessings','祈福服務')}
  <p>為隨身物、新居、親友或愛寵，選一份合適的祝福。</p>
- <div class="service-menu">${map(S,s=>`<a href="${serviceUrl(s)}"><span class="index">${I(s.id==='consecration'?'censer':s.icon)}</span><span>${txt(s.name)}</span><small>${txt(s.focus)}</small>${arr}</a>`)}</div>
+ <div class="service-menu">${map(S,s=>`<a href="${serviceUrl(s)}"${s.menuSummary?' class="service-with-hint"':''}><span class="index">${I(s.id==='consecration'?'censer':s.icon)}</span><span>${txt(s.name)}</span><small>${txt(s.menuSummary?s.short:s.focus)}</small>${arr}</a>`)}</div>
  ${textLink('/services/',showcase?'了解服務與準備事項':'了解服務與預約安排')}</div></section>`;
 const homeStory=`<section class="home-story"><div class="shell story-inner"><div>${tag('Our Faith')}
  <h2>天蓬元帥的庇佑</h2><p>${txt(F.home)}</p>${textLink(faithPath,'認識天蓬元帥')}</div>
@@ -384,14 +384,14 @@ page('/examples/','配搭範例','/examples/',
  <div class="pair-grid">${map(E,e=>pairingCard(e))}</div>
  <p class="ref-note">選物的寓意及用法按個人喜好與信仰選擇。</p></section>
  ${exampleCaseLinks.length?`<section class="process section" id="ritual-scenes"><div class="shell">${secTitle('Ritual in Daily Life','祈福情境範例')}<div class="example-service-grid">${exampleCaseLinks.join('')}</div></div></section>`:''}`,
- {description:'探索水晶手鏈、碎石與瓶飾、手繩與腳鏈的生活配搭，並閱讀開光、淨宅、安康祈福及寵物法事的情境範例。',kind:'examples-page'});
+ {description:'探索水晶手鏈、碎石與瓶飾、手繩與腳鏈的生活配搭，並閱讀順願閣的祈福情境範例。',kind:'examples-page'});
 
 const servicesNav=`<div class="ritual-cards">${map(S,s=>`<article class="ritual-card">
  <a class="service-choice" href="${serviceUrl(s)}">
  <div class="ritual-img">${ritualArt(s)}</div>
  <div class="ritual-body">
  <p class="micro" lang="en">${txt(s.english)}</p><h2>${txt(s.name)}</h2>
- <p>${txt(s.short)}</p><span class="service-more">了解服務${arr}</span></div></a></article>`)}</div>`;
+ <p${s.menuSummary?' class="ritual-summary"':''}>${txt(s.short)}</p><span class="service-more">了解服務${arr}</span></div></a></article>`)}</div>`;
 const serviceMenu=(active)=>`<nav class="ritual-tabs" aria-label="祈福服務分類">${map(S,s=>shopLink(active,serviceUrl(s),txt(s.name)))}</nav>`;
 const serviceIntro=`<section class="ritual-heading">
  <div class="shell">${tag('Rituals & Blessings')}<h1>祈福服務</h1>
@@ -413,13 +413,13 @@ page('/services/','祈福服務','/services/',crumb([],'祈福服務')+
  <section class="process section"><div class="shell">${showcase?secTitle('Before a Ritual','認識儀式安排'):secTitle('How to Enquire','怎樣預約')}
  <ol>${map(ritualProcess,([label,detail])=>`<li><strong>${label}</strong><p>${detail}</p></li>`)}</ol>
  <div class="catalogue-more">${textLink('/examples/#ritual-scenes','瀏覽祈福情境範例')}</div>
- </div></section>`+practiceNote+contactStrip('想了解合適的祈福安排？','歡迎先問清楚時間、方式與費用。'),{kind:'services-page',image:'incense',description:'認識順願閣的物品開光、淨宅祈安、安康祈福及寵物法事，查看儀式內容、準備事項與具體情境。'});
+ </div></section>`+practiceNote+contactStrip('想了解合適的祈福安排？','歡迎先問清楚時間、方式與費用。'),{kind:'services-page',image:'incense',description:'認識順願閣的物品開光、淨宅祈安、安康祈福、寵物法事、驅邪化煞、驅邪鎮宅及驅邪收驚，查看儀式內容、準備事項與具體情境。'});
 for(const s of S){
  const msg='你好，'+s.ask;
  page(serviceUrl(s),s.name,'/services/',crumb([['/services/','祈福服務']],s.name)+`<section class="shell ritual-detail">
  <div class="ritual-panel dark"><div class="ritual-portrait">${ritualArt(s)}</div>
  <div class="ritual-panel-copy">${tag('Rituals & Blessings')}<p>${txt(s.context)}</p></div>${serviceMenu(serviceUrl(s))}</div>
- <div class="ritual-text">${tag(s.english)}<h1>${txt(s.name)}</h1><p class="lead">${txt(s.short)}</p><p class="prose">${txt(showcase?(s.overview||s.description):s.description)}</p>
+ <div class="ritual-text">${tag(s.english)}<h1>${txt(s.name)}</h1><p class="lead${s.menuSummary?' ritual-summary':''}">${txt(s.short)}</p><p class="prose">${txt(showcase?(s.overview||s.description):s.description)}</p>
  ${s.id==='consecration'?`<p class="ritual-connection"><a href="${faithPath}#products-and-rituals">產品的庇佑與物品開光有何分別？${I('next')}</a></p>`:''}
  <h2>${showcase?'儀式前可先了解':'查詢前可先準備'}</h2><ol>${map(showcase?(s.preparation||s.before):s.before,l=>`<li>${txt(l)}</li>`)}</ol>
  <div class="ritual-note"><p>${txt(showcase?(s.guidance||s.note):s.note)}</p></div>
@@ -430,7 +430,7 @@ for(const s of S){
  ${map(s.examples,(c,i)=>`<article id="ritual-example-${i+1}" class="ritual-example"><h3>${txt(c.name)}</h3><p>${txt(c.situation)}</p><ol>${map(c.steps,step=>`<li>${txt(step)}</li>`)}</ol></article>`)}
  ${textLink('/examples/#ritual-scenes','看其他祈福範例')}</div></section>`:''}
  <section class="shell section other-services">${secTitle('Other Rituals','其他祈福服務')}
- <div>${map(S.filter(x=>x.id!==s.id),x=>`<a href="${serviceUrl(x)}"><span class="motif">${I(x.icon)}</span><span><strong>${txt(x.name)}</strong><small>${txt(x.short)}</small></span>${arr}</a>`)}</div></section>`,
+ <div>${map(S.filter(x=>x.id!==s.id),x=>`<a href="${serviceUrl(x)}"><span class="motif">${I(x.icon)}</span><span><strong>${txt(x.name)}</strong><small${x.menuSummary?' class="ritual-summary"':''}>${txt(x.short)}</small></span>${arr}</a>`)}</div></section>`,
  {description:showcase?s.overview:s.description,image:'incense',kind:'service-detail'});
 }
 const faithSources=['太上九天延祥滌厄四聖妙經','太上洞淵北帝天蓬護命消災神呪妙經'];
