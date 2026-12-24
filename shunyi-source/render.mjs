@@ -258,11 +258,6 @@ const carousel=H.length===1?`<section class="hero" aria-label="順願閣精選�
  <p class="sr" id="hero-instructions">拖曳主圖或用左右方向鍵切換系列。輕觸主圖或按空白鍵可暫停或繼續輪播。</p>
  <p class="sr" aria-live="polite" id="slide-status"></p></section>`;
 const faithNote=(message=F.summary)=>`<a class="faith-note" href="${faithPath}">${constellation}<span>${txt(message)}</span>${I('next')}</a>`;
-const seriesTiles=`<nav class="collection-choices" aria-label="選擇系列">${map(C,c=>`
- <a href="${catUrl(c)}" data-series="${c.id}" data-series-name="${txt(c.name)}" class="series-choice">
-  <span class="choice-art"><img src="/assets/media/${c.image}.webp" width="1100" height="660" alt="" loading="lazy" decoding="async"></span>
-  <span class="choice-caption"><span class="choice-name">${txt(c.name)}</span></span>
- </a>`)}</nav>`;
 const byCover=(a,b)=>Number(hasCover(b))-Number(hasCover(a));
 const byFeatured=(a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured));
 const allPieces=[...P].sort((a,b)=>byCover(a,b)||byFeatured(a,b));
@@ -286,7 +281,7 @@ function catalogueResults(list,overview){
 const wishLinks=`<nav class="wish-row" aria-label="按心願選物">${map(M,m=>`<a href="/collection/?wish=${m.id}" data-wish-link="${txt(m.name)}">${I(m.icon)}<span>${txt(m.name)}</span></a>`)}</nav>`;
 const categoryTiles=`<section class="shell collection-block section" id="catalog" aria-label="產品系列">
  <div class="section-head"><h2>產品系列</h2>${textLink('/collection/','查看全部商品')}</div>
- ${seriesTiles}${wishLinks}
+ ${wishLinks}
  <div class="home-picks"><div class="piece-grid">${map(homePicks,p=>card(p))}</div>${fxNote}
  <p class="catalogue-more">${button('/collection/','查看全部商品','btn-border')}</p></div>
  </section>`;
