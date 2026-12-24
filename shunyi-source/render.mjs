@@ -467,13 +467,7 @@ page('/about/','關於順願閣','/about/',crumb([],'關於順願閣')+`<section
  <div>${tag('Shun Yuen Kok')}<h1>關於${brand}</h1><p class="lead">一念清淨，萬事順遂。</p>
  <p class="prose">順願閣從一串手珠開始。雙手奉持的時候，最珍貴的，往往是心裏掛念着誰。有人把手珠當作遠行的祝福，有人想為每天留下一點喜歡的氣味，也有人用佛牌提醒自己，遇事先把心定下來。</p>
  <p class="prose">${txt(F.belief)}</p>
- <div class="about-links">${textLink(faithPath,'認識天蓬元帥')}${textLink('/collection/','探索產品系列')}</div></div><figure>${photo('offering','雙掌奉持三條手鏈','(max-width: 790px) 94vw, 48vw','',true)}<figcaption>一念・隨身 <span lang="en">YAT NIM</span></figcaption></figure></section>
- <section class="in-focus section"><div class="shell focus-grid"><div class="about-clip">
- <img src="/assets/media/yat-nim-poster.webp" alt="一念・隨身短片封面，香爐及三條手鏈" width="720" height="1280" loading="lazy">${clipTrigger('播放 15 秒短片')}</div>
- <div>${secTitle('YAT NIM / Film','一念・隨身')}<p>由香爐微煙，到金髮晶與黃水晶，再到雙手奉持。「一念・隨身」十五秒短片記錄了這一刻。</p>
- <details class="fold"><summary>短片文字紀錄${I('plus')}</summary><div><p>一念清淨，萬事順遂。黑石板上放着紅珠、金髮晶與黃水晶手鏈。鏡頭掠過晶珠裏的金絲、深色隔珠，最後停在捧着三串手鏈的雙手。</p><p>順願閣・一念隨身。師傅正式開光加持，現正結緣。WhatsApp ${txt(B.phoneLabel)}。</p></div></details>
- <a class="noscript-film text-link" href="/assets/media/yat-nim.mp4">開啟短片 ${arr}</a>
- </div></div></section>`+contactStrip(),{film:true,kind:'about-page'});
+ <div class="about-links">${textLink(faithPath,'認識天蓬元帥')}${textLink('/collection/','探索產品系列')}</div></div><figure>${photo('offering','雙掌奉持三條手鏈','(max-width: 790px) 94vw, 48vw','',true)}<figcaption>一念・隨身 <span lang="en">YAT NIM</span></figcaption></figure></section>`+contactStrip(),{kind:'about-page'});
 const guideTabs=`<nav class="guide-nav" aria-label="結緣指南章節">
  <a href="#tianpeng-blessing">天蓬元帥庇佑</a><a href="#blessing-and-ritual">庇佑與開光</a><a href="#karma-and-kindness">行善與積德</a><a href="#amulet-symbols">佛牌圖案</a>
  <a href="#size">量度手圍</a><a href="#care">水晶保養</a><a href="#fragrance">香水試香</a><a href="#amulet">佛牌供請</a><a href="#stone-variation">分辨晶珠紋理</a><a href="#layering">產品配搭</a>${showcase?'':'<a href="#orders">查詢及交收</a>'}<a href="#safety">祈福須知</a></nav>`;
