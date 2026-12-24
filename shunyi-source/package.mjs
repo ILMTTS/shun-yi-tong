@@ -36,19 +36,7 @@ for(const [name,digest] of Object.entries(originals)){
   if(publish[key]&&createHash('sha256').update(publish[key]).digest('hex')===digest)
     publish[key]=read(join(src,'export-photos',name));
 }
-// Preserve the variable Traditional Chinese font and its full glyph coverage in both exports.
-const variableFonts={
-  'ming-sc.woff2':'e84da997b479f3f08bbbe63d63df08db243f5254e7f399e7c05876da47b14cc6'
-};
-for(const [name,digest] of Object.entries(variableFonts)){
-  const key='assets/fonts/'+name;
-  if(!publish[key]||createHash('sha256').update(publish[key]).digest('hex')!==digest)continue;
-  publish[key]=read(join(src,'export-fonts',name));
-  const css='assets/css/site.css';
-  publish[css]=Buffer.from(publish[css].toString().split('\n').map(line=>
-    line.startsWith('@font-face')&&line.includes('/'+name+'?') ? line.replace('font-weight:350 800','font-weight:450') : line
-  ).join('\n'));
-}
+// Keep both variable Chinese fonts and their CSS identical to the live site.
 const packed=zip.zipSync(publish,{level:6});
 write(join(root,'shun-yi-tong.zip'),packed);
 console.log('Website archive:',packed.length,'bytes');
