@@ -18,7 +18,21 @@
     words[code]['配搭圖僅供參考，實物色澤和比例或有不同。'] = note;
     words[code]['在產品頁按「加入收藏」，即可在這裡查看。'] = hint;
   }
+  const contactIntro = {
+    en: 'Contact Shun Yuen Kok by email or WhatsApp.',
+    'zh-CN': '欢迎通过电子邮件或 WhatsApp 联系顺愿阁。',
+    fil: 'Makipag-ugnayan sa Shun Yuen Kok sa pamamagitan ng email o WhatsApp.',
+    id: 'Hubungi Shun Yuen Kok melalui email atau WhatsApp.',
+    hi: 'ईमेल या WhatsApp के ज़रिए Shun Yuen Kok से संपर्क करें।',
+    th: 'ติดต่อ Shun Yuen Kok ได้ทางอีเมลหรือ WhatsApp',
+    ja: '順願閣へのお問い合わせは、メールまたは WhatsApp で承ります。',
+    ko: '이메일이나 WhatsApp으로 Shun Yuen Kok에 문의해 주세요.',
+    ms: 'Hubungi Shun Yuen Kok melalui e-mel atau WhatsApp.',
+    fr: 'Contactez Shun Yuen Kok par e-mail ou sur WhatsApp.',
+    de: 'Kontaktieren Sie Shun Yuen Kok per E-Mail oder WhatsApp.'
+  };
   for (const code of Object.keys(words)) {
+    words[code]['歡迎透過電郵或 WhatsApp 聯絡順願閣。'] = contactIntro[code];
     if (code !== 'en' && code !== 'zh-CN') words[code] = {...words.en, ...words[code]};
   }
   window.storeWords = words;
