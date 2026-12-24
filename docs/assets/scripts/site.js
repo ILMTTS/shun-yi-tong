@@ -268,7 +268,7 @@
     box.replaceChildren(...selected.map(r=>result(r,true)));
     if(!showcase){
       const list=selected.map((r,i)=>(i+1)+'. '+t(r.type)+' ｜ '+t(r.title)).join('\n');
-      $('#bag-wa').href=target(t('順願閣你好，我想了解以下選物的結緣價、實物相及供應情況。')+'\n\n'+list+'\n\n'+t('謝謝。'));
+      $('#bag-wa').href=target(t('你好，我想了解以下選物的結緣價、實物相及供應情況。')+'\n\n'+list+'\n\n'+t('謝謝。'));
     }
     foot.hidden=false;
   }

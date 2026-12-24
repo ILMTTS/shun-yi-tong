@@ -201,7 +201,7 @@
     }
     const lines = currentRows.map(row => row.id.toUpperCase()+(row.option.title?' / '+row.option.title:'')+
       ' × '+row.quantity+(row.product.sale?'（聖誕 9 折）':'')+' HKD '+lineTenths(row)/10);
-    const message = ['順願閣你好，我想確認這張訂單。',...lines,'商品小計（參考） HKD '+subtotal(),
+    const message = ['你好，我想確認這張訂單。',...lines,'商品小計（參考） HKD '+subtotal(),
       '首單免運費，請幫我核對是否首次訂購。',
       (isEmail?'聯絡電郵 ':'聯絡電話 ')+value].join('\n');
     const link = document.createElement('a');

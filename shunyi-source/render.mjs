@@ -25,7 +25,7 @@ const faithPath='/tianpeng/';
 const faithName=txt(F.name);
 const brand=txt(B.name),whatsapp='https://wa.me/'+B.whatsapp;
 const emailLink=`<a class="email-link" href="mailto:${txt(B.email)}" translate="no">${txt(B.email)}</a>`;
-const wa=(msg='你好，想向順願閣查詢產品系列及祈福服務。')=>whatsapp+(showcase&&!msg.includes('（')?'':'?text='+encodeURIComponent(msg));
+const wa=(msg='你好，想查詢產品系列及祈福服務。')=>whatsapp+(showcase&&!msg.includes('（')?'':'?text='+encodeURIComponent(msg));
 const savedLabel=showcase?'收藏清單':'結緣清單';
 const savedIcon=showcase?'favourite':'bag';
 const quickSave=p=>showcase?`<button type="button" class="tools heart-toggle interactive" data-add="${p.id}" data-item-name="${txt(p.name)}" aria-label="加入${savedLabel}，${txt(p.name)}" aria-pressed="false">${I(savedIcon)}</button>`:'';
@@ -205,8 +205,8 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
- <script src="/assets/scripts/english.js?v=552-partners" defer></script>
- <script src="/assets/scripts/translations.js?v=552-partners" defer></script>
+ <script src="/assets/scripts/english.js?v=572-wa" defer></script>
+ <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
  <script src="/assets/scripts/store-words.js?v=565-christmas" defer></script>
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=557-hearts" defer></script>
@@ -214,8 +214,8 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/fx.js?v=567-hkd" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=17-procurement" defer></script>
- <script src="/assets/scripts/site.js?v=571-zoom" defer></script>
- <script src="/assets/scripts/cart.js?v=567-hkd" defer></script>
+ <script src="/assets/scripts/site.js?v=572-wa" defer></script>
+ <script src="/assets/scripts/cart.js?v=572-wa" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=16" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
@@ -439,7 +439,7 @@ const similar=(p)=>[...P.filter(q=>q.id!==p.id&&q.category===p.category),...P.fi
 const photoStep=(by,cls)=>`<button type="button" class="${cls}" data-photo-step="${by}" aria-label="${by<0?'上一張圖片':'下一張圖片'}">${I(by<0?'previous':'next')}</button>`;
 function productPage(p){
  const c=get(C,p.category),path=productUrl(p);
- const msg=`你好，想查詢順願閣「${p.name}」（${p.code}）的規格、實物相及供應，謝謝。`;
+ const msg=`你好，想查詢「${p.name}」（${p.code}）的規格、實物相及供應，謝謝。`;
  const appearances=E.filter(e=>e.products.includes(p.id));
  const itemBody=`<section class="product-shell shell"><div class="gallery" data-product-gallery="${txt(p.code)}" data-item-name="${txt(p.name)}">
  ${artwork(p,true,true)}<template><button class="large-image js-zoom" type="button" aria-label="放大${txt(p.name)}圖片" aria-haspopup="dialog"><img class="main-photo" alt="${txt(p.name)}"><span class="zoom-icon interactive">${I('zoom')}</span></button>
