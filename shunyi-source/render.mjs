@@ -187,7 +187,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=548" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=563-three">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=1">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=564-wrist">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=1">':''}
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
@@ -261,18 +261,18 @@ function variantOptions(p){
    return `<span${i===initial?'':' hidden'}>${name}</span>`;
  });
  return `<fieldset class="variant-options"><legend><span>${heading}</span><strong id="variant-title" aria-hidden="true">${labels}</strong></legend>
- <div class="variant-choices">${map(options,(v,i)=>{
+ <div class="variant-choices${wrist?' wrist-choices':''}">${map(options,(v,i)=>{
    const size=wrist&&sizes[i];
    let icon='',caption=title(v,i);
    if(bead)icon=`<span class="bead bead-${tone}" data-mm="${parseFloat(v.title)}"></span>`;
    if(colour)icon=`<span class="swatch swatch-${colours.get(v.title)}"></span>`;
    if(size){
-     icon=`<span class="wrist-size" translate="no">${size[1]}–${size[2]}<small>cm</small></span>`;
+     icon=`<span class="wrist-size" translate="no" aria-hidden="true">${size[1]}–${size[2]} <small>cm</small></span>`;
      caption=txt(size[3]);
    }
    return `<label class="variant-choice${size?' variant-wrist':''}">
     <input type="radio" name="variant" value="${i}" data-variant="${txt(v.title)}" data-price="${v.price}" aria-label="${title(v,i)}" autocomplete="off"${i===initial?' checked':''}>
-    <span class="variant-circle" aria-hidden="true">${icon||txt(i+1)}</span>${caption?`<span class="variant-caption">${caption}</span>`:''}
+    ${size?icon:`<span class="variant-circle" aria-hidden="true">${icon||txt(i+1)}</span>`}${caption?`<span class="variant-caption">${caption}</span>`:''}
    </label>`;
  })}</div></fieldset>`;
 }
