@@ -38,7 +38,7 @@ for(const [name,digest] of Object.entries(originals)){
 }
 // Preserve the variable Traditional Chinese font and its full glyph coverage in both exports.
 const variableFonts={
-  'ming-sc.woff2':'d6b15cfcac256b0841f282bac844210d7f77332f9e90c1228fc07be78a2cd4d2'
+  'ming-sc.woff2':'e84da997b479f3f08bbbe63d63df08db243f5254e7f399e7c05876da47b14cc6'
 };
 for(const [name,digest] of Object.entries(variableFonts)){
   const key='assets/fonts/'+name;

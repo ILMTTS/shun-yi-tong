@@ -1,5 +1,5 @@
-@font-face{font-family:MingSC;src:url('../fonts/ming-sc.woff2?v=15') format('woff2');font-style:normal;font-weight:350 800;font-display:swap}
-@font-face{font-family:Ming;src:url('../fonts/ming.woff2?v=547') format('woff2');font-style:normal;font-weight:350 800;font-display:swap}
+@font-face{font-family:MingSC;src:url('../fonts/ming-sc.woff2?v=16') format('woff2');font-style:normal;font-weight:350 800;font-display:swap}
+@font-face{font-family:Ming;src:url('../fonts/ming.woff2?v=548') format('woff2');font-style:normal;font-weight:350 800;font-display:swap}
 @font-face{font-family:Cinzel;src:url('../fonts/Cinzel-500.woff2') format('woff2');font-style:normal;font-weight:500;font-display:swap}
 
 :root{
@@ -678,7 +678,16 @@ html:lang(zh) :is(.menu-sub a small,.service-with-hint small,.ritual-summary){wo
 .cart-quantity .tools,.cart-remove{width:44px;min-width:44px;height:44px;border:1px solid var(--border)}
 .cart-quantity .tools:disabled{opacity:.5;cursor:default}
 .cart-remove{grid-column:3;justify-self:end}
-.cart-total{display:flex;justify-content:space-between;gap:.75rem;padding:.95rem 0;overflow-wrap:anywhere}
+.cart-total{display:flex;justify-content:space-between;gap:.75rem;padding-top:.95rem;overflow-wrap:anywhere}
+.giving-note{font-size:.89rem;line-height:1.7;color:var(--text);overflow-wrap:anywhere}
+.giving-note>summary{display:block;list-style:none;cursor:pointer;padding:.6rem 0;font-size:inherit}
+.giving-note>summary::-webkit-details-marker{display:none}
+.giving-note>summary span,.giving-note a{display:inline-block;max-width:100%;color:var(--honey);font-weight:600;text-decoration:underline;text-underline-offset:.23em}
+html:not(:lang(zh)) .giving-note>summary span{margin-inline-start:.28em}
+.giving-note>summary:hover span,.giving-note a:hover{color:var(--pine)}
+.giving-note>p{border-inline-start:2px solid var(--champagne);padding:.25rem .8rem;margin:0 0 .8rem}
+.giving-note a{padding-block:.15rem}
+.giving-note+.variant-list,.js .giving-note+.product-purchase.interactive{margin-top:.4rem}
 #cart-checkout{display:grid;gap:.46rem;padding-top:.9rem;border-top:1px solid var(--border)}
 #cart-checkout[hidden]{display:none}
 #cart-checkout h3{font-size:1.1rem}
