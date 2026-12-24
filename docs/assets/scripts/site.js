@@ -236,8 +236,7 @@
     if(owner){
       b.dataset.busy='1';
       try {
-        const added=await member.toggleSaved(id,b.dataset.itemName);
-        notify(added?'已加入'+savedLabel:'已從'+savedLabel+'移除');
+        await member.toggleSaved(id,b.dataset.itemName);
       } catch (error) {
         notify(error.code==='limit'?error.message:'未能更新會員清單，請再試一次。');
       } finally {delete b.dataset.busy}
@@ -245,8 +244,7 @@
     }
     const add=!saved.has(id);
     if(add)saved.add(id);else saved.delete(id);
-    const ok=store();
-    notify((add?'已加入'+savedLabel:'已從'+savedLabel+'移除')+(ok?'':'，暫時只在本頁保留'));
+    if(!store())notify('未能儲存這次活動，請檢查瀏覽器的儲存空間。');
   }));
   async function renderBag() {
     const box=$('#bag-items'), foot=$('.bag-foot',bag);
