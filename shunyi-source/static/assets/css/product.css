@@ -153,3 +153,16 @@ html:not(.js) .prod-buy .btn{grid-column:1/-1}
  html.js{scroll-padding-bottom:var(--bar-space)}
  html:not(:lang(zh-Hant)) #cart-add,html:not(:lang(zh-Hant)) #cart-add .price{font-size:.88rem;gap:.6rem}
 }
+
+@media screen and (max-width:790px) and (orientation:portrait){
+ /* Use the same edge-to-edge crop while swiping. The zoom viewer keeps the full photo. */
+ .gallery .large-image,.gallery>.product-artwork.ready{
+  height:auto;max-height:none;aspect-ratio:10/9
+ }
+ .gallery .large-image img[data-full],.gallery>.product-artwork.ready img{
+  max-width:none;object-fit:cover
+ }
+ .gallery .heart-toggle::before,.gallery .large-image .zoom-icon{
+  background:#fffdf8e6
+ }
+}
