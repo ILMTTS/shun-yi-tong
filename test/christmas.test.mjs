@@ -55,6 +55,8 @@ test('all sale variants round 90% of the posted HKD price to whole dollars',()=>
     const price=html.match(/<div class="ask-line">(.+?)<a href/)[1];
     assert.equal(price.includes('data-sale'),sale,p.id);
     assert.equal(price.includes('<del '),sale,p.id);
+    assert.equal(price.includes('<span class="sale-badge">聖誕禮遇</span>'),sale,p.id);
+    assert.doesNotMatch(price,/聖誕 9 折/,p.id);
     const original=v=>Math.round(v/(p.currency==='TWD'?4.2233:1));
     const expected=v=>sale?Math.round(original(v)*.9):original(v);
     assert.equal(price.match(/>HKD\u00a0([^<]+)/)[1],expected(p.low).toLocaleString('en-HK'),p.id);

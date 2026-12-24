@@ -190,7 +190,7 @@
         Object.assign(original.dataset,price.dataset);
         original.setAttribute('translate','no');
         price.dataset.sale='';
-        prices.append(original,create('span','sale-badge','聖誕 9 折'));
+        prices.append(original,create('span','sale-badge','聖誕禮遇'));
       }
       window.ShopFX.render(prices);
       text.append(prices);

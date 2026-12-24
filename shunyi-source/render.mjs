@@ -6,7 +6,7 @@ const showcase=profile==='pages';
 const christmasIds=new Set(catalog.christmasIds||[]);
 const onSale=p=>christmasIds.has(p.id);
 const salePath='/christmas/';
-const saleBadge='<span class="sale-badge">聖誕 9 折</span>';
+const saleBadge='<span class="sale-badge">聖誕禮遇</span>';
 const saleRibbon='<span class="sale-badge sale-ribbon"><span>聖誕禮遇</span></span>';
 const txt=(v='')=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const map=(a,cb)=>a.map(cb).join('');
@@ -208,15 +208,15 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/load.js?v=15"></script>
  <script src="/assets/scripts/english.js?v=572-wa" defer></script>
  <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
- <script src="/assets/scripts/store-words.js?v=574-deadline" defer></script>
+ <script src="/assets/scripts/store-words.js?v=577-christmas" defer></script>
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=557-hearts" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>
  <script src="/assets/scripts/fx.js?v=576-price" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=17-procurement" defer></script>
- <script src="/assets/scripts/site.js?v=576-price" defer></script>
- <script src="/assets/scripts/cart.js?v=576-price" defer></script>
+ <script src="/assets/scripts/site.js?v=577-christmas" defer></script>
+ <script src="/assets/scripts/cart.js?v=577-christmas" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=16" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>

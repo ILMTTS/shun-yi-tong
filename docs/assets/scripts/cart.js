@@ -62,7 +62,7 @@
     if (row.option && row.product.sale) {
       const label=document.createElement('span');
       label.className='sale-badge';
-      label.textContent='聖誕 9 折';
+      label.textContent='聖誕禮遇';
       option.after(label);
     }
     li.querySelector('.cart-units').textContent = String(row.quantity);
@@ -200,7 +200,7 @@
       return reject('請輸入有效的聯絡電話。');
     }
     const lines = currentRows.map(row => row.id.toUpperCase()+(row.option.title?' / '+row.option.title:'')+
-      ' × '+row.quantity+(row.product.sale?'（聖誕 9 折）':'')+' HKD '+linePrice(row));
+      ' × '+row.quantity+(row.product.sale?'（聖誕禮遇）':'')+' HKD '+linePrice(row));
     const message = ['你好，我想確認這張訂單。',...lines,'商品小計（參考） HKD '+subtotal(),
       '首單免運費，請幫我核對是否首次訂購。',
       (isEmail?'聯絡電郵 ':'聯絡電話 ')+value].join('\n');
