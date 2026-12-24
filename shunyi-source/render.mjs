@@ -171,7 +171,7 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=530" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=535-cards">
+ <link rel="stylesheet" href="/assets/css/site.css?v=536-email-font">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=14">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
  <script src="/assets/scripts/english.js?v=530" defer></script>

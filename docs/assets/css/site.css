@@ -406,7 +406,7 @@ html:not(.js) .home .mast{margin-bottom:0;background:var(--deep)}
 .foot-top>div:not(.foot-brand) a{display:block;width:max-content;max-width:100%;font-size:.93rem;margin:.4rem 0}
 .foot-top a:hover,.legal a:hover{color:#f2cf91}
 .foot-top .foot-number{font:500 .9rem/1.55 var(--latin);color:#f6dab1;letter-spacing:.06em;margin:.27rem 0}
-.email-link{font-family:var(--sans);letter-spacing:normal;overflow-wrap:anywhere}
+.email-link{font-family:var(--latin);font-weight:500;letter-spacing:normal;overflow-wrap:anywhere}
 .foot-contact .email-link{color:#f6dab1}
 .foot-bottom{border-top:1px solid #9d826044;margin-top:clamp(1.6rem,4.7vw,3.8rem);padding-top:1.05rem}
 .foot-bottom small{font-size:.73rem;color:#c7b59e}
@@ -1244,7 +1244,7 @@ html:not(:lang(zh)):not(:lang(en)) :is(.micro,.kicker):lang(en){display:none}
  html:not(:lang(zh)) .hero-ctas{justify-content:center}
 }
 
-html:not(:lang(zh)) .foot-top>div{min-width:0;overflow-wrap:anywhere}
+html:not(:lang(zh)) .foot-top>div:not(.foot-contact){min-width:0;overflow-wrap:anywhere}
 html:not(:lang(zh)) .foot-top .foot-number{overflow-wrap:normal}
 html:not(:lang(zh)) .service-distinction .text-link{min-width:0;max-width:100%;white-space:normal}
 html:not(:lang(zh)) .service-distinction .text-link span{white-space:normal;min-width:0}
