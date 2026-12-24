@@ -777,7 +777,7 @@
       }else if(e.key==='ArrowRight')change(1);
       else if(e.key==='ArrowLeft')change(-1);
     });
-    swipe(zoom,by=>{if(!enlarged)change(by)});
+    swipe(zoom,by=>{if(!enlarged)change(by)},true);
     swipe(gallery,by=>{
       if(!steps[0]?.offsetWidth || thumbs[selected+by])change(by);
     },true);
