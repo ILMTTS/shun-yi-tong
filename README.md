@@ -4,7 +4,7 @@
 
 ## 選擇語言
 
-首次瀏覽預設為繁體中文。按頁頂的旗幟或手機選單右上方的語言按鈕，選擇所需語言。站內連結會保留所選語言。切換時會保留目前頁面、篩選、收藏及表格內容。短片備有 12 種語言的字幕。搜尋可用目前語言、繁體中文或英文。
+首次瀏覽預設為繁體中文。按頁頂的旗幟或手機選單右上方的語言按鈕，選擇所需語言。站內連結會保留所選語言。切換時會保留目前頁面、篩選、收藏及表格內容。搜尋可用目前語言、繁體中文或英文。
 
 Select the flag at the top of any page or in the mobile menu to choose a language. Links keep your selection when you open another page or tab.
 
@@ -67,7 +67,7 @@ Select the flag at the top of any page or in the mobile menu to choose a languag
 
 - 文字、價格、規格、寓意及配搭可在 [catalog.json](shunyi-source/catalog.json) 修改。商品譯文在 `shunyi-source/static/assets/scripts/store-words.js`。保留獨立的 `docs/catalog/` 目錄。
 - 改好後，可用離線編輯器匯出 GitHub 展示版 ZIP，解壓到本項目的 docs 資料夾，再提交至 main。請保留壓縮檔內的 .nojekyll。
-- WhatsApp 如有變動，請一併更新聯絡文字、QR 碼、字幕及短片片尾。
+- WhatsApp 如有變動，請一併更新聯絡文字及 QR 碼。
 
 ## 從程式碼建置
 
@@ -78,7 +78,7 @@ PowerShell
     $env:SITE_URL = "https://ilmtts.github.io/shun-yi-tong"
     node shunyi-source/build.mjs --pages
 
-請保留 docs/assets 裏的相片、影片與字型。GitHub Pages 從 main 的 docs 目錄發佈。Pages 上線版本是資訊展示與文化導覽。[GitHub Pages 使用限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+請保留 docs/assets 裏的相片與字型。GitHub Pages 從 main 的 docs 目錄發佈。Pages 上線版本是資訊展示與文化導覽。[GitHub Pages 使用限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
 
 登入本機會員後，加入購物車會顯示提示並更新頁頂數量，方便繼續瀏覽。購物車與同一會員的資料一併加密保存。結帳時按頁頂購物車圖示，在同一欄填寫電郵或電話，再在 WhatsApp 送出確認訊息。店方在對話中確認供應、總額及付款方式。網站未接駁線上收款或雲端會員資料庫。
 

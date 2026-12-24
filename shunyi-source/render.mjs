@@ -89,7 +89,6 @@ function header(active){
  </div></header>
  <noscript><nav class="simple-nav">${map(navigation,([href,title])=>shopLink(active,href,title))}<a href="/contact/">聯絡我們</a></nav></noscript>`;
 }
-const clipTrigger=text=>`<button class="play-film interactive" type="button" data-open="film" aria-haspopup="dialog"><span class="play-ring">${I('play')}</span><span>${text}</span></button>`;
 const sideContact=()=>`<div class="contact-card">
  <p class="contact-email"><span class="micro">聯絡電郵</span>${emailLink}</p>
  <p class="contact-number"><span class="micro" lang="en">WhatsApp</span><strong>${txt(B.phoneLabel)}</strong></p>
@@ -126,7 +125,7 @@ const searchPrompt=`<div class="search-entry">${I('search')}<input type="search"
  <button type="button" class="text-link" id="search-reset" hidden>清除篩選</button></div>
  <div class="suggestion"><span>常用搜尋</span>${map([F.name,'金髮晶','月光石','開光'],x=>`<button type="button" data-query="${txt(x)}">${txt(x)}</button>`)}</div>
  <div id="search-results" aria-live="polite"></div>`;
-function dialogs(active,film,path){
+function dialogs(active,path){
  const menuLinks=(items,url,icon)=>`<div class="menu-sub">${map(items,item=>shopLink(path,url(item),I(icon(item))+'<span>'+txt(item.name)+(isProtection(item)?'<small>'+txt(item.short)+'</small>':'')+'</span>'))}</div>`;
  const serviceIcon=s=>s.id==='consecration'?'censer':s.icon;
  const menuGroup=(href,title,items,url,icon)=>`<div class="menu-department">
@@ -149,9 +148,7 @@ function dialogs(active,film,path){
  <a class="btn btn-solid" id="bag-wa" ${waAttrs()}>${I('contact')}WhatsApp 查詢清單</a>
  <button class="copy-btn" type="button" data-close>繼續選物</button></div>`}`)}
  ${cartDrawer()}
- ${film?`<dialog id="film" class="cinema" aria-label="順願閣一念隨身短片"><div class="film-inner">${closeBtn('關閉短片')}
- <video controls playsinline preload="none" poster="/assets/media/yat-nim-poster.webp" aria-label="一念隨身，十五秒短片"><source data-src="/assets/media/yat-nim.mp4" type="video/mp4"><track kind="captions" src="/assets/media/yat-nim.vtt" srclang="zh-Hant" label="繁體中文"><track kind="captions" src="/assets/media/yat-nim-en.vtt" srclang="en" label="English"></video>
- </div></dialog>`:''}
+
  <div class="toast" role="status" aria-live="polite"></div>`
 }
 function footer(){
@@ -165,7 +162,7 @@ function footer(){
  <div class="legal"><span>© ${new Date().getFullYear()} ${brand} <span lang="en">Shun Yuen Kok</span></span><a href="/privacy/">私隱政策</a><a href="/guide/#${showcase?'safety':'orders'}">結緣須知</a><a class="up" href="#top" aria-label="回到頁首">${I('up')}</a></div></div></div></footer>`
 }
 const urls=[];
-function page(path,title,active,inner,{description=siteDescription,film=false,kind='',image='',json=null,noindex=false,home=false}={}){
+function page(path,title,active,inner,{description=siteDescription,kind='',image='',json=null,noindex=false,home=false}={}){
  const titleLine=title?title+' ︱ '+B.name:B.name+' ︱ 天蓬元帥庇佑・水晶手鏈、碎石與瓶飾、手繩與腳鏈與祈福服務';
  const share=base+(image?photoFile(image,imageSizes(image)[1]||imageSizes(image)[0]):'/assets/photos/share.jpg');
  const html=`<!doctype html>
@@ -209,7 +206,7 @@ ${header(active)}
 <nav class="contact-shortcut" aria-label="快捷聯絡"><a class="contact-link" href="${whatsapp}" aria-label="用 WhatsApp 聯絡${brand}">${I('contact')}</a></nav>
 <main id="main" tabindex="-1">${inner}</main>
 ${footer()}
-${dialogs(active,film,path)}
+${dialogs(active,path)}
 <dialog id="languages" translate="no" aria-labelledby="language-title"><div class="language-body">
  <div class="dialog-title"><h2 id="language-title">選擇語言</h2>${closeBtn()}</div>
  <div class="language-options"></div>
@@ -305,7 +302,7 @@ const homeServices=`<section class="home-service dark" id="rituals" aria-label="
  ${textLink('/services/',showcase?'了解服務與準備事項':'了解服務與預約安排')}</div></section>`;
 const homeStory=`<section class="home-story"><div class="shell story-inner"><div>${tag('Our Faith')}
  <h2>天蓬元帥的庇佑</h2><p>${txt(F.home)}</p>${textLink(faithPath,'認識天蓬元帥')}</div>
- <div class="story-image">${photo('hands','手心捧著三條紅、金手鏈','(max-width: 760px) 94vw, 49vw')}${clipTrigger('一念・隨身　00:15')}</div></div></section>`;
+ <div class="story-image">${photo('hands','手心捧著三條紅、金手鏈','(max-width: 760px) 94vw, 49vw')}</div></div></section>`;
 const stylingNote='<p class="styling-note">配搭圖僅供參考，實物色澤和比例或有不同。</p>';
 function stylingPhoto(p){
  const file='/assets/media/styling-'+p.id+'.webp';
@@ -338,7 +335,7 @@ const practiceNote=`<section class="shell practice-note" id="${kindness.id}" ari
  <div>${tag('Everyday Kindness')}<h2 id="practice-title">${txt(kindness.name)}</h2></div>
  <div>${map(kindness.text,t=>`<p class="prose">${txt(t)}</p>`)}</div></section>`;
 const homeQuestions=`<section class="shell section faq-home"><div>${secTitle('First Visit','初次結緣') }${textLink('/guide/','閱讀結緣指南')}</div>${faq(['blessing-and-ritual','karma-and-kindness',showcase?'layering':'orders','size','amulet','safety'].map(id=>get(G,id)).filter(Boolean))}</section>`;
-page('/','','/',carousel+categoryTiles+homeExamples+homeServices+homeStory+homeQuestions+contactStrip(),{film:true,home:true,json:{'@type':'Organization',name:B.name,alternateName:B.english,telephone:'+'+B.whatsapp,email:B.email,description:siteDescription,...(base?{url:base+'/'}:{})}});
+page('/','','/',carousel+categoryTiles+homeExamples+homeServices+homeStory+homeQuestions+contactStrip(),{home:true,json:{'@type':'Organization',name:B.name,alternateName:B.english,telephone:'+'+B.whatsapp,email:B.email,description:siteDescription,...(base?{url:base+'/'}:{})}});
 const categoryTabs=(cur)=>`<nav class="tabs" aria-label="選物種類">
  ${shopLink(cur,'/collection/','產品總覽') }${map(C,c=>shopLink(cur,catUrl(c),txt(c.name)))}</nav>`;
 for(const c of [null,...C]){
