@@ -7,6 +7,10 @@ const christmasIds=new Set(catalog.christmasIds||[]);
 const onSale=p=>christmasIds.has(p.id);
 const salePath='/christmas/';
 const saleBadge='<span class="sale-badge">聖誕 9 折</span>';
+const saleFlag=`<span class="sale-badge sale-pennant">
+ <span class="sr">聖誕 9 折</span>
+ <span class="pennant-face" aria-hidden="true" translate="no"><span class="pennant-zh">聖誕</span><span class="pennant-cn">圣诞</span><strong class="pennant-discount">9<small>折</small></strong><strong class="pennant-intl">−10<small>%</small></strong></span>
+</span>`;
 const txt=(v='')=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const map=(a,cb)=>a.map(cb).join('');
 const get=(a,id)=>a.find(x=>x.id===id);
@@ -81,8 +85,8 @@ const languageSwitch='<button type="button" class="tools language-switch interac
 const snowflake=`<svg class="snowflake" aria-hidden="true" viewBox="0 0 32 32" width="28" height="28" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1.45">${map([0,60,120,180,240,300],angle=>`<path transform="rotate(${angle} 16 16)" d="M16 1v15m-4-12 4 4 4-4m-7.5 7 3.5 1.8 3.5-1.8"/>`)}</svg>`;
 const offerText='<span class="offer-copy"><strong>精選商品 9 折</strong><i aria-hidden="true"></i><span>首單免運費</span></span>';
 const christmasBanner=path=>`<a class="christmas-banner" href="${path===salePath?'#catalog':salePath}">
- <span class="offer-title">${snowflake}<span>聖誕禮遇</span></span>
- ${offerText}
+ <img class="christmas-script" src="/assets/icons/christmas-lettering.svg" alt="" width="220" height="97">
+ <span class="offer-message"><span class="offer-title">聖誕禮遇</span>${offerText}</span>
  <span class="offer-cta"><span>選購優惠</span>${arr}</span>
 </a>`;
 function header(active,path){
@@ -200,7 +204,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=567-hkd">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=2">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=568-festive">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=2">':''}
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
@@ -304,7 +308,7 @@ function card(p,priority=false){
  const c=get(C,p.category),href=productUrl(p);
  return `<article class="piece" data-id="${p.id}" data-category="${p.category}" data-prices="${p.variants.map(v=>v.price).join(',')}" data-keywords="${txt([p.code,p.name,p.english,p.materials,p.materialsEnglish,p.size,...p.variants.map(v=>v.title)].join(' '))}" data-meanings="${p.meaning.join(' ')}">
  <div class="piece-picture">
- <a href="${href}" tabindex="-1" aria-hidden="true">${artwork(p,priority)}</a>${onSale(p)?saleBadge:''}${quickSave(p)}</div>
+ <a href="${href}" tabindex="-1" aria-hidden="true">${artwork(p,priority)}</a>${onSale(p)?saleFlag:''}${quickSave(p)}</div>
  <div class="piece-text"><span class="piece-meta">${txt(c.name)}<i></i>${txt(get(M,p.meaning[0]).name)}</span>
  <h3><a href="${href}" data-full-title="${txt(p.name)}">${txt(listingName(p.name))}</a></h3>
  ${priceText(p,p.low,false,'card')}</div>

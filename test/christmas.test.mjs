@@ -18,6 +18,14 @@ test('Christmas collection includes the fixed 30% sample and matches search and 
   const ids=[...salePage.matchAll(/<article class="piece" data-id="([^"]+)"/g)].map(match=>match[1]);
   assert.deepEqual(ids.sort(),[...selected].sort());
   assert.equal(ids.filter(id=>index.get(id)?.sale).length,selected.size);
+  const collection=read('docs/collection/index.html');
+  const cards=[...collection.matchAll(/<article class="piece" data-id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.equal(cards.length,products.length);
+  for(const [,id,card] of cards){
+    assert.equal(card.includes('class="sale-badge sale-pennant"'),selected.has(id),id);
+  }
+  assert.equal((salePage.match(/class="sale-badge sale-pennant"/g)||[]).length,selected.size);
+  assert.match(salePage,/christmas-lettering\.svg/);
   assert.match(read('docs/index.html'),/class="christmas-banner" href="[^"]*\/christmas\/"/);
   assert.match(salePage,/首單免運費/);
 });
