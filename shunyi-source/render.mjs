@@ -201,7 +201,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=572-ribbon">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=3">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=572-ribbon">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=4">':''}
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
@@ -313,7 +313,8 @@ function card(p,priority=false){
 }
 const crumb=(arr,last)=>`<nav aria-label="麵包屑" class="crumb shell"><a href="/">首頁</a>${map(arr,([url,name])=>`${I('next')}<a href="${url}">${txt(name)}</a>`)}${I('next')}<span aria-current="page">${txt(last)}</span></nav>`;
 const guides=showcase?G.filter(g=>!['orders','changes'].includes(g.id)):G;
-const faq=(list=guides)=>`<div class="faq-list">${map(list,k=>`<details class="fold" id="${k.id}"><summary>${txt(k.name)}${I('plus')}</summary><div>${map(k.text,t=>`<p>${txt(t)}</p>`)}${k.id==='tianpeng-blessing'?textLink(faithPath,'認識天蓬元帥'):''}</div></details>`)}</div>`;
+const faqRows=list=>map(list,k=>`<details class="fold" id="${k.id}"><summary>${txt(k.name)}${I('plus')}</summary><div>${map(k.text,t=>`<p>${txt(t)}</p>`)}${k.id==='tianpeng-blessing'?textLink(faithPath,'認識天蓬元帥'):''}</div></details>`);
+const faq=(list=guides)=>`<div class="faq-list">${faqRows(list)}</div>`;
 const contactStrip=(heading='想先聊聊你的心願？',detail='告訴我們你感興趣的款式或服務，讓我們為你介紹。')=>showcase?'':`<section class="inquiry-band">
  <div class="shell"><div><h2>${heading}</h2><p>${detail}</p></div>${contactButton(undefined,'WhatsApp 聯絡我們','btn-gold')}</div></section>`;
 const intro=(eyebrow,title,description)=>`<section class="intro shell">${tag(eyebrow)}<h1>${txt(title)}</h1><p>${txt(description)}</p></section>`;
@@ -446,19 +447,25 @@ function productPage(p){
  <div class="thumbs interactive"></div>${photoStep(1,'gallery-step')}</div></template>
  ${quickSave(p)}
  </div>
- <div class="product-summary">${tag(c.english+'  /  '+p.code)}<h1>${txt(p.name)}</h1>
- ${p.variants.length===1&&p.size&&!p.name.includes(p.size)?`<p class="product-size">${txt(p.size)}</p>`:''}
+ <div class="product-summary">
+ <nav aria-label="麵包屑" class="crumb"><a href="/">首頁</a>${I('next')}<a href="/collection/">產品系列</a>${I('next')}<a href="${catUrl(c)}">${txt(c.name)}</a><span aria-current="page" translate="no">${txt(p.code)}</span></nav>
+ <h1>${txt(p.name)}</h1>
  <p class="product-en" lang="en">${txt(p.english)}</p>
+ ${p.variants.length===1&&p.size&&!p.name.includes(p.size)?`<p class="product-size">${txt(p.size)}</p>`:''}
  <div class="ask-line">${priceText(p,p.low,p.variants.length>1)}<a href="/guide/#${txt(c.guide)}">${I('guide')}${txt(c.guideText)}</a></div>
- ${givingNote}
- ${purchase(p)}
- <div class="meanings">${map(p.meaning,id=>`<a href="/collection/?wish=${id}" data-wish-link="${txt(get(M,id).name)}">${I(get(M,id).icon)}${txt(get(M,id).name)}</a>`)}</div>
  <p class="prose">${txt(p.description)}</p>
- <a href="${faithPath}" class="product-blessing">${constellation}<span><strong>${faithName}的庇佑與力量</strong><span>${txt(p.blessing||c.blessing)}</span></span>${I('next')}</a>
+ ${purchase(p)}
+ <div class="prod-buy">${contactButton(msg,'按編號查詢','btn-border')}<button type="button" class="btn btn-border interactive" data-add="${p.id}" data-item-name="${txt(p.name)}" aria-pressed="false">${I(savedIcon)}${showcase?'':I('tick')}<span data-add-label>${showcase?'加入收藏':'加入清單'}</span></button></div>
+ ${givingNote}
+ <div class="faq-list">
+ <details class="fold" id="piece-details"><summary>詳細資料${I('plus')}</summary><div>
  <dl class="facts">${map(p.facts,([name,val])=>`<div><dt>${txt(name)}</dt><dd>${txt(val)}</dd></div>`)}</dl>
- <div class="prod-buy">${contactButton(msg,'按編號查詢')}<button type="button" class="btn btn-border interactive" data-add="${p.id}" data-item-name="${txt(p.name)}" aria-pressed="false">${I(savedIcon)}${showcase?'':I('tick')}<span data-add-label>${showcase?'加入收藏':'加入清單'}</span></button></div>
+ <div class="meanings">${map(p.meaning,id=>`<a href="/collection/?wish=${id}" data-wish-link="${txt(get(M,id).name)}">${I(get(M,id).icon)}${txt(get(M,id).name)}</a>`)}</div>
  <p class="fineprint"><span>部分圖片為合成示意，實物的色澤、排列及比例或有不同。</span><br>每款飾物的寓意源自文化習俗，實際色澤、尺寸及供應請先查詢。</p>
- ${faq([{id:'piece-care',name:c.id==='fragrance'?'使用及保存':'佩戴及保養',text:[p.care]},get(G,c.id==='amulet'?'amulet-symbols':'blessing-and-ritual'),kindness,...(!showcase?[{id:'arrangement',name:'結緣及交收安排',text:get(G,'orders').text}]:[])])}
+ </div></details>
+ ${faqRows([{id:'piece-care',name:c.id==='fragrance'?'使用及保存':'佩戴及保養',text:[p.care]},get(G,c.id==='amulet'?'amulet-symbols':'blessing-and-ritual'),kindness,...(!showcase?[{id:'arrangement',name:'結緣及交收安排',text:get(G,'orders').text}]:[])])}
+ </div>
+ <a href="${faithPath}" class="product-blessing">${constellation}<span><strong>${faithName}的庇佑與力量</strong><span>${txt(p.blessing||c.blessing)}</span></span>${I('next')}</a>
  ${appearances.length?`<div class="paired-with"><h2>這款的配搭範例</h2>${map(appearances,e=>textLink(exampleUrl(e),e.name))}</div>`:''}
  </div></section>
  <dialog class="lightbox" id="zoom" aria-label="${txt(p.name)}大圖"><div class="zoom-inner">
@@ -466,7 +473,7 @@ function productPage(p){
  <div class="zoom-controls" role="group" aria-label="產品相片">${photoStep(-1,'zoom-step')}${closeBtn('關閉大圖')}${photoStep(1,'zoom-step')}</div>
  <span class="sr" id="image-count" aria-live="polite"></span></div></dialog>
  <section class="section shell related">${secTitle('You May Also Like','也許你會喜歡')}<div class="piece-grid">${map(similar(p),q=>card(q))}</div></section>`;
- page(path,p.name,'/collection/',crumb([['/collection/','產品系列'],[catUrl(c),c.name]],p.name)+itemBody,{description:p.description+F.summary,image:'',kind:'product-page'});
+ page(path,p.name,'/collection/',itemBody,{description:p.description+F.summary,image:'',kind:'product-page'});
 }
 P.forEach(productPage);
 
