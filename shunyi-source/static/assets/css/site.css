@@ -1659,7 +1659,22 @@ html:not(:lang(zh)) .christmas-banner[data-compact]{letter-spacing:0}
  html:not(:lang(zh)) [data-compact] .offer-copy{display:grid;gap:0;line-height:1.35}
 }
 @media(max-width:620px){
- .christmas-banner[data-compact]{flex-direction:column}
+ html:lang(zh) .christmas-banner[data-compact]{
+  --spray:clamp(28px,9vw,52px);min-height:30px;padding:4px 8%;gap:.6rem;
+  font-size:clamp(.75rem,3.15vw,.84rem);letter-spacing:.02em;line-height:1.35
+ }
+ html:lang(zh) [data-compact] :is(.offer-title,.offer-cta>span){
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+ }
+ html:lang(zh) [data-compact] .offer-copy{gap:.42rem;white-space:nowrap}
+ html:lang(zh) [data-compact] .offer-action{gap:.5rem}
+ html:lang(zh) [data-compact] .offer-cta .arrowline{width:16px}
+ html:not(:lang(zh)) .christmas-banner[data-compact]{flex-direction:column;padding-block:.2rem}
+}
+@media(max-width:359px){
+ html:lang(zh) .christmas-banner[data-compact]{--spray:22px;padding-inline:6%;gap:.45rem;letter-spacing:0}
+ html:lang(zh) [data-compact] .offer-action{gap:0}
+ html:lang(zh) [data-compact] .offer-cta .arrowline{display:none}
 }
 @media(max-width:380px){
  html:not(:lang(zh)) [data-compact] .offer-cta{display:none}
