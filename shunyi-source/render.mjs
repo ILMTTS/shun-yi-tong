@@ -169,7 +169,7 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=530" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=532-style">
+ <link rel="stylesheet" href="/assets/css/site.css?v=533-home">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=14">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
  <script src="/assets/scripts/english.js?v=530" defer></script>
@@ -246,7 +246,7 @@ const heroSlide=(slide,i)=>{
  <div class="hero-copy"><p class="hero-sign"><i></i><span>${txt(slide.series)}</span><span lang="en">${txt(slide.english)}</span></p>
  <${handle} class="hero-title"><span>${txt(slide.headline[0])}</span><span>${txt(slide.headline[1])}${stamp}</span></${handle}>
  <p class="hero-desc">${txt(slide.line)}</p>
- <div class="hero-ctas">${button(slide.to==='/collection/'?'#catalog':slide.to,slide.cta,'btn-gold')}</div></div>
+ ${slide.cta?.trim()?`<div class="hero-ctas">${button(slide.to==='/collection/'?'#catalog':slide.to,slide.cta,'btn-gold')}</div>`:''}</div>
  </div></article>`;
 }
 const carousel=H.length===1?`<section class="hero" aria-label="順願閣精選系列">${heroSlide(H[0],0)}</section>`:`<section class="hero" data-interval="5000" aria-label="順願閣精選系列" aria-describedby="hero-instructions" aria-roledescription="輪播" aria-keyshortcuts="ArrowLeft ArrowRight Space" tabindex="0">
@@ -276,10 +276,9 @@ function catalogueResults(list,collapsed=false){
  <div class="empty" hidden><p>這個分類暫時沒有符合心願的選物。</p><button type="button" class="text-link" data-reset>清除篩選 ${arr}</button></div>
   <p class="ref-note">每款飾物的寓意源自文化習俗，實際色澤、尺寸及供應請先查詢。</p></div>`;
 }
-const wishLinks=`<nav class="wish-row" aria-label="按心願選物"><span class="wish-label">按心願選物</span>${map(M,m=>`<a href="/collection/?wish=${m.id}" data-wish-link="${txt(m.name)}">${I(m.icon)}<span>${txt(m.name)}</span></a>`)}</nav>`;
+const wishLinks=`<nav class="wish-row" aria-label="按心願選物">${map(M,m=>`<a href="/collection/?wish=${m.id}" data-wish-link="${txt(m.name)}">${I(m.icon)}<span>${txt(m.name)}</span></a>`)}</nav>`;
 const categoryTiles=`<section class="shell collection-block section" id="catalog" aria-label="產品系列">
- <div class="section-head">${secTitle('Collections','產品系列')}${textLink('/collection/','查看全部商品')}</div>
- <p class="collection-origin">${txt(F.summary)}<a href="${faithPath}">認識${faithName}${I('next')}</a></p>
+ <div class="section-head"><h2>產品系列</h2>${textLink('/collection/','查看全部商品')}</div>
  ${seriesTiles(true)}${wishLinks}
  <div class="home-picks"><div class="piece-grid">${map(homePicks,p=>card(p))}</div>${fxNote}
  <p class="catalogue-more">${button('/collection/','查看全部商品','btn-border')}</p></div>
