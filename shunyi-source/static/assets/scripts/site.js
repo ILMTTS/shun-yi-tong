@@ -357,19 +357,8 @@
   const catalog=$('#catalog');
   if(catalog && $('#series-results',catalog)) {
     const pieces=$$('.piece',catalog), filters=$$('[data-filter]',catalog);
-    const resultPanel=$('#series-results',catalog), heading=$('[data-series-heading]',catalog);
+    const resultPanel=$('#series-results',catalog), series=$('#catalog-series',catalog);
     const categoryLinks=$$('.tabs a',catalog);
-    const seriesButtons=$$('a[data-series]',catalog).map(link=>{
-      const button=create('button',link.className);
-      button.type='button';
-      button.dataset.series=link.dataset.series;
-      button.dataset.seriesName=link.dataset.seriesName;
-      button.setAttribute('aria-controls',resultPanel.id);
-      button.setAttribute('aria-expanded','false');
-      button.append(...link.childNodes);
-      link.replaceWith(button);
-      return button;
-    });
     const input=$('[data-catalog-search]',catalog),more=$('[data-catalog-more]',catalog);
     const budget=$('#catalog-price',catalog);
     const prices=pieces.map(el=>({currency:$('[data-money]',el).dataset.currency,amounts:el.dataset.prices.split(',')}));
@@ -380,17 +369,15 @@
     const keywords=pieces.map(p=>syn(clean(p.dataset.keywords+' '+(window.storeWords?.['zh-CN']?.[$('h3 a',p).dataset.fullTitle]||''))));
     function applyFilters(url) {
       const terms=input.value.trim().split(/\s+/).filter(Boolean).map(x=>syn(clean(x)));
-      const selected=seriesButtons.find(b=>b.dataset.series===url.searchParams.get('series'));
-      const active=filters.find(b=>b.dataset.filter===url.searchParams.get('wish'))?.dataset.filter||'';
-      for(const button of seriesButtons)button.setAttribute('aria-expanded',String(button===selected));
-      if(heading){
-        resultPanel.hidden=!selected&&!active;
-        heading.textContent=selected?.dataset.seriesName||'符合心願的選物';
+      if(series){
+        series.value=url.searchParams.get('series')||'';
+        if(series.selectedIndex<0)series.value='';
       }
+      const active=filters.find(b=>b.dataset.filter===url.searchParams.get('wish'))?.dataset.filter||'';
       filters.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===active)));
       let length=0;
       pieces.forEach((piece,i)=>{
-        const show=terms.every(term=>keywords[i].includes(term))&&(!selected||piece.dataset.category===selected.dataset.series)&&
+        const show=terms.every(term=>keywords[i].includes(term))&&(!series?.value||piece.dataset.category===series.value)&&
           (!active||piece.dataset.meanings.split(' ').includes(active))&&
           (!budget.value||prices[i].amounts.some(n=>withinBudget(budget.value,n,prices[i].currency)));
         piece.hidden=!show||length>=limit;
@@ -424,11 +411,10 @@
     window.addEventListener('shopfx:update',()=>{if(budget.value)fromURL()});
     more.addEventListener('click',()=>{limit+=batch;fromURL()});
     function filterPath(){
-      // Use only the IDs of the active, pre-rendered buttons.
+      // Use only IDs from the rendered filter controls.
       const params=new URLSearchParams();
-      const series=seriesButtons.find(b=>b.getAttribute('aria-expanded')==='true')?.dataset.series;
       const wish=filters.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.filter;
-      if(series)params.set('series',series);
+      if(series?.value)params.set('series',series.value);
       if(wish)params.set('wish',wish);
       return route+(params.toString()?'?'+params:'');
     }
@@ -439,15 +425,14 @@
       input.value=history.state?.keyword||'';
       fromURL();
     });
-    seriesButtons.forEach(b=>b.addEventListener('click',()=>{
-      const expanded=b.getAttribute('aria-expanded')==='true';
-      updateFilter('series',expanded?'':b.dataset.series);
-      track('series',(expanded?'收起':'展開')+b.dataset.seriesName,filterPath());
-    }));
+    series?.addEventListener('change',()=>{
+      updateFilter('series',series.value);
+      track('series',originalText(series.selectedOptions[0]),filterPath());
+    });
     [...filters,$('[data-reset]',catalog)].forEach(b=>b.addEventListener('click',()=>{
       updateFilter('reset' in b.dataset?'reset':'wish',b.dataset.filter||'');
       track('filter',b.dataset.filter?originalText(b):'全部心願',filterPath());
-      if('reset' in b.dataset)(resultPanel.hidden?seriesButtons[0]:filters[0]).focus();
+      if('reset' in b.dataset)(series||filters[0]).focus();
     }));
   }
 

@@ -171,7 +171,7 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=530" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=536-email-font">
+ <link rel="stylesheet" href="/assets/css/site.css?v=537-catalog">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=16">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=1">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
@@ -184,7 +184,7 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <script src="/assets/scripts/fx.js?v=513" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=17-procurement" defer></script>
- <script src="/assets/scripts/site.js?v=532-style" defer></script>
+ <script src="/assets/scripts/site.js?v=537-catalog" defer></script>
  <script src="/assets/scripts/cart.js?v=2" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=16" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
@@ -258,20 +258,23 @@ const carousel=H.length===1?`<section class="hero" aria-label="順願閣精選�
  <p class="sr" id="hero-instructions">拖曳主圖或用左右方向鍵切換系列。輕觸主圖或按空白鍵可暫停或繼續輪播。</p>
  <p class="sr" aria-live="polite" id="slide-status"></p></section>`;
 const faithNote=(message=F.summary)=>`<a class="faith-note" href="${faithPath}">${constellation}<span>${txt(message)}</span>${I('next')}</a>`;
-const seriesTiles=(compact=false)=>`<nav class="collection-choices" aria-label="選擇系列">${map(C,c=>`
+const seriesTiles=`<nav class="collection-choices" aria-label="選擇系列">${map(C,c=>`
  <a href="${catUrl(c)}" data-series="${c.id}" data-series-name="${txt(c.name)}" class="series-choice">
   <span class="choice-art"><img src="/assets/media/${c.image}.webp" width="1100" height="660" alt="" loading="lazy" decoding="async"></span>
-  <span class="choice-caption"><span class="choice-name">${txt(c.name)}</span>${compact?'':`<small>${P.filter(p=>p.category===c.id).length} 款</small>`}</span>
-  ${compact?'':arr}
+  <span class="choice-caption"><span class="choice-name">${txt(c.name)}</span></span>
  </a>`)}</nav>`;
 const byCover=(a,b)=>Number(hasCover(b))-Number(hasCover(a));
 const byFeatured=(a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured));
 const allPieces=[...P].sort((a,b)=>byCover(a,b)||byFeatured(a,b));
 const categoryPicks=C.map(c=>allPieces.find(p=>p.category===c.id)).filter(Boolean);
 const homePicks=[...new Set([...categoryPicks,...allPieces])].sort(byCover).slice(0,3);
-function catalogueResults(list,collapsed=false){
- return `<div id="series-results" class="catalog-results"${collapsed?' hidden':''}>
-  <div class="catalog-tools"><h2>按寓意選物</h2><div class="catalog-fields interactive">${budgetFilter('catalog-price')}<label class="catalog-search interactive">${I('search')}<input type="search" maxlength="80" data-catalog-search aria-label="輸入品名、石材或編號" placeholder="輸入品名、石材或編號"></label></div></div>
+const seriesFilter=`<select id="catalog-series" aria-label="分類"><option value="">所有分類</option>${map(C,c=>`<option value="${c.id}">${txt(c.name)}</option>`)}</select>`;
+function catalogueResults(list,overview){
+ return `<div id="series-results" class="catalog-results">
+  <div class="catalog-tools">${overview?'':'<h2>按寓意選物</h2>'}<div class="catalog-fields interactive">
+   <label class="catalog-search interactive">${I('search')}<input type="search" maxlength="80" data-catalog-search aria-label="輸入品名、石材或編號" placeholder="輸入品名、石材或編號"></label>
+   ${overview?seriesFilter:''}${budgetFilter('catalog-price')}
+  </div></div>
  <div class="filterbar interactive"><div class="filters" aria-label="按心願篩選" role="group"><span class="filter-label">${I('tune')}寓意</span>
  <button type="button" data-filter="" aria-pressed="true">全部</button>${map(M,m=>`<button type="button" data-filter="${m.id}" aria-pressed="false">${txt(m.name)}</button>`)}</div><span class="result-count" aria-live="polite">共 ${list.length} 款</span></div>
   ${fxNote}
@@ -283,7 +286,7 @@ function catalogueResults(list,collapsed=false){
 const wishLinks=`<nav class="wish-row" aria-label="按心願選物">${map(M,m=>`<a href="/collection/?wish=${m.id}" data-wish-link="${txt(m.name)}">${I(m.icon)}<span>${txt(m.name)}</span></a>`)}</nav>`;
 const categoryTiles=`<section class="shell collection-block section" id="catalog" aria-label="產品系列">
  <div class="section-head"><h2>產品系列</h2>${textLink('/collection/','查看全部商品')}</div>
- ${seriesTiles(true)}${wishLinks}
+ ${seriesTiles}${wishLinks}
  <div class="home-picks"><div class="piece-grid">${map(homePicks,p=>card(p))}</div>${fxNote}
  <p class="catalogue-more">${button('/collection/','查看全部商品','btn-border')}</p></div>
  </section>`;
@@ -336,9 +339,9 @@ for(const c of [null,...C]){
  const desc=c?.intro||'按心願或材質尋找喜歡的款式。';
  page(path,here,'/collection/',
  crumb(c?[['/collection/','產品系列']]:[],here)+intro(c?.english||'Collections',here,desc)+
- `<section id="catalog" class="shell catalogue"${c?'':' data-series-browser'}>${c?categoryTabs(path):seriesTiles()}
+ `<section id="catalog" class="shell catalogue"${c?'':' data-series-browser'}>${c?categoryTabs(path):`<noscript>${categoryTabs(path)}</noscript>`}
  ${c?faithNote():''}
- ${catalogueResults(list)}
+ ${catalogueResults(list,!c)}
  ${c?'':faithNote()}
  <p class="catalogue-more">${textLink('/examples/','按場合看配搭範例')}</p>
  </section>`+contactStrip('想看看實物細節？','告訴我們款式名稱，先了解實物顏色、大小及結緣價。'),
