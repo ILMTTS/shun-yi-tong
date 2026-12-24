@@ -7,10 +7,7 @@ const christmasIds=new Set(catalog.christmasIds||[]);
 const onSale=p=>christmasIds.has(p.id);
 const salePath='/christmas/';
 const saleBadge='<span class="sale-badge">聖誕 9 折</span>';
-const saleFlag=`<span class="sale-badge sale-pennant">
- <span class="sr">聖誕 9 折</span>
- <span class="pennant-face" aria-hidden="true" translate="no"><span class="pennant-zh">聖誕</span><span class="pennant-cn">圣诞</span><strong class="pennant-discount">9<small>折</small></strong><strong class="pennant-intl">−10<small>%</small></strong></span>
-</span>`;
+const saleRibbon='<span class="sale-badge sale-ribbon"><span>聖誕禮遇</span></span>';
 const txt=(v='')=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const map=(a,cb)=>a.map(cb).join('');
 const get=(a,id)=>a.find(x=>x.id===id);
@@ -204,7 +201,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=569-zoom">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=3">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=572-ribbon">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=3">':''}
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
@@ -308,7 +305,7 @@ function card(p,priority=false){
  const c=get(C,p.category),href=productUrl(p);
  return `<article class="piece" data-id="${p.id}" data-category="${p.category}" data-prices="${p.variants.map(v=>v.price).join(',')}" data-keywords="${txt([p.code,p.name,p.english,p.materials,p.materialsEnglish,p.size,...p.variants.map(v=>v.title)].join(' '))}" data-meanings="${p.meaning.join(' ')}">
  <div class="piece-picture">
- <a href="${href}" tabindex="-1" aria-hidden="true">${artwork(p,priority)}</a>${onSale(p)?saleFlag:''}${quickSave(p)}</div>
+ <a href="${href}" tabindex="-1" aria-hidden="true">${artwork(p,priority)}</a>${onSale(p)?saleRibbon:''}${quickSave(p)}</div>
  <div class="piece-text"><span class="piece-meta">${txt(c.name)}<i></i>${txt(get(M,p.meaning[0]).name)}</span>
  <h3><a href="${href}" data-full-title="${txt(p.name)}">${txt(listingName(p.name))}</a></h3>
  ${priceText(p,p.low,false,'card')}</div>

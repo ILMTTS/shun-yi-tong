@@ -264,7 +264,7 @@ html:not(.js) .home .mast{margin-bottom:0;background:var(--deep)}
 
 .piece-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.25rem,2.1vw,2.2rem) clamp(.72rem,1.55vw,1.85rem)}
 .piece{min-width:0;display:flex;flex-direction:column}
-.piece-picture{aspect-ratio:1/.99;background:var(--canvas);position:relative;overflow:hidden}
+.piece-picture{aspect-ratio:1/.99;background:var(--canvas);position:relative;overflow:hidden;container-type:inline-size}
 .piece-picture a,.piece-picture img{display:block;width:100%;height:100%}.piece-picture img{transition:transform .85s var(--ease);object-position:center 54%}
 .piece-picture a:hover img,.piece:has(h3 a:focus-visible) img{transform:scale(1.04)}
 .sample{position:absolute;top:.85rem;left:.85rem;pointer-events:none;background:#17261fed;color:#fff2db;border:1px solid #b8996d67;padding:.16rem .45rem;font:550 .66rem/1.56 var(--sans);letter-spacing:.09em}
@@ -1578,25 +1578,28 @@ html:not(:lang(zh)) .product-en{display:none}
 #cart-add [data-sale]{color:inherit}
 .price del,.result-price del{color:#766b61;font-size:.8em;letter-spacing:0}
 .sale-badge{display:inline-block;color:#8a2733;font:630 .76rem/1.45 var(--sans);letter-spacing:.025em}
-.piece:has(.sale-pennant){--flag-width:clamp(39px,4.35vw,54px)}
-.piece-picture:has(.sale-pennant){overflow:visible}
-.piece-picture:has(.sale-pennant)>a{overflow:hidden}
-.piece-picture .sale-pennant{
- position:absolute;right:1.2%;bottom:0;width:var(--flag-width);aspect-ratio:72/113;
- transform:translateY(54%);pointer-events:none;
- background:url('../icons/christmas-pennant.svg') center/contain no-repeat;
- filter:drop-shadow(1px 2px 1.5px #602e1438);
- font:700 var(--flag-width)/1 var(--serif);text-align:center;color:#fff9d9;letter-spacing:0
+.piece-picture .sale-ribbon{
+ --offset:3.6em;--tracking:.36em;
+ position:absolute;top:var(--offset);left:var(--offset);width:13em;height:1.62em;
+ transform:translate(-50%,-50%) rotate(-45deg);pointer-events:none;
+ display:flex;align-items:center;justify-content:center;gap:.5em;
+ background:linear-gradient(90deg,#902940,#92243a 35%,#892034 68%,#92263d);
+ color:#ffe5b7;font:600 12px/1 var(--serif);font-size:max(10px,3.35cqi);
+ white-space:nowrap;letter-spacing:0
 }
-.pennant-face{position:absolute;inset:27% 0 25%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.015em}
-.pennant-zh,.pennant-cn{font-size:.265em;line-height:1.15;letter-spacing:.06em;color:#ffedab}
-.pennant-discount{font:700 .45em/1 var(--sans)}
-.pennant-discount small{font:700 .64em/1 var(--serif);margin-left:.09em}
-.pennant-intl{font:700 .32em/1.05 var(--sans)}
-.pennant-intl small{display:block;font-size:.87em}
-.pennant-cn,:lang(zh-Hans) .pennant-zh,html:lang(zh) .pennant-intl,html:not(:lang(zh)) :is(.pennant-zh,.pennant-discount){display:none}
-html:lang(zh-Hans) .pennant-cn{display:block}
-.piece-picture:has(.sale-pennant)+.piece-text .piece-meta{margin-inline-end:calc(var(--flag-width) + 2%)}
+.sale-ribbon>span{letter-spacing:var(--tracking);padding-left:var(--tracking)}
+.sale-ribbon::before,.sale-ribbon::after{
+ content:"";width:.65em;height:.65em;flex:none;background:currentColor;transform:rotate(45deg);
+ clip-path:polygon(50% 0,59% 33%,67% 41%,100% 50%,67% 59%,59% 67%,50% 100%,41% 67%,33% 59%,0 50%,33% 41%,41% 33%)
+}
+@container (width < 260px){
+ .piece-picture .sale-ribbon{--offset:2.65em;--tracking:.12em;gap:.26em;font-size:clamp(9px,5.8cqi,10px)}
+ .sale-ribbon::before,.sale-ribbon::after{width:.56em;height:.56em}
+}
+html:not(:lang(zh)) .sale-ribbon{--offset:3.2em;--tracking:0em;gap:.28em}
+html:not(:lang(zh)) .sale-ribbon>span{font-size:.88em}
+html:is(:lang(fil),:lang(ms)) .sale-ribbon{--offset:3.65em}
+html:lang(en) .sale-ribbon>span{font-size:1em;--tracking:.045em}
 .result .result-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .55rem;overflow:visible}
 .result-price del{font-size:.74rem}
 .shipping-note{margin:.6rem 0;color:var(--pine);font:600 .91rem/1.65 var(--sans)}
@@ -1630,6 +1633,5 @@ html:not(:lang(zh)) .offer-copy{font-size:1.03rem;gap:.7rem;text-wrap:balance}
  .sale-heading{margin:.2rem 0 1.25rem}
  .sale-heading .text-link{font-size:.79rem;gap:.35rem}
  .sale-heading .arrowline{width:20px}
- .piece:has(.sale-pennant){--flag-width:clamp(37px,10vw,42px)}
  .price{column-gap:.4rem}
 }
