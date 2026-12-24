@@ -25,10 +25,14 @@ body.product-page .christmas-banner,html:not(:lang(zh)) .product-page .christmas
 .gallery .large-image,.gallery>.product-artwork.ready{
  width:100%;aspect-ratio:1;max-height:var(--photo-height);background:var(--canvas)
 }
-.gallery .main-photo,.gallery>.product-artwork.ready img{height:100%;width:100%;object-fit:contain}
-.gallery .main-photo[data-full*="__001.webp"],.gallery>.product-artwork.ready img{
+.gallery .large-image img,.gallery>.product-artwork.ready img{height:100%;width:100%;object-fit:contain}
+.gallery .large-image img[data-full*="__001.webp"],.gallery>.product-artwork.ready img{
  object-fit:cover;max-width:min(100%,var(--photo-height));margin:auto
 }
+.photo-slide{position:absolute;inset:0;pointer-events:none}
+.photo-slide img{width:100%;height:100%;object-fit:contain}
+.photo-loading .photo-slide img{visibility:visible}
+.large-image .zoom-icon{z-index:1}
 .gallery .heart-toggle{top:1rem;right:1rem}
 .gallery .heart-toggle::before{background:none;box-shadow:none}
 .gallery .large-image .zoom-icon{bottom:1.25rem;right:1.25rem;background:none;color:var(--pine);padding:5px}

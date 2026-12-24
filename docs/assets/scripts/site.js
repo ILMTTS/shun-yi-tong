@@ -508,24 +508,6 @@
     });
   }
 
-  function swipe(root,onSwipe,consumeHorizontal=false) {
-    let initial;
-    root.addEventListener('touchstart',event=>{
-      initial=event.touches.length===1?[event.touches[0].clientX,event.touches[0].clientY]:null;
-    },{passive:true});
-    root.addEventListener('touchcancel',()=>{initial=null},{passive:true});
-    if(consumeHorizontal) root.addEventListener('touchmove',event=>{
-      if(!initial || !event.cancelable || event.touches.length!==1)return;
-      const dx=Math.abs(event.touches[0].clientX-initial[0]),dy=Math.abs(event.touches[0].clientY-initial[1]);
-      if(dx>10 && dx>dy*1.45)event.preventDefault();
-    },{passive:false});
-    root.addEventListener('touchend',event=>{
-      if(!initial)return;
-      const dx=event.changedTouches[0].clientX-initial[0], dy=event.changedTouches[0].clientY-initial[1];
-      initial=null;
-      if(Math.abs(dx)>52&&Math.abs(dx)>Math.abs(dy)*1.45)onSwipe(dx<0?1:-1);
-    },{passive:true});
-  }
   const hero=$('.hero');
   if(hero){
     const banner=$('.christmas-banner');
@@ -660,6 +642,77 @@
     const frame=$('.zoom-frame',zoom),openPhoto=$('.js-zoom',gallery);
     const steps=$$('[data-photo-step]',gallery);
     let selected=0, enlarged=false, x=0, y=0, drag=null, moved=false;
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+    const wrap=i=>(i+thumbs.length)%thumbs.length;
+    // Slide full-width panels so portrait and cropped studio shots travel the same distance.
+    function slider(img){
+      const box=img.parentElement;
+      let track=null,active=0,dragging=false;
+      function clear(){
+        track?.remove();
+        track=null;
+        dragging=false;
+        img.style.visibility='';
+      }
+      function ready(){
+        if(track && !dragging && !box.classList.contains('photo-loading') && !track.getAnimations().length)clear();
+      }
+      function panel(index,position){
+        const el=create('span','photo-slide'),thumb=thumbs[index];
+        const copy=new Image();
+        copy.alt='';
+        copy.dataset.full=thumb.dataset.full;
+        copy.src=img.dataset.full===thumb.dataset.full && img.complete && img.naturalWidth
+          ?img.currentSrc:$('img',thumb).src;
+        el.dataset.position=position;
+        el.append(copy);
+        el.style.left=position*100+'%';
+        el.style.right=-position*100+'%';
+        track.append(el);
+      }
+      function prepare(from,to,dir){
+        if(!track){
+          active=0;
+          track=create('span','photo-slide');
+          track.setAttribute('aria-hidden','true');
+          box.append(track);
+          panel(from,active);
+          img.style.visibility='hidden';
+        }
+        const pos=active+dir;
+        const neighbor=$('[data-position="'+pos+'"]',track);
+        if(neighbor?.firstChild.dataset.full===thumbs[to].dataset.full)return;
+        neighbor?.remove();
+        panel(to,pos);
+      }
+      function move(offset,duration){
+        if(!track)return;
+        const before=duration?getComputedStyle(track).transform:null;
+        track.getAnimations().forEach(a=>a.cancel());
+        const transform='translate3d('+(-active*100+offset)+'%,0,0)';
+        track.style.transform=transform;
+        if(duration)track.animate([{transform:before},{transform}],{
+          duration,easing:'cubic-bezier(.22,.65,.28,1)'
+        }).onfinish=ready;
+      }
+      function follow(dir,dx,allowed){
+        if(reduce.matches)return;
+        dragging=true;
+        if(allowed)prepare(selected,wrap(selected+dir),dir);
+        else if(!track)prepare(selected,selected,0);
+        const offset=dx/box.clientWidth*100;
+        move(Math.max(-100,Math.min(100,allowed?offset:offset*.18)),false);
+      }
+      function settle(from,to,dir){
+        dragging=false;
+        if(reduce.matches){clear();return}
+        if(dir)prepare(from,to,dir);
+        active+=dir;
+        move(0,dir?350:220);
+      }
+      return {clear,ready,follow,settle};
+    }
+    const primary=slider(main),viewer=slider(big);
     function requestHD(img,full,retry=false){
       const button=img.parentElement;
       if(!retry && img.dataset.full===full && !button.classList.contains('photo-failed'))return;
@@ -675,6 +728,7 @@
         if(img.currentSrc!==url)return;
         button.classList.remove('photo-loading');
         button.removeAttribute('aria-busy');
+        (img===main?primary:viewer).ready();
       };
       img.onerror=()=>{
         if(img.src!==url || img.dataset.full!==full)return;
@@ -683,6 +737,7 @@
         const prompt=lang.startsWith('zh')?(lang.includes('Hans')?'高清图加载失败，点按重试':'高清圖載入失敗，點按重試'):'HD image unavailable. Tap to retry';
         button.classList.remove('photo-loading');
         button.classList.add('photo-failed');
+        (img===main?primary:viewer).clear();
         button.removeAttribute('aria-busy');
         button.dataset.retry=prompt;
         button.setAttribute('aria-label',prompt);
@@ -709,6 +764,7 @@
     }
     function focusPhoto(event,atPoint){
       if(recover(big))return;
+      viewer.clear();
       if(enlarged){reset();return}
       const rect=frame.getBoundingClientRect();
       enlarged=true;
@@ -739,11 +795,17 @@
       if(!moved && Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<=6)focusPhoto(e,true);
     });
     frame.addEventListener('lostpointercapture',()=>{drag=null});
-    zoom.addEventListener('close',reset);
+    zoom.addEventListener('close',()=>{reset();viewer.clear()});
     window.addEventListener('resize',()=>{if(enlarged)pan(x,y)});
     function change(by,absolute=false,log=true){
       reset();
-      selected=( (absolute?0:selected)+by+thumbs.length)%thumbs.length;
+      const from=selected;
+      selected=wrap((absolute?0:selected)+by);
+      if(log && selected!==from){
+        const dir=absolute?Math.sign(selected-from):Math.sign(by);
+        if(zoom.open){primary.clear();viewer.settle(from,selected,dir)}
+        else primary.settle(from,selected,dir);
+      }
       const thumb=thumbs[selected];
       const src=$('img',thumb);
       if(log)track(!absolute && by===0?'zoom':'photo',title+' · 第 '+thumb.dataset.order+' 張',route+'?photo='+thumb.dataset.order);
@@ -777,10 +839,41 @@
       }else if(e.key==='ArrowRight')change(1);
       else if(e.key==='ArrowLeft')change(-1);
     });
-    swipe(zoom,by=>{if(!enlarged)change(by)},true);
-    swipe(gallery,by=>{
-      if(!steps[0]?.offsetWidth || thumbs[selected+by])change(by);
-    },true);
+    function swipe(root,slides){
+      let start,swiping=false;
+      const allowed=by=>root===zoom || !steps[0]?.offsetWidth || !!thumbs[selected+by];
+      function cancel(){
+        if(swiping)slides.settle(selected,selected,0);
+        start=null;
+        swiping=false;
+      }
+      root.addEventListener('touchstart',event=>{
+        cancel();
+        if(!enlarged && event.touches.length===1 && thumbs.length>1)start=event.touches[0];
+      },{passive:true});
+      root.addEventListener('touchcancel',cancel,{passive:true});
+      root.addEventListener('touchmove',event=>{
+        if(!start || enlarged)return;
+        const dx=event.touches[0].clientX-start.clientX,dy=event.touches[0].clientY-start.clientY;
+        if(!swiping && (Math.abs(dx)<8 || Math.abs(dx)<Math.abs(dy)*1.45))return;
+        swiping=true;
+        if(event.cancelable)event.preventDefault();
+        const by=dx<0?1:-1;
+        slides.follow(by,dx,allowed(by));
+      },{passive:false});
+      root.addEventListener('touchend',event=>{
+        if(!start)return;
+        const dx=event.changedTouches[0].clientX-start.clientX,dy=event.changedTouches[0].clientY-start.clientY;
+        const by=dx<0?1:-1;
+        if(!enlarged && Math.abs(dx)>52 && Math.abs(dx)>Math.abs(dy)*1.45 && allowed(by)){
+          swiping=false;
+          change(by);
+        }
+        cancel();
+      },{passive:true});
+    }
+    swipe(zoom,viewer);
+    swipe(gallery,primary);
     const photo = Number(new URL(location.href).searchParams.get('photo'));
     const match=thumbs.findIndex(b=>Number(b.dataset.order)===photo);
     change(Math.max(0,match),true,false);
