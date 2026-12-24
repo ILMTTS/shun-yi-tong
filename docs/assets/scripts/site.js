@@ -1,4 +1,4 @@
-/* 順願閣 — local guest bookmarks and, on request, private member activity. */
+/* 順願閣 — local guest favourites and, on request, private member activity. */
 (() => {
   'use strict';
   const $ = (selector, el=document) => el.querySelector(selector);
@@ -33,6 +33,7 @@
       return new Set(Array.isArray(data) ? data.filter(validId).slice(0,100) : []);
     } catch { return new Set() }
   }
+  const saveButtons = $$('[data-add]');
   let saved = new Set(), owner = null, ready = false;
   function notify(text) {
     clearTimeout(timer);
@@ -46,8 +47,9 @@
       e.hidden=!saved.size;
       e.parentElement.setAttribute('aria-label',savedLabel+'，共 '+ saved.size +' 款');
     });
-    $$('[data-add]').forEach(b=>{
+    saveButtons.forEach(b=>{
       const on=saved.has(b.dataset.add);
+      if(b.getAttribute('aria-pressed')===String(on))return;
       b.setAttribute('aria-pressed',String(on));
       const name=b.dataset.itemName;
       const text=$('[data-add-label]',b);
@@ -219,7 +221,7 @@
   function serviceError(box){
     box.replaceChildren(notice('暫時未能載入','請檢查網絡後再試，或先聯絡我們。','聯絡順願閣','/contact/'));
   }
-  $$('[data-add]').forEach(b=>b.addEventListener('click',async()=>{
+  saveButtons.forEach(b=>b.addEventListener('click',async()=>{
     const id=b.dataset.add;
     if(!validId(id) || b.dataset.busy)return;
     if(!ready)await member?.ready;
@@ -252,7 +254,7 @@
     }catch {serviceError(box);return}
     if(!selected.length) {
       if(!showcase)$('#bag-wa').href=target('');
-      const empty=notice('清單還是空的',showcase?'在產品頁按「加入收藏」，即可在這裡查看。':'在心儀選物上按一下袋子圖示，便可放進清單，一併查詢。','瀏覽結緣選物','/collection/');
+      const empty=notice('清單還是空的',showcase?'按產品圖片右上角的心形，便可在這裡查看收藏。':'在心儀選物上按一下袋子圖示，便可放進清單，一併查詢。','瀏覽結緣選物','/collection/');
       empty.prepend($('[data-open="bag"] svg').cloneNode(true));
       box.replaceChildren(empty);
       return;

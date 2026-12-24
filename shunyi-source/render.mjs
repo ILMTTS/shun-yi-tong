@@ -22,7 +22,8 @@ const brand=txt(B.name),whatsapp='https://wa.me/'+B.whatsapp;
 const emailLink=`<a class="email-link" href="mailto:${txt(B.email)}" translate="no">${txt(B.email)}</a>`;
 const wa=(msg='你好，想向順願閣查詢產品系列及祈福服務。')=>whatsapp+(showcase&&!msg.includes('（')?'':'?text='+encodeURIComponent(msg));
 const savedLabel=showcase?'收藏清單':'結緣清單';
-const savedIcon=showcase?'bookmark':'bag';
+const savedIcon=showcase?'favourite':'bag';
+const quickSave=p=>showcase?`<button type="button" class="tools heart-toggle interactive" data-add="${p.id}" data-item-name="${txt(p.name)}" aria-label="加入${savedLabel}，${txt(p.name)}" aria-pressed="false">${I(savedIcon)}</button>`:'';
 const waAttrs=msg=>`href="${wa(msg)}" target="_blank" rel="noopener noreferrer"`;
 const contactButton=(msg,label='WhatsApp 查詢',cls='btn-solid')=>`<a class="btn ${cls}" ${waAttrs(msg)}>${I('contact')}<span>${label}</span></a>`;
 const button=(href,label,cls='btn-solid')=>`<a href="${txt(href)}" class="btn ${cls}">${txt(label)}${arr}</a>`;
@@ -186,20 +187,20 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=548" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=556-spacing">
+ <link rel="stylesheet" href="/assets/css/site.css?v=557-hearts">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
  <script src="/assets/scripts/english.js?v=552-partners" defer></script>
  <script src="/assets/scripts/translations.js?v=552-partners" defer></script>
- <script src="/assets/scripts/store-words.js?v=538-photos" defer></script>
+ <script src="/assets/scripts/store-words.js?v=557-hearts" defer></script>
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
- <script src="/assets/scripts/store-photos.js?v=546-wrist" defer></script>
+ <script src="/assets/scripts/store-photos.js?v=557-hearts" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>
  <script src="/assets/scripts/fx.js?v=541" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=17-procurement" defer></script>
- <script src="/assets/scripts/site.js?v=552-partners" defer></script>
+ <script src="/assets/scripts/site.js?v=557-hearts" defer></script>
  <script src="/assets/scripts/cart.js?v=2" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=16" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
@@ -253,7 +254,7 @@ function card(p,priority=false){
  const c=get(C,p.category),href=productUrl(p);
  return `<article class="piece" data-id="${p.id}" data-category="${p.category}" data-prices="${p.variants.map(v=>v.price).join(',')}" data-keywords="${txt([p.code,p.name,p.english,p.materials,p.materialsEnglish,p.size,...p.variants.map(v=>v.title)].join(' '))}" data-meanings="${p.meaning.join(' ')}">
  <div class="piece-picture">
- <a href="${href}" tabindex="-1" aria-hidden="true">${artwork(p,priority)}</a></div>
+ <a href="${href}" tabindex="-1" aria-hidden="true">${artwork(p,priority)}</a>${quickSave(p)}</div>
  <div class="piece-text"><span class="piece-meta">${txt(c.name)}<i></i>${txt(get(M,p.meaning[0]).name)}</span>
  <h3><a href="${href}" data-full-title="${txt(p.name)}">${txt(listingName(p.name))}</a></h3>
  ${priceText(p)}</div>
@@ -377,8 +378,7 @@ function productPage(p){
  const itemBody=`<section class="product-shell shell"><div class="gallery" data-product-gallery="${txt(p.code)}" data-item-name="${txt(p.name)}">
  ${artwork(p,true,true)}<template><button class="large-image js-zoom" type="button" aria-label="放大${txt(p.name)}圖片" aria-haspopup="dialog"><img class="main-photo" alt="${txt(p.name)}"><span class="zoom-icon interactive">${I('zoom')}</span></button>
  <div class="thumbs interactive" role="group" aria-label="產品相片"></div></template>
-
-
+ ${quickSave(p)}
  </div>
  <div class="product-summary">${tag(c.english+'  /  '+p.code)}<h1>${txt(p.name)}</h1>
  <p class="product-en" lang="en">${txt(p.english)}</p>
@@ -389,7 +389,7 @@ function productPage(p){
  <p class="prose">${txt(p.description)}</p>
  <a href="${faithPath}" class="product-blessing">${constellation}<span><strong>${faithName}的庇佑與力量</strong><span>${txt(p.blessing||c.blessing)}</span></span>${I('next')}</a>
  <dl class="facts">${map(p.facts,([name,val])=>`<div><dt>${txt(name)}</dt><dd>${txt(val)}</dd></div>`)}</dl>
- <div class="prod-buy">${contactButton(msg,'按編號查詢')}<button type="button" class="btn btn-border interactive" data-add="${p.id}" data-item-name="${txt(p.name)}" aria-pressed="false">${I(savedIcon)+I('tick')}<span data-add-label>${showcase?'加入收藏':'加入清單'}</span></button></div>
+ <div class="prod-buy">${contactButton(msg,'按編號查詢')}<button type="button" class="btn btn-border interactive" data-add="${p.id}" data-item-name="${txt(p.name)}" aria-pressed="false">${I(savedIcon)}${showcase?'':I('tick')}<span data-add-label>${showcase?'加入收藏':'加入清單'}</span></button></div>
  <p class="fineprint"><span>部分圖片為合成示意，實物的色澤、排列及比例或有不同。</span><br>每款飾物的寓意源自文化習俗，實際色澤、尺寸及供應請先查詢。</p>
  ${faq([{id:'piece-care',name:c.id==='fragrance'?'使用及保存':'佩戴及保養',text:[p.care]},get(G,c.id==='amulet'?'amulet-symbols':'blessing-and-ritual'),kindness,...(!showcase?[{id:'arrangement',name:'結緣及交收安排',text:get(G,'orders').text}]:[])])}
  ${appearances.length?`<div class="paired-with"><h2>這款的配搭範例</h2>${map(appearances,e=>textLink(exampleUrl(e),e.name))}</div>`:''}

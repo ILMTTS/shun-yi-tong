@@ -268,8 +268,17 @@ html:not(.js) .home .mast{margin-bottom:0;background:var(--deep)}
 .piece-picture a:hover img,.piece:has(h3 a:focus-visible) img{transform:scale(1.04)}
 .sample{position:absolute;top:.85rem;left:.85rem;pointer-events:none;background:#17261fed;color:#fff2db;border:1px solid #b8996d67;padding:.16rem .45rem;font:550 .66rem/1.56 var(--sans);letter-spacing:.09em}
 .prod-buy [data-add] .ico{width:19px;height:19px}
-[data-add] .ico:nth-child(2),[data-add][aria-pressed="true"] .ico:first-child{display:none}
+[data-add] .ico:nth-child(2),[data-add][aria-pressed="true"] .ico:first-child:not(:only-of-type){display:none}
 [data-add][aria-pressed="true"] .ico:nth-child(2){display:block}
+.heart-toggle.tools{position:absolute;top:0;right:0;z-index:1;width:44px;height:44px;padding:0;background:none;color:var(--pine);outline-offset:-4px}
+.heart-toggle::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#fffdf8ed;box-shadow:0 1px 5px #3c2a1714}
+.heart-toggle .ico{position:relative;width:20px;height:20px;stroke-width:1.7}
+.gallery .heart-toggle{top:6px;right:6px}
+.gallery .heart-toggle .ico{width:22px;height:22px}
+@media(hover:hover){.heart-toggle:hover .ico{color:#ad3942}.heart-toggle:hover::before{background:#fff}}
+.heart-toggle:active .ico{transform:scale(.9)}
+body[data-profile="pages"] [data-add][aria-pressed="true"] .ico{color:#b13541;fill:currentColor}
+body[data-profile="pages"] [data-open="bag"]:has([data-count]:not([hidden])) .ico{fill:currentColor}
 .piece-text{display:flex;flex-direction:column;flex:1;padding:1.15rem 0 .98rem}
 .piece-text .price{margin-top:auto}
 /* Share image, category, title and price rows, including wrapped currency ranges. */
@@ -443,7 +452,7 @@ html:not(.js) .home .mast{margin-bottom:0;background:var(--deep)}
 .ref-note{text-align:center;margin:2rem auto 0}
 .empty{text-align:center;padding:4.5rem 1.5rem}.empty p{margin-bottom:1.4rem}
 .product-shell,.ritual-detail,.about-lead{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.8rem,6.4vw,7.2rem);align-items:start;padding-block:clamp(.9rem,1.5vw,2.1rem) var(--section)}
-.gallery{align-self:start;min-width:0}
+.gallery{position:relative;align-self:start;min-width:0}
 .large-image{position:relative;border:0;width:100%;background:transparent;display:block;padding:0;cursor:zoom-in;overflow:hidden}
 .large-image img,.gallery>.product-artwork.ready img{width:100%;height:auto;aspect-ratio:auto 4/5;object-fit:contain}
 .zoom-icon{position:absolute;bottom:1rem;right:1rem;border-radius:50%}

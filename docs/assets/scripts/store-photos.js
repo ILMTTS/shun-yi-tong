@@ -55,5 +55,6 @@
     marker.append(first.querySelector('.pending-caption').cloneNode(true));
     thumbs.prepend(marker);
   }
-  gallery.replaceChildren(content);
+  // Keep the favourite button in place when the photo viewer is ready.
+  first.replaceWith(content);
 })();
