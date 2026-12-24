@@ -4,20 +4,11 @@ html:not(.js) #member-start-status{display:none}
 .member-page .intro{padding-block:clamp(1.15rem,2vw,2rem) clamp(1.5rem,2.6vw,2.8rem)}
 .member-page .intro h1{font-size:clamp(2rem,3.18vw,3.2rem);letter-spacing:.16em;margin:.28em 0 .24em}
 .member-access,.member-dashboard{--space:clamp(1.45rem,3vw,3.3rem);padding-bottom:var(--section)}
-.member-access{display:grid;grid-template-columns:2fr 3fr;max-width:calc(61rem + 2 * var(--gutter))}
-.member-aside,.member-overview{position:relative;isolation:isolate;overflow:hidden;color:#fbf4e6;background:radial-gradient(ellipse at 40% 10%,#2b5244,transparent 92%),var(--deep)}
-.member-aside::before,.member-overview::before{content:"";position:absolute;inset:0;z-index:-1;background:url('../icons/hills.svg') 50% bottom/auto 62% no-repeat;opacity:.35;filter:brightness(1.4);pointer-events:none}
-.member-aside{display:grid;place-items:center;text-align:center;padding:var(--space);min-width:0}
-.member-aside::after{content:"";position:absolute;inset:.8rem;border:1px solid #e8d5ad3d;pointer-events:none}
-.member-aside .emblem{width:4.65rem;height:auto;margin:0 auto 1.6rem;color:var(--champagne)}
-.member-aside h2{font-size:1.75rem;font-weight:520;letter-spacing:.16em}
-.member-aside p{font:400 .94rem/2 var(--sans);max-width:15rem;margin:1.2rem auto 1.7rem;color:#f3ebde;letter-spacing:.035em;text-wrap:pretty}
-.member-aside .text-link{font-size:.83rem;color:#f5daad;gap:.75rem;border-color:#e8d5ad85}
-.member-aside .text-link:focus-visible,.member-overview :focus-visible{outline-color:#f7d294}
+.member-access{max-width:calc(34rem + 2 * var(--gutter))}
 .member-form-panel,.member-settings,.member-timeline{background:var(--paper);border:1px solid var(--border);min-width:0}
 .member-form-panel{padding:clamp(1.5rem,2.6vw,2.7rem) clamp(1.35rem,4vw,4.1rem)}
-.member-modes{display:flex;justify-content:space-between;gap:.48rem;border-bottom:1px solid var(--border);margin-bottom:1.6rem}
-.member-modes button{position:relative;background:none;border:0;color:#625f54;padding:0 .18rem .72rem;font:550 1rem/1.45 var(--serif);letter-spacing:.07em;min-height:44px}
+.member-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--border);margin-bottom:1.6rem}
+.member-modes button{position:relative;background:none;border:0;color:#625f54;padding:0 .18rem .72rem;font:550 1rem/1.45 var(--serif);letter-spacing:.07em;min-height:44px;overflow-wrap:anywhere}
 .member-modes button[aria-pressed=true]{font-weight:700;color:var(--pine)}
 .member-modes button[aria-pressed=true]::after{content:"";position:absolute;bottom:-1px;inset-inline:0;border-bottom:2px solid var(--honey)}
 .member-modes button:hover{color:var(--honey)}
@@ -26,32 +17,29 @@ html:not(.js) #member-start-status{display:none}
 .member-field input,#member-filter{width:100%;min-width:0;max-width:100%;color:var(--ink);font:400 1rem/1.4 var(--sans);border:1px solid #ad9e87;background:#fffefb;min-height:45px;padding:.57rem .82rem;border-radius:0}
 .member-field input{margin-top:.32rem}
 .member-page select:focus-visible,.member-page input:focus-visible{outline:2px solid var(--honey);outline-offset:2px}
-.member-field input[type=file]{font-size:.875rem;cursor:pointer}
-.member-field input::file-selector-button{margin-right:.55rem;color:var(--ink);border:0;background:#f0eadd;padding:.21rem .66rem;cursor:pointer}
-.member-field small,.member-choices small,.member-form-note,.member-settings-note,.member-message{display:block;font:400 .84rem/1.74 var(--sans);letter-spacing:.015em;color:var(--text);margin-top:.28rem}
+.member-field small,.member-settings-note,.member-message{display:block;font:400 .84rem/1.74 var(--sans);letter-spacing:.015em;color:var(--text);margin-top:.28rem}
 .member-choices label,.member-record-toggle{display:flex;align-items:flex-start;gap:.74rem;margin-block:.7rem;cursor:pointer}
 .member-choices input,.member-record-toggle input{flex:none;width:18px;height:18px;margin:.22rem 0 0;accent-color:var(--pine);cursor:pointer}
-.member-choices small{margin-top:.09rem}
 #member-submit{width:100%;letter-spacing:.15em;margin-top:.56rem;font-size:1rem}
 .member-page button:disabled{cursor:wait;opacity:.58}
 .member-message:not(:empty){padding:.55rem .82rem;margin-top:.9rem;color:#1b4835;background:#ebf1e7;border-left:2px solid var(--pine)}
 .member-message[data-error]{color:#832d21;background:#fceee7;border-color:currentColor}
-.member-form-note{display:flex;align-items:flex-start;justify-content:center;gap:.45rem;margin-top:.88rem;font-size:.8rem}
-.member-form-note .ico{width:15px;height:15px;margin-top:.17rem;color:var(--honey)}
 
-
-/* The local activity journal */
+/* Member overview */
 .member-dashboard{max-width:calc(71rem + 2 * var(--gutter))}
 .member-overview,.member-title,.member-overview-actions,.member-timeline-head{display:flex;align-items:center}
 .member-overview,.member-timeline-head{justify-content:space-between;gap:1rem}
-.member-overview{padding:1.7rem var(--space);background:linear-gradient(106deg,#102c25,#23473c)}
-.member-overview::before{background-size:100% auto;opacity:.18}
+.member-overview{position:relative;isolation:isolate;overflow:hidden;color:#fbf4e6;padding:1.7rem var(--space);background:linear-gradient(106deg,#102c25,#23473c)}
+.member-overview::before{content:"";position:absolute;inset:0;z-index:-1;background:url('../icons/hills.svg') 50% bottom/100% auto no-repeat;opacity:.18;filter:brightness(1.4);pointer-events:none}
+.member-overview :focus-visible{outline-color:#f7d294}
 .member-title{gap:1rem;min-width:0}
+.member-title>div{min-width:0}
 .member-title .motif{width:54px;height:54px;color:var(--champagne);border-color:#d1ba8c88}
 .member-title .ico{width:27px;height:27px}
 .member-title p{font-size:.84rem;letter-spacing:.14em;color:#e6cfa6}
 .member-title h2{font-size:clamp(1.38rem,2.2vw,2.05rem);letter-spacing:.046em;overflow-wrap:anywhere;outline:0}
-.member-overview-actions{gap:.72rem;flex:none}
+.member-dashboard:has(#member-admin:not([hidden])) .member-title h2{font:550 clamp(.9rem,4.3vw,1.1rem)/1.5 var(--sans);letter-spacing:.01em}
+.member-overview-actions{gap:.72rem;flex:none;flex-wrap:wrap}
 .member-recent{display:flex;align-items:center;gap:1.35rem;background:#f4efe4;padding:1.06rem var(--space);border:1px solid var(--border);border-top:0}
 .member-recent h2{font-size:.95rem;letter-spacing:.08em;color:var(--honey);white-space:nowrap}
 #member-recent-items{display:flex;gap:.75rem 1.35rem;flex-wrap:wrap;align-items:center;min-width:0}
@@ -112,7 +100,6 @@ a.member-event-subject:hover{color:var(--honey)}
 .member-confirm-action{background:#803c2c;border-color:#803c2c}
 .member-confirm-action:hover{background:#632819;border-color:#632819}
 @media(max-width:850px){
- .member-access{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
  .member-columns{grid-template-columns:minmax(0,1fr);gap:1rem;margin-top:1rem}
  .member-settings{grid-row:1}
  .member-settings h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
@@ -139,13 +126,6 @@ a.member-event-subject:hover{color:var(--honey)}
  #member-submit,#member-more{display:flex;width:calc(100% - 4rem);margin-inline:auto}
  .member-remove{margin-right:1.5rem;justify-self:end}
  .member-event-detail{padding-right:1rem}
- .member-access{grid-template-columns:minmax(0,1fr);max-width:35rem}
- .member-form-panel{grid-row:1}
- .member-aside{padding:2rem 1.4rem}
- .member-aside::after{inset:.55rem}
- .member-aside .emblem{width:2.6rem;margin-bottom:.5rem}
- .member-aside h2{font-size:1.3rem}
- .member-aside p{font-size:.88rem;margin:.5rem auto;max-width:19rem}
  .member-overview{flex-direction:column;align-items:stretch;gap:.95rem;padding:1.3rem}
  .member-overview-actions .btn{flex:auto}
  .member-title .motif{width:45px;height:45px}
@@ -174,8 +154,7 @@ a.member-event-subject:hover{color:var(--honey)}
  .member-record-toggle{gap:.45rem;letter-spacing:.025em}
  #member-record-state{font-size:.73rem;padding:.12rem .32rem}
  .member-recent{padding-inline:1.15rem}
- .member-form-note{font-size:.77rem}
- .member-field small,.member-choices small,.member-settings-note{font-size:.81rem}
+ .member-field small,.member-settings-note{font-size:.81rem}
 }
 @media(max-width:370px){
  .member-form-panel,.member-settings,.member-timeline,.member-overview{padding:1rem}

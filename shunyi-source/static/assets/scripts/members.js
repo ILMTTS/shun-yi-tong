@@ -2,6 +2,7 @@
 (() => {
   'use strict';
 
+  const access = window.shunyiAccess;
   const version = 1;
   const rounds = 600_000;
   const activityLimit = 2_000;
@@ -127,15 +128,30 @@
     return [...unique.values()].slice(0,cartLimit);
   }
 
-  async function decrypt(row, key) {
+  // Only the pre-provisioned key can open the authenticated panel. Never
+  // accept a role from a display name, a stored flag or a local profile.
+  async function openPanel(id, key) {
+    if (id !== access?.id) return null;
+    const bytes = await crypto.subtle.decrypt({
+      name:'AES-GCM', iv:from64(access.iv),
+      additionalData:encoder.encode('shunyi-admin:v1:' + id),
+    }, key, from64(access.data));
+    const panel = JSON.parse(decoder.decode(bytes));
+    if (await identify(panel.name) !== id || typeof panel.panel !== 'string') throw wrongPassword();
+    return panel;
+  }
+
+  async function decrypt(row, key, admin) {
     if (!validRecord(row)) throw Error('Invalid membership file');
     const bytes = await crypto.subtle.decrypt({name:'AES-GCM', iv:from64(row.iv), additionalData:aad(row.id, row.salt)}, key, from64(row.data));
     const data = JSON.parse(decoder.decode(bytes));
     if (typeof data.name !== 'string' || typeof data.recording !== 'boolean' ||
         !Array.isArray(data.favorites) || !Array.isArray(data.events)) throw Error('Invalid membership record');
+    const name = admin ? admin.name : normalizeName(data.name);
+    if ((admin && (data.name !== name || row.salt !== access.salt)) || await identify(name) !== row.id) throw changed();
     return {
-      name:normalizeName(data.name),
-      recording:data.recording,
+      name,
+      recording:Boolean(admin && data.recording),
       favorites:favorites(data.favorites),
       cart:cartRows(data.cart),
       events:activities(data.events),
@@ -223,9 +239,10 @@
   function snapshot() {
     if (!session || !vault || session.expires <= Date.now()) return null;
     return {
-      name:vault.name, recording:vault.recording, favorites:[...vault.favorites],
+      name:vault.name, admin:Boolean(session.admin), favorites:[...vault.favorites],
+      recording:Boolean(session.admin && vault.recording),
       cart:cartRows(vault.cart),
-      count:vault.events.length,
+      count:session.admin ? vault.events.length : 0,
     };
   }
 
@@ -255,13 +272,13 @@
     }
   }
 
-  function remember(row, key, raw, data) {
+  function remember(row, key, raw, data, admin = null) {
     const next = {id:row.id, generation:row.generation, expires:Date.now() + sessionLifetime, raw};
     try { sessionStorage.setItem(sessionStore, JSON.stringify(next)); }
     catch {
       throw memberError('session', '請允許瀏覽器儲存網站資料，再登入本機會員。');
     }
-    session = {...next, key};
+    session = {...next, key, admin};
     delete session.raw;
     vault = data;
     planExpiry();
@@ -279,8 +296,9 @@
       const row = await read(saved.id);
       if (!row || row.generation !== saved.generation) throw changed();
       const key = await importKey(saved.raw);
-      const data = await decrypt(row, key);
-      session = {id:saved.id, generation:saved.generation, expires:saved.expires, key};
+      const admin = await openPanel(saved.id, key);
+      const data = await decrypt(row, key, admin);
+      session = {id:saved.id, generation:saved.generation, expires:saved.expires, key, admin};
       vault = data;
       planExpiry();
       notifyUpdate();
@@ -313,7 +331,7 @@
         forgetSession();
         throw changed();
       }
-      const next = await decrypt(row, opened.key);
+      const next = await decrypt(row, opened.key, opened.admin);
       const result = change(next);
       if (result === false) return false;
       const encoded = await encrypt(row, next, opened.key);
@@ -327,7 +345,7 @@
     throw memberError('busy', '有另一個分頁正在更新紀錄，請再試一次。');
   }
 
-  async function start(name, password, recording, saved) {
+  async function start(name, password, saved) {
     if (password.length < 12 || password.length > 128) {
       throw memberError('password', '請設定 12 至 128 個字元的密碼。');
     }
@@ -338,8 +356,7 @@
     const salt = b64(random(16));
     const raw = await derive(password, salt);
     const key = await importKey(raw);
-    const data = {name:display, recording:Boolean(recording), favorites:favorites(saved), cart:[], events:[]};
-    append(data, entry('login','建立本機會員'));
+    const data = {name:display, recording:false, favorites:favorites(saved), cart:[], events:[]};
     const row = await encrypt({id, salt, generation:uid()}, data, key);
     if (!await commit(id, null, row)) throw memberError('duplicate', '這個會員名稱已在此瀏覽器使用。');
     remember(row, key, raw, data);
@@ -347,17 +364,29 @@
 
   async function unlock(name, password) {
     checkTabStorage();
-    const id = await identify(normalizeName(name));
-    const row = await read(id);
-    if (!row || !password || password.length > 128) throw wrongPassword();
-    const raw = await derive(password, row.salt);
+    if (!password || password.length > 128) throw wrongPassword();
+    const display = String(name).trim().toLowerCase();
+    const id = await identify(display.includes('@') ? display : normalizeName(name));
+    const provisioned = id === access?.id;
+    let row = await read(id);
+    if (!row && !provisioned) throw wrongPassword();
+    const salt = provisioned ? access.salt : row.salt;
+    const raw = await derive(password, salt);
     const key = await importKey(raw);
-    let data;
-    try { data = await decrypt(row, key); }
-    catch { throw wrongPassword(); }
-    // A concurrent lock or deletion must not leave a stale login session.
+    let admin, data;
+    try {
+      admin = await openPanel(id, key);
+      if (admin && admin.name !== display) throw wrongPassword();
+      if (row) data = await decrypt(row, key, admin);
+    } catch { throw wrongPassword(); }
+    if (!row) {
+      if (!admin) throw wrongPassword();
+      data = {name:admin.name, recording:false, favorites:[], cart:[], events:[]};
+      row = await encrypt({id, salt, generation:uid()}, data, key);
+      if (!await commit(id, null, row)) throw changed();
+    }
     if ((await read(id))?.generation !== row.generation) throw changed();
-    remember(row, key, raw, data);
+    remember(row, key, raw, data, admin);
     if (data.recording) await update(next => append(next, entry('login')));
   }
 
@@ -374,7 +403,7 @@
         let next;
         if (!remove) {
           next = {...row, generation:uid(), revision:uid()};
-          const data = await decrypt(row, opened.key);
+          const data = await decrypt(row, opened.key, opened.admin);
           if (data.recording) {
             append(data, entry('logout'));
             next = await encrypt(next, data, opened.key);
@@ -399,47 +428,13 @@
     return JSON.stringify({app:'shunyi-member', version, id, salt, iv, data});
   }
 
-  async function restore(file, password) {
-    if (!file || file.size > backupLimit || !password || password.length > 128) {
-      throw memberError('backup', '請選擇有效的順願閣加密備份，並輸入備份密碼。');
-    }
-    checkTabStorage();
-    let row;
-    try { row = JSON.parse(await file.text()); } catch { /* The format check reports the error. */ }
-    if (row?.app !== 'shunyi-member' || row.version !== version || !validRecord(row)) {
-      throw memberError('backup', '這個檔案不是支援的順願閣加密備份。');
-    }
-    const {id, salt} = row;
-    const raw = await derive(password, salt);
-    const key = await importKey(raw);
-    let data;
-    try {
-      data = await decrypt(row, key);
-      if (await identify(data.name) !== id) throw Error('Invalid backup name');
-    } catch { throw memberError('backup', '未能解開備份。請核對密碼，或選用完整的備份檔。'); }
-    for (let attempt = 0; attempt < 6; attempt++) {
-      const current = await read(id);
-      let next = data;
-      if (current) {
-        if (current.salt !== salt) {
-          throw memberError('duplicate', '此瀏覽器已有另一個同名會員。請在未有同名會員的瀏覽器匯入。');
-        }
-        const local = await decrypt(current, key);
-        next = {
-          ...local,
-          favorites:favorites([...local.favorites,...data.favorites]),
-          cart:cartRows([...data.cart,...local.cart]),
-          events:activities([...local.events,...data.events]),
-        };
-      }
-      const encoded = await encrypt({id, salt, generation:current?.generation ?? uid()}, next, key);
-      if (await commit(id, current?.revision ?? null, encoded)) {
-        remember(encoded, key, raw, next);
-        channel?.postMessage(id);
-        return;
-      }
-    }
-    throw memberError('busy', '未能完成匯入，請稍後再試。');
+  function asAdmin(action) {
+    const opened = session;
+    if (!snapshot()?.admin) return Promise.reject(changed());
+    return queue(() => {
+      if (opened !== activeSession() || !opened.admin) throw changed();
+      return action();
+    });
   }
 
   function record(type, subject, path) {
@@ -479,7 +474,7 @@
       return read(opened.id).then(async row => {
         if (row?.generation !== opened.generation) forgetSession();
         else {
-          vault = await decrypt(row, opened.key);
+          vault = await decrypt(row, opened.key, opened.admin);
           notifyUpdate();
         }
       }).catch(forgetSession);
@@ -528,16 +523,16 @@
   window.shunyiMember = Object.freeze({
     ready, supported, labels, activityLimit, snapshot,
     count:() => read(),
-    events:() => vault && snapshot() ? [...vault.events].reverse() : [],
-    register:(...args) => queue(() => start(...args)),
+    adminPanel:() => snapshot()?.admin ? session.admin.panel : null,
+    events:() => snapshot()?.admin ? vault.events.map(row => ({...row})).reverse() : [],
+    register:(name, password, saved = []) => queue(() => start(name, password, Array.isArray(saved) ? saved : [])),
     signIn:(...args) => queue(() => unlock(...args)),
     signOut:() => queue(() => lock()),
-    delete:() => queue(async () => { await lock(true); forgetSession(); }),
-    export:() => queue(backup),
-    import:(...args) => queue(() => restore(...args)),
-    setRecording:enabled => queue(() => update(data => { data.recording = Boolean(enabled); })),
-    clear:() => queue(() => update(data => { data.events = []; })),
-    removeEvent:id => queue(() => update(data => { data.events = data.events.filter(row => row.id !== id); })),
+    delete:() => asAdmin(async () => { await lock(true); forgetSession(); }),
+    export:() => asAdmin(backup),
+    setRecording:enabled => asAdmin(() => update(data => { data.recording = Boolean(enabled); })),
+    clear:() => asAdmin(() => update(data => { data.events = []; })),
+    removeEvent:id => asAdmin(() => update(data => { data.events = data.events.filter(row => row.id !== id); })),
     record, toggleSaved, changeCart,
     pruneSaved:allowed => queue(() => update(data => { data.favorites = data.favorites.filter(id => allowed.has(id)); })),
     hasPending:() => pending > 0 && Boolean(session),

@@ -172,19 +172,20 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=530" as="font" type="font/woff2" crossorigin>
  <link rel="stylesheet" href="/assets/css/site.css?v=536-email-font">
- ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=14">':''}
+ ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=16">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
- <script src="/assets/scripts/english.js?v=530" defer></script>
- <script src="/assets/scripts/translations.js?v=530" defer></script>
+ <script src="/assets/scripts/english.js?v=534" defer></script>
+ <script src="/assets/scripts/translations.js?v=534" defer></script>
  <script src="/assets/scripts/store-words.js?v=534-email" defer></script>
  <script src="/assets/scripts/photo-map.js?v=527" defer></script>
  <script src="/assets/scripts/store-photos.js?v=528" defer></script>
  <script src="/assets/scripts/language.js?v=529" defer></script>
  <script src="/assets/scripts/fx.js?v=513" defer></script>
- <script src="/assets/scripts/members.js?v=15" defer></script>
+ <script src="/assets/scripts/member-access.js?v=1" defer></script>
+ <script src="/assets/scripts/members.js?v=16" defer></script>
  <script src="/assets/scripts/site.js?v=532-style" defer></script>
  <script src="/assets/scripts/cart.js?v=2" defer></script>
- ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=15" defer></script>':''}
+ ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=16" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
 <body class="${home?'home':'inner'} ${kind}" id="top" data-page="${path==='404.html'?'':path}" data-phone="${txt(B.whatsapp)}" data-site-path="${prefix}" data-profile="${showcase?'pages':'template'}">
@@ -488,94 +489,48 @@ page('/contact/','聯絡我們','/contact/',crumb([],'聯絡我們')+intro('Cont
  ${textLink('/guide/','查看常見問題')}`}</div></section>`,{kind:'contact-page'});
 
 const memberAccess=`<section class="shell member-access" id="member-access" hidden>
- <aside class="member-aside">
- <div>${lotus}<h2>本機會員</h2>
- <p>收藏與活動紀錄加密保存在此瀏覽器。換機前，記得先匯出加密備份。</p>
- ${textLink('/privacy/#member-privacy','會員資料與私隱')}</div></aside>
  <div class="member-form-panel">
  <div class="member-modes" role="group" aria-label="會員操作">
  <button type="button" data-member-mode="signin" aria-pressed="false">登入</button>
  <button type="button" data-member-mode="register" aria-pressed="false">建立會員</button>
- <button type="button" data-member-mode="restore" aria-pressed="false">匯入備份</button>
  </div>
  <form id="member-form" method="post" hidden>
  <div class="member-field" id="member-name-field"><label for="member-name">會員名稱</label>
- <input id="member-name" type="text" autocomplete="username" minlength="2" maxlength="32" autocapitalize="off" spellcheck="false">
+ <input id="member-name" type="text" autocomplete="username" minlength="2" maxlength="32" autocapitalize="off" spellcheck="false" required>
  <small id="member-name-help" hidden>2 至 32 個字，建議用暱稱。</small></div>
- <div class="member-field" id="member-backup-field" hidden><label for="member-file">加密備份檔</label>
- <input id="member-file" type="file" accept=".json,application/json" aria-describedby="member-file-help">
- <small id="member-file-help">相同會員的活動及收藏會合併。請用匯出備份時的密碼。</small></div>
  <div class="member-field"><label for="member-password" id="member-password-label">密碼</label>
  <input id="member-password" type="password" autocomplete="current-password" maxlength="128" required>
  <small id="member-password-help" hidden>至少 12 個字元。密碼無法重設，請妥善保管。</small></div>
  <div class="member-field" id="member-confirm-field" hidden><label for="member-confirm-password">再輸入一次密碼</label>
  <input id="member-confirm-password" type="password" autocomplete="new-password" maxlength="128"></div>
  <div class="member-choices" id="member-create-options" hidden>
- <label><input type="checkbox" id="member-optin"><span>啟用網站活動紀錄<small>包括瀏覽、收藏、篩選及聯絡點擊。可隨時暫停及清除。</small></span></label>
  <label id="member-import-option" hidden><input type="checkbox" id="member-import-guest"><span>複製此瀏覽器的訪客收藏</span></label>
  </div>
  <button type="submit" class="btn btn-solid" id="member-submit">登入</button>
  <p class="member-message" id="member-form-message" role="status"></p>
- <p class="member-form-note">${I('lock')}<span>僅限此瀏覽器使用。登入有效期為 8 小時。</span></p>
  </form>
  </div></section>`;
 const memberDashboard=`<section class="shell member-dashboard" id="member-dashboard" hidden>
  <div class="member-overview">
- <div class="member-title"><span class="motif">${I('user')}</span><div><p>本機會員</p><h2 id="member-display-name" tabindex="-1"></h2></div></div>
+ <div class="member-title"><span class="motif">${I('user')}</span><div><p id="member-role">本機會員</p><h2 id="member-display-name" tabindex="-1"></h2></div></div>
  <div class="member-overview-actions"><button class="btn btn-border" type="button" data-open="bag">${I(savedIcon)}${savedLabel}<span id="member-saved-total"></span></button>
  <button class="btn btn-border" id="member-signout" type="button">登出</button></div></div>
- <section class="member-recent" id="member-recent" hidden>
- <h2>最近看過</h2><div id="member-recent-items"></div>
- <template id="member-product-template">${map(P,p=>`<a data-recent-id="${p.id}" href="${productUrl(p)}"><img width="50" height="50" alt="" src="${previewImage(p)}" loading="lazy"><span>${txt(p.name)}</span></a>`)}</template></section>
- <div class="member-columns">
- <section class="member-timeline" aria-labelledby="member-activity-heading">
- <div class="member-timeline-head">
- <div><p class="micro" lang="en">Activity</p><h2 id="member-activity-heading">活動紀錄</h2></div>
- <div class="member-activity-filter"><label class="sr" for="member-filter">篩選活動類別</label><select id="member-filter">
- <option value="">所有活動</option><option value="browse">瀏覽及搜尋</option><option value="select">系列及篩選</option>
- <option value="favorites">收藏</option><option value="media">相片及短片</option><option value="contact">聯絡</option><option value="account">登入及登出</option>
- </select></div></div>
- <p class="member-count" id="member-history-summary" aria-live="polite"></p>
- <div id="member-history"></div>
- <template id="member-remove-template"><button type="button" class="tools member-remove">${I('remove')}</button></template>
- <button class="btn btn-border" id="member-more" type="button" hidden>顯示較早紀錄</button></section>
- <aside class="member-settings" aria-labelledby="member-settings-heading">
- <h2 id="member-settings-heading">紀錄設定</h2>
- <label class="member-record-toggle"><input type="checkbox" id="member-recording"><span>記錄網站活動</span></label>
- <p id="member-record-state">已暫停</p>
- <button id="member-options" type="button" aria-controls="member-option-panel" aria-expanded="false">備份及管理${I('plus')}</button>
- <div id="member-option-panel">
- <p class="member-settings-note">保留最近 2,000 筆，隨時可暫停。搜尋字詞及 WhatsApp 對話不會記錄。</p>
- <div class="member-settings-actions">
- <button class="text-link" id="member-download" type="button">${I('download')}下載活動紀錄 CSV</button>
- <button class="text-link" id="member-export" type="button">${I('lock')}匯出加密備份</button>
- </div>
- <p class="member-settings-note">CSV 可直接閱讀。換機請用加密備份，在新裝置選「匯入備份」。</p>
- <details class="fold member-manage"><summary>管理會員資料${I('plus')}</summary>
- <div><button class="text-link" id="member-clear" type="button">清除活動紀錄</button>
- <button class="text-link member-destructive" id="member-delete" type="button">刪除本機會員</button></div></details></div>
- <p class="member-message" id="member-panel-message" role="status"></p></aside>
- </div></section>`;
-const memberConfirm=`<dialog class="member-confirm" id="member-confirm" aria-labelledby="member-confirm-title" aria-describedby="member-confirm-copy">
- <form method="dialog"><h2 id="member-confirm-title"></h2><p id="member-confirm-copy"></p>
- <div><button class="btn btn-border" value="cancel" autofocus>取消</button>
- <button class="btn btn-solid member-confirm-action" value="confirm" id="member-confirm-go">確認</button></div></form></dialog>`;
+ <div id="member-admin" hidden></div></section>`;
 page('/members/','會員中心','/members/',crumb([],'會員中心')+
- intro('Members','會員中心','重訪心儀選物，整理收藏與活動紀錄。')+
+ intro('Members','會員中心','重訪心儀選物，整理收藏清單。')+
  `<p class="shell member-start-status" id="member-start-status" role="status">正在開啟本機會員中心…</p>
- <noscript><p class="shell member-start-status">請啟用 JavaScript，以使用本機會員及活動紀錄。</p></noscript>`+
- memberAccess+memberDashboard+memberConfirm,{kind:'member-page',noindex:true,
- description:'順願閣本機會員中心。查看或匯出在這部裝置的活動紀錄及收藏。'});
+ <noscript><p class="shell member-start-status">請啟用 JavaScript，以使用會員中心。</p></noscript>`+
+ memberAccess+memberDashboard,{kind:'member-page',noindex:true,
+ description:'重訪心儀選物，整理收藏清單。'});
 
 page('/privacy/','私隱政策','',crumb([],'私隱政策')+intro('Privacy','私隱政策','這一頁說明順願閣網站如何處理'+savedLabel+'及聯絡資料。')+
  `<section class="shell section policy"><div>
  <h2>網站瀏覽與${savedLabel}</h2><p>網站可直接瀏覽。${savedLabel}存放於你正在使用的瀏覽器，可逐件移除，或清除瀏覽器的網站資料。</p>
  <p>瀏覽器會記住你選擇的顯示語言。你可隨時在頁頂更改，或清除瀏覽器的網站資料以重設。</p>
  <h2>匯率</h2><p>瀏覽產品價格時，瀏覽器會向 Coinbase 或 Frankfurter 查詢參考匯率，並在本機保存最近報價。服務商會收到連線的 IP 地址，查詢不會傳送會員或收藏資料。</p>
- <h2 id="member-privacy">本機會員及活動紀錄</h2><p>會員使用自選暱稱及密碼。啟用活動紀錄後，網站會保存最近 2,000 筆操作及時間，包括登入與登出、瀏覽頁面、切換系列、篩選、收藏、使用搜尋及開啟結果、查看相片及短片、閱讀指南，以及點擊聯絡連結。搜尋字詞、表格輸入內容及 WhatsApp 對話不會加入紀錄。</p>
- <p>會員資料由你的瀏覽器加密保存，沒有雲端同步，店方亦沒有會員紀錄後台。登入金鑰暫存於目前分頁，登入有效期為 8 小時。請使用獨立密碼，在共用裝置用畢後登出。密碼無法重設。</p>
- <p>在會員中心可暫停、逐筆刪除或清空紀錄，也可刪除整個會員。清除瀏覽器網站資料或關閉私人瀏覽環境，可能會失去本機會員。會員收藏與訪客收藏分開保存，複製訪客收藏後，原有訪客清單仍會保留。</p>
- <p>下載的 CSV 包含可直接閱讀的活動資料，請小心保管。換瀏覽器或裝置前，可先匯出加密備份，再用原密碼匯入。匯入相同會員的備份會合併收藏及紀錄，包括之前刪除而仍在備份中的項目。刪除本機會員不會移除你另行下載的檔案。</p>
+ <h2 id="member-privacy">會員資料</h2><p>會員使用自選暱稱及密碼。收藏和購物車加密保存在目前的瀏覽器，不會自動同步至其他裝置。</p>
+ <p>一般會員不會再記錄新的網站活動。舊有紀錄仍保存在原本的瀏覽器，管理員無法透過後台查閱其他會員的資料。</p>
+ <p>清除網站資料會移除本機會員及收藏。密碼無法重設，在共用裝置用畢後請登出。</p>
  <h2>WhatsApp 聯絡</h2><p>在聯絡頁選擇「開啟 WhatsApp」可發送訊息。順願閣會用你主動提供的聯絡資料回覆查詢。請勿提供病歷、身份證明或其他無關的個人資料。</p>
  <h2>購物車及結帳</h2><p>購物車隨本機會員資料加密保存。選擇前往 WhatsApp 確認訂單時，會把購物車清單及你填寫的電郵或電話交由 WhatsApp 處理。網站不會儲存這些聯絡資料，也不會收取款項。請勿填寫信用卡資料。</p>
  <p>WhatsApp 依其<a href="https://www.whatsapp.com/legal/privacy-policy" rel="noopener">私隱政策</a>處理資料。${showcase?'網站由 GitHub Pages 託管，可查閱<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub 私隱聲明</a>。':'託管平台可能會處理網站運作與安全所需的記錄。'}</p>

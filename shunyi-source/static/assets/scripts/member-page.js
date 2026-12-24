@@ -11,30 +11,19 @@
   const nameInput = byId('member-name');
   const password = byId('member-password');
   const confirmation = byId('member-confirm-password');
-  const backupFile = byId('member-file');
   const createOptions = byId('member-create-options');
   const importGuest = byId('member-import-guest');
-  const optIn = byId('member-optin');
   const submit = byId('member-submit');
   const formMessage = byId('member-form-message');
-  const panelMessage = byId('member-panel-message');
-  const recording = byId('member-recording');
-  const options = byId('member-options');
-  const recent = byId('member-recent');
-  const recentItems = byId('member-recent-items');
-  const productLinks = new Map([...byId('member-product-template').content.children].map(a=>[a.dataset.recentId,a]));
-  const filter = byId('member-filter');
-  const more = byId('member-more');
+  const admin = byId('member-admin');
   const signOut = byId('member-signout');
-  const downloadEvents = byId('member-download');
-  const exportBackup = byId('member-export');
-  const clear = byId('member-clear');
-  const deleteMember = byId('member-delete');
-  const confirmPanel = byId('member-confirm');
+  let panelMessage, recording, options, recent, recentItems, filter, more,
+    downloadEvents, exportBackup, clear, deleteMember, confirmPanel;
+  const productLinks = new Map();
   const pageSize = 25;
-  window.addEventListener('shunyi:language',()=>{if(member.snapshot())renderHistory()});
+  window.addEventListener('shunyi:language',()=>{if(panelActive())renderHistory()});
   const clock = new Intl.DateTimeFormat('zh-HK', {hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-  const modeLabels = {signin:'登入', register:'建立本機會員', restore:'匯入加密備份'};
+  const modeLabels = {signin:'登入', register:'建立本機會員'};
   const categories = {
     browse:['visit','search','result','example','faq','details','menu'],
     select:['series','filter','pairing','slide','rotation'],
@@ -45,7 +34,7 @@
   };
   let mode, busy = false, visible = pageSize, confirmAction, historyIdentity;
   const params = new URL(location.href).searchParams;
-  const shopping = productLinks.has(params.get('item'));
+  const item = params.get('item');
   const initialMode = ['register','signin'].includes(params.get('mode')) ? params.get('mode') : null;
 
   function make(tag, className, content) {
@@ -56,6 +45,7 @@
   }
 
   function message(node, text='', error=false) {
+    if (!node || !node.isConnected) return;
     node.textContent = text;
     node.toggleAttribute('data-error', error);
   }
@@ -81,14 +71,11 @@
 
   function changeMode(next, moveFocus = false) {
     mode = next;
-    const registering = mode === 'register', restoring = mode === 'restore';
+    const registering = mode === 'register';
     modes.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.memberMode === mode)));
-    byId('member-name-field').hidden = restoring;
-    byId('member-backup-field').hidden = !restoring;
     byId('member-confirm-field').hidden = !registering;
     byId('member-name-help').hidden = !registering;
     byId('member-password-help').hidden = !registering;
-    byId('member-password-label').textContent = restoring ? '備份密碼' : '密碼';
     if (registering) {
       nameInput.setAttribute('aria-describedby','member-name-help');
       password.setAttribute('aria-describedby','member-password-help');
@@ -98,8 +85,6 @@
     }
     createOptions.hidden = !registering;
     byId('member-import-option').hidden = guestFavorites().length === 0;
-    nameInput.required = !restoring;
-    backupFile.required = restoring;
     confirmation.required = registering;
     password.minLength = registering ? 12 : 1;
     password.autocomplete = registering ? 'new-password' : 'current-password';
@@ -107,15 +92,15 @@
     submit.textContent = modeLabels[mode];
     message(formMessage);
     form.hidden = false;
-    if (moveFocus) (restoring ? backupFile : nameInput).focus();
+    if (moveFocus) nameInput.focus();
   }
 
   function controlBusy(on) {
     busy = on;
     form.setAttribute('aria-busy', String(on));
-    [...modes, submit, nameInput, password, confirmation, backupFile, optIn, importGuest,
+    [...modes, submit, nameInput, password, confirmation, importGuest,
       recording, signOut, downloadEvents, exportBackup, clear, deleteMember]
-      .forEach(el => { el.disabled = on; });
+      .forEach(el => { if (el) el.disabled = on; });
   }
 
   function createActivity(row) {
@@ -139,7 +124,10 @@
     return li;
   }
 
+  function panelActive() { return !admin.hidden && member.snapshot()?.admin; }
+
   function renderHistory() {
+    if (!panelActive()) return;
     const calendar = new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en-GB':document.documentElement.lang, {dateStyle:'long'});
     const events = member.events();
     const visited = new Set();
@@ -151,7 +139,17 @@
     }
     if (recentItems.dataset.current !== [...visited].join('/')) {
       recentItems.dataset.current = [...visited].join('/');
-      recentItems.replaceChildren(...[...visited].map(id => productLinks.get(id).cloneNode(true)));
+      recentItems.replaceChildren(...[...visited].map(id => {
+        const product = productLinks.get(id);
+        const link = make('a');
+        link.href = pageLink(product.to);
+        const img = new Image(50,50);
+        img.alt = '';
+        img.loading = 'lazy';
+        img.src = window.shopCover?.(id) || (document.body.dataset.relative || document.body.dataset.sitePath+'/') + product.img.slice(1);
+        link.append(img,make('span','',product.title));
+        return link;
+      }));
     }
     recent.hidden = !visited.size;
     const category = categories[filter.value];
@@ -197,31 +195,32 @@
     status.hidden = true;
     access.hidden = Boolean(profile);
     dashboard.hidden = !profile;
-    if (!profile) {
-      historyIdentity = '';
-      recent.hidden = true;
-      recentItems.replaceChildren();
-      delete recentItems.dataset.current;
-      options.setAttribute('aria-expanded','false');
+    if (!profile?.admin && !admin.hidden) {
       if (confirmPanel.open) confirmPanel.close('cancel');
+      admin.hidden = true;
+      admin.replaceChildren();
+      panelMessage = recording = options = recent = recentItems = filter = more =
+        downloadEvents = exportBackup = clear = deleteMember = confirmPanel = null;
+      visible = pageSize;
+      historyIdentity = confirmAction = null;
+    }
+    if (!profile) {
       if (byId('member-display-name').textContent) {
         form.reset();
         changeMode('signin');
-        message(panelMessage);
-        filter.value = '';
-        visible = pageSize;
-        document.querySelector('.member-manage').open = false;
       }
       byId('member-display-name').textContent = '';
-      byId('member-history').replaceChildren();
-      byId('member-history-summary').textContent = '';
       byId('member-saved-total').textContent = '';
       if (!mode) changeMode('signin');
       return;
     }
+    byId('member-role').textContent = profile.admin ? '管理員後台' : '本機會員';
     byId('member-display-name').textContent = profile.name;
     byId('member-saved-total').textContent = String(profile.favorites.length);
     byId('member-saved-total').setAttribute('aria-label',profile.favorites.length+' 款');
+    if (!profile.admin) return;
+    if (admin.hidden) mountPanel();
+    if (!panelActive()) return;
     recording.checked = profile.recording;
     const badge = byId('member-record-state');
     badge.textContent = profile.recording ? '記錄中' : '已暫停';
@@ -259,14 +258,14 @@
     message(formMessage, mode === 'signin' ? '正在登入…' : '正在處理加密會員資料…');
     try {
       if (mode === 'register') {
-        await member.register(nameInput.value, password.value, optIn.checked, importGuest.checked ? guestFavorites() : []);
-      } else if (mode === 'restore') {
-        await member.import(backupFile.files[0], password.value);
+        await member.register(nameInput.value, password.value, importGuest.checked ? guestFavorites() : []);
       } else {
         await member.signIn(nameInput.value, password.value);
       }
-      if (shopping) {
-        const destination = new URL(pageLink('/products/'+params.get('item')+'/'),location.href);
+      const purchase = /^[a-z0-9-]{1,70}$/.test(item || '') ?
+        (await window.shunyiStore.loadIndex().catch(() => [])).find(row => row.id === item && row.to === '/products/'+item+'/') : null;
+      if (purchase) {
+        const destination = new URL(pageLink(purchase.to),location.href);
         const variant = params.get('variant'), lang = params.get('lang');
         if (variant !== null && /^[0-9]{1,2}$/.test(variant)) destination.searchParams.set('variant',variant);
         if (lang) destination.searchParams.set('lang',lang);
@@ -275,10 +274,7 @@
         return;
       }
       form.reset();
-      filter.value = '';
-      visible = pageSize;
       message(formMessage);
-      message(panelMessage, mode === 'restore' ? '備份已匯入。' : '');
       byId('member-display-name').focus();
     } catch (error) {
       report(formMessage, error);
@@ -293,7 +289,6 @@
       await member.signOut();
       changeMode('signin',true);
       message(formMessage,'已登出本機會員。');
-      message(panelMessage);
     } catch (error) {
       changeMode('signin',true);
       report(formMessage,error);
@@ -303,60 +298,32 @@
       else nameInput.focus();
     }
   });
-  recording.addEventListener('change',async () => {
-    recording.disabled = true;
-    try {
-      const enabled = recording.checked;
-      await member.setRecording(enabled);
-      message(panelMessage, enabled ? '已啟用活動紀錄。' : '已暫停活動紀錄。過往的紀錄仍可查看。');
-    } catch (error) { report(panelMessage,error); }
-    finally {
-      recording.disabled = false;
-      recording.checked = Boolean(member.snapshot()?.recording);
-    }
-  });
-
-  options.addEventListener('click', () => {
-    options.setAttribute('aria-expanded',String(options.getAttribute('aria-expanded') !== 'true'));
-  });
-
-  filter.addEventListener('change',() => {
-    visible = pageSize;
-    renderHistory();
-  });
-  more.addEventListener('click',() => {
-    const index = visible;
-    visible += pageSize;
-    renderHistory();
-    const row = document.querySelectorAll('#member-history .member-event')[index];
-    if (row) {
-      row.tabIndex = -1;
-      row.focus();
-    }
-  });
-
-  downloadEvents.addEventListener('click',async () => {
-    await member.flush();
-    const profile = member.snapshot();
-    if (!profile) return;
-    const records = [['時間（UTC）', '活動', '詳細資料', '站內頁面'], ...member.events().map(event => [
-      new Date(event.at).toISOString(), member.labels[event.type], event.subject, event.path,
-    ])];
-    download('\uFEFF' + records.map(row => row.map((v,i)=>csvCell(i<3?window.shunyiI18n.t(v):v)).join(',')).join('\r\n'), 'shun-yi-tong-activity.csv', 'text/csv;charset=utf-8');
-    message(panelMessage, '活動紀錄已下載，可以用試算表開啟。');
-  });
-  exportBackup.addEventListener('click',async () => {
-    exportBackup.disabled = true;
-    try {
-      const file = await member.export();
-      download(file, 'shun-yi-tong-member-backup.json', 'application/json');
-      message(panelMessage, '加密備份已下載，請用目前的會員密碼匯入。');
-    } catch (error) { report(panelMessage,error); }
-    finally { exportBackup.disabled = false; }
-  });
+  function mountPanel() {
+    const markup = member.adminPanel();
+    if (!markup) return;
+    admin.innerHTML = markup;
+    panelMessage = byId('member-panel-message');
+    recording = byId('member-recording');
+    options = byId('member-options');
+    recent = byId('member-recent');
+    recentItems = byId('member-recent-items');
+    filter = byId('member-filter');
+    more = byId('member-more');
+    downloadEvents = byId('member-download');
+    exportBackup = byId('member-export');
+    clear = byId('member-clear');
+    deleteMember = byId('member-delete');
+    confirmPanel = byId('member-confirm');
+    admin.hidden = false;
+    window.shunyiStore.loadIndex().then(records => {
+      for (const product of records) if (product.to.startsWith('/products/')) productLinks.set(product.id,product);
+      renderHistory();
+    }).catch(() => {});
+    bindPanel();
+  }
 
   function ask(action, title, text, button) {
-    if (busy || confirmPanel.open) return;
+    if (busy || !panelActive() || confirmPanel.open) return;
     confirmAction = action;
     byId('member-confirm-title').textContent = title;
     byId('member-confirm-copy').textContent = text;
@@ -366,39 +333,101 @@
     document.body.classList.add('is-modal');
   }
 
-  clear.addEventListener('click',() => ask('clear','清除全部活動紀錄？','活動時間線會清空，收藏會保留。','清除紀錄'));
-  deleteMember.addEventListener('click',() => ask('delete','刪除本機會員？','將從此瀏覽器移除你的會員名稱、收藏及活動紀錄。之前下載的加密備份仍可匯入。','刪除會員'));
-  confirmPanel.addEventListener('close',async () => {
-    if (confirmPanel.returnValue !== 'confirm' || !confirmAction) return;
-    const action = confirmAction;
-    confirmAction = null;
-    controlBusy(true);
-    try {
-      if (action === 'clear') {
-        await member.clear();
-        visible = pageSize;
-        filter.value = '';
-        renderHistory();
-        message(panelMessage, '活動紀錄已清除。');
-      } else if (action === 'delete') {
-        await member.delete();
-        changeMode('signin');
-        nameInput.focus();
-        message(formMessage, '本機會員已刪除。');
-        message(panelMessage);
-      } else {
-        await member.removeEvent(action);
-        renderHistory();
-        message(panelMessage,'紀錄已刪除。');
+  function bindPanel() {
+    const dialog = confirmPanel;
+    const toggle = recording;
+    const exportButton = exportBackup;
+    const notice = panelMessage;
+    recording.addEventListener('change',async () => {
+      toggle.disabled = true;
+      try {
+        const enabled = toggle.checked;
+        await member.setRecording(enabled);
+        message(panelMessage, enabled ? '已啟用活動紀錄。' : '已暫停活動紀錄。過往的紀錄仍可查看。');
+      } catch (error) { report(panelMessage,error); }
+      finally {
+        toggle.disabled = false;
+        toggle.checked = Boolean(member.snapshot()?.recording);
       }
-    } catch (error) { report(panelMessage,error); }
-    finally {
-      controlBusy(false);
-      if (action === 'delete' && !access.hidden) nameInput.focus();
-      if (action === 'clear') clear.focus();
-      if (action !== 'delete' && action !== 'clear') filter.focus({preventScroll:true});
-    }
-  });
+    });
+
+    options.addEventListener('click', () => {
+      options.setAttribute('aria-expanded',String(options.getAttribute('aria-expanded') !== 'true'));
+    });
+
+    filter.addEventListener('change',() => {
+      visible = pageSize;
+      renderHistory();
+    });
+    more.addEventListener('click',() => {
+      const index = visible;
+      visible += pageSize;
+      renderHistory();
+      const row = document.querySelectorAll('#member-history .member-event')[index];
+      if (row) {
+        row.tabIndex = -1;
+        row.focus();
+      }
+    });
+
+    downloadEvents.addEventListener('click',async () => {
+      await member.flush();
+      const profile = member.snapshot();
+      if (!profile?.admin || !notice.isConnected) return;
+      const records = [['時間（UTC）', '活動', '詳細資料', '站內頁面'], ...member.events().map(event => [
+        new Date(event.at).toISOString(), member.labels[event.type], event.subject, event.path,
+      ])];
+      download('\uFEFF' + records.map(row => row.map((v,i)=>csvCell(i<3?window.shunyiI18n.t(v):v)).join(',')).join('\r\n'), 'shun-yi-tong-activity.csv', 'text/csv;charset=utf-8');
+      message(panelMessage, '活動紀錄已下載，可以用試算表開啟。');
+    });
+    exportBackup.addEventListener('click',async () => {
+      exportButton.disabled = true;
+      try {
+        const file = await member.export();
+        if (!notice.isConnected || !panelActive()) return;
+        download(file, 'shun-yi-tong-member-backup.json', 'application/json');
+        message(notice, '加密備份已下載。');
+      } catch (error) { report(panelMessage,error); }
+      finally { exportButton.disabled = false; }
+    });
+
+    clear.addEventListener('click',() => ask('clear','清除全部活動紀錄？','活動時間線會清空，收藏會保留。','清除紀錄'));
+    deleteMember.addEventListener('click',() => ask('delete','刪除這部裝置上的管理資料？','將移除此瀏覽器的管理員收藏、購物車和活動紀錄。下載的備份會保留。','刪除本機管理資料'));
+    dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close('cancel'); });
+    dialog.addEventListener('close',async () => {
+      if (!document.querySelector('dialog[open]')) document.body.classList.remove('is-modal');
+      if (!dialog.isConnected || dialog.returnValue !== 'confirm' || !confirmAction) return;
+      const action = confirmAction;
+      confirmAction = null;
+      controlBusy(true);
+      try {
+        if (action === 'clear') {
+          await member.clear();
+          visible = pageSize;
+          filter.value = '';
+          renderHistory();
+          message(panelMessage, '活動紀錄已清除。');
+        } else if (action === 'delete') {
+          await member.delete();
+          changeMode('signin');
+          nameInput.focus();
+          message(formMessage, '管理資料已刪除。');
+          message(panelMessage);
+        } else {
+          await member.removeEvent(action);
+          renderHistory();
+          message(panelMessage,'紀錄已刪除。');
+        }
+      } catch (error) { report(panelMessage,error); }
+      finally {
+        controlBusy(false);
+        if (action === 'delete' && !access.hidden) nameInput.focus();
+        if (action === 'clear') clear?.focus();
+        if (action !== 'delete' && action !== 'clear') filter?.focus({preventScroll:true});
+      }
+    });
+
+  }
 
   window.addEventListener('shunyi:memberchange', () => {
     if (mode) render();

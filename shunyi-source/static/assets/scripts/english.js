@@ -791,5 +791,19 @@ window.shunyiEnglish = {
   "購物車已達 20 個款式，請先移除一款。": "Your cart already has 20 different items. Remove one to add another.",
   "每個款式最多可加入 99 件。": "You can add up to 99 of each item.",
   "聯絡資料會連同購物車清單交由 WhatsApp 轉交店方。店方確認供應、總額及付款方式後才安排付款。": "WhatsApp will share your contact details and cart with the shop when you send the message. Pay only after the shop confirms availability, the total and how to pay.",
-  "購物車隨本機會員資料加密保存。選擇前往 WhatsApp 確認訂單時，會把購物車清單及你填寫的電郵或電話交由 WhatsApp 處理。網站不會儲存這些聯絡資料，也不會收取款項。請勿填寫信用卡資料。": "Your cart is encrypted and stored with your account on this device. When you choose to confirm an order via WhatsApp, WhatsApp processes the items in your cart and the email address or phone number you provide. This website does not store those contact details or take payments. Do not enter credit card details."
+  "購物車隨本機會員資料加密保存。選擇前往 WhatsApp 確認訂單時，會把購物車清單及你填寫的電郵或電話交由 WhatsApp 處理。網站不會儲存這些聯絡資料，也不會收取款項。請勿填寫信用卡資料。": "Your cart is encrypted and stored with your account on this device. When you choose to confirm an order via WhatsApp, WhatsApp processes the items in your cart and the email address or phone number you provide. This website does not store those contact details or take payments. Do not enter credit card details.",
+  "重訪心儀選物，整理收藏清單。": "Revisit the pieces you love and organise your favourites.",
+  "請啟用 JavaScript，以使用會員中心。": "Enable JavaScript to access your account.",
+  "會員資料": "Account details",
+  "會員使用自選暱稱及密碼。收藏和購物車加密保存在目前的瀏覽器，不會自動同步至其他裝置。": "Choose your own nickname and password. Your favourites and cart are encrypted and stored in this browser. They do not sync automatically across devices.",
+  "一般會員不會再記錄新的網站活動。舊有紀錄仍保存在原本的瀏覽器，管理員無法透過後台查閱其他會員的資料。": "The site no longer records new activity for regular members. Past activity stays in the original browser. The admin dashboard cannot access other members’ data.",
+  "清除網站資料會移除本機會員及收藏。密碼無法重設，在共用裝置用畢後請登出。": "Clearing site data removes your local account and favourites. Passwords cannot be reset. Sign out after using a shared device.",
+  "管理員後台": "Admin dashboard",
+  "CSV 可直接閱讀，請妥善保管下載的檔案。": "Anyone can read the CSV file. Keep your downloads secure.",
+  "加密備份已下載。": "Encrypted backup downloaded.",
+  "刪除這部裝置上的管理資料？": "Delete admin data on this device?",
+  "將移除此瀏覽器的管理員收藏、購物車和活動紀錄。下載的備份會保留。": "This will remove the administrator’s favourites, cart and activity history from this browser. Downloaded backups will remain.",
+  "管理資料已刪除。": "Admin data deleted.",
+  "刪除本機管理資料": "Delete local admin data",
+  "管理員": "Administrator"
 };
