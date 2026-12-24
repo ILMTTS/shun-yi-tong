@@ -2,7 +2,8 @@
 (() => {
   'use strict';
   const root=new URL(document.body.dataset.relative||document.body.dataset.sitePath+'/',location.href);
-  const photoURL=slot=>new URL('assets/processed/'+slot.toLowerCase()+'.webp',root).href;
+  const photoURL=slot=>new URL('assets/processed/'+slot.toLowerCase()+'.webp?v=539',root).href;
+  const fullURL=slot=>new URL('assets/hd/'+slot.toLowerCase()+'.webp',root).href;
   const map=new Map();
   for(const [key,slots] of Object.entries(window.shopPhotos||{})){
     if(!/^[A-Z]{2}-[A-Z0-9]+$/.test(key)||!Array.isArray(slots))continue;
@@ -42,11 +43,18 @@
     thumb.type='button';thumb.dataset.photo=slot;thumb.dataset.order=n;
     thumb.setAttribute('aria-label','第 '+n+' 張');
     thumb.setAttribute('aria-pressed',String(slot===slots[0]));
-    img.src=photoURL(slot);img.srcset=img.src+' 1x';img.alt='';
+    thumb.dataset.full=fullURL(slot);
+    img.src=photoURL(slot);img.alt='';
     thumb.append(img);thumbs.append(thumb);
   }
-  main.src=photoURL(slots[0]);
-  main.addEventListener('error',()=>{gallery.replaceChildren(first)});
+  main.fetchPriority='high';
+  main.src=fullURL(slots[0]);
+  for(const image of [main,document.querySelector('#zoom img')]){
+    image?.addEventListener('error',()=>{
+      const active=thumbs.querySelector('[aria-pressed="true"]');
+      if(active && image.src===active.dataset.full)image.src=active.querySelector('img').src;
+    });
+  }
   if(!cover(key)){
     const marker=document.createElement('span');
     marker.className='no-cover';

@@ -13,8 +13,8 @@ const categories=new Set(catalog.categories.map(c=>c.id));
 const keepFile=path=>{
   // A previous build can leave sample photos and superseded detail pages on disk.
   if(path.startsWith('assets/photos/'))return /^assets\/photos\/(?:(?:altar|hands|incense|offering|panorama-altar|portrait-altar)-\d+\.webp|share\.jpg)$/.test(path);
-  if(path.startsWith('assets/processed/')){
-    const slot=path.match(/^assets\/processed\/([a-z0-9-]+)__\d{3}\.webp$/);
+  if(path.startsWith('assets/processed/')||path.startsWith('assets/hd/')){
+    const slot=path.match(/^assets\/(?:processed|hd)\/([a-z0-9-]+)__\d{3}\.webp$/);
     return !!slot && products.has(slot[1]);
   }
   if(path.startsWith('products/'))return products.has(path.split('/')[1])&&path.endsWith('/index.html');
@@ -22,7 +22,7 @@ const keepFile=path=>{
   return !path.startsWith('catalog/');
 };
 const pages=readdirSync(web,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>join(f.parentPath,f.name).slice(web.length+1).replaceAll('\\','/')).filter(keepFile);
-if(pages.some(p=>!/(^_headers$|^robots\.txt$|^sitemap\.xml$|\.html$|^assets\/(?:photos|processed|css|scripts|icons|fonts|media)\/[^/]+$|^assets\/search-index\.json$)/.test(p)||p.includes('.netlify'))) throw Error('Unexpected private asset');
+if(pages.some(p=>!/(^_headers$|^robots\.txt$|^sitemap\.xml$|\.html$|^assets\/(?:photos|processed|hd|css|scripts|icons|fonts|media)\/[^/]+$|^assets\/search-index\.json$)/.test(p)||p.includes('.netlify'))) throw Error('Unexpected private asset');
 for(const id of products)if(!pages.includes('products/'+id+'/index.html'))throw Error('Rebuild the site first. Missing '+id);
 if(!pages.includes('assets/icons/product-pending.svg'))throw Error('Missing product-pending.svg');
 const publish=Object.fromEntries(pages.map(f=>[f,read(join(web,f))]));

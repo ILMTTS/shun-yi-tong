@@ -47,12 +47,12 @@ const pending='/assets/icons/product-pending.svg';
 const covers=new Map();
 for(const p of P){
  const path='/assets/processed/'+p.id+'__001.webp';
- if(p.code&&has(path))covers.set(p.id,path);
+ if(p.code&&has(path))covers.set(p.id,path+'?v=539');
 }
 const hasCover=p=>covers.has(p.id);
 const previewImage=p=>p.code?(covers.get(p.id)||pending):photoFile(p.images[0][0],imageSizes(p.images[0][0])[0]);
 const artwork=(p,priority=false,detail=false)=>hasCover(p)
- ?`<span class="product-artwork ready" data-product-photo="${txt(p.code)}"><img src="${covers.get(p.id)}" alt="${txt(p.name)}" loading="${priority?'eager':'lazy'}" decoding="async"></span>`
+ ?`<span class="product-artwork ready" data-product-photo="${txt(p.code)}"><img src="${detail?'/assets/hd/'+p.id+'__001.webp':covers.get(p.id)}" alt="${txt(p.name)}" loading="${priority?'eager':'lazy'}" decoding="async"></span>`
  :`<span class="product-artwork" data-product-photo="${txt(p.code)}"><img class="pending-art" src="${pending}" width="600" height="440" loading="lazy" alt=""><span class="pending-caption">相片準備中</span>${detail?`<small translate="no">${txt(p.code)}</small>`:''}</span>`;
 function photo(name,alt,sizes='(max-width: 700px) 94vw, 34vw',cls='',high=false){
  const sizesList=imageSizes(name);
@@ -179,12 +179,12 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <script src="/assets/scripts/translations.js?v=534" defer></script>
  <script src="/assets/scripts/store-words.js?v=538-photos" defer></script>
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
- <script src="/assets/scripts/store-photos.js?v=528" defer></script>
+ <script src="/assets/scripts/store-photos.js?v=539-hd" defer></script>
  <script src="/assets/scripts/language.js?v=529" defer></script>
  <script src="/assets/scripts/fx.js?v=513" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=17-procurement" defer></script>
- <script src="/assets/scripts/site.js?v=538-photos" defer></script>
+ <script src="/assets/scripts/site.js?v=539-hd" defer></script>
  <script src="/assets/scripts/cart.js?v=2" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=16" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}

@@ -96,7 +96,7 @@
   });
   async function loadIndex() {
     if (indexData) return indexData;
-    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=538-photos'))
+    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=539-hd'))
       .then(r=>{ if(!r.ok)throw Error('Unavailable');return r.json() })
       .then(records=>{
         indexData=records;
@@ -604,13 +604,13 @@
       const thumb=thumbs[selected];
       const src=$('img',thumb);
       if(log)track(!absolute && by===0?'zoom':'photo',title+' · 第 '+thumb.dataset.order+' 張',route+'?photo='+thumb.dataset.order);
-      main.srcset=src.srcset;
-      main.src=src.src;
-      main.alt=source(src,'alt');
+      const full=thumb.dataset.full || src.src;
+      if(main.src!==full)main.src=full;
+      main.alt=gallery.dataset.itemName || source(src,'alt');
       thumbs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
       if(zoom.open){
-        big.src=src.srcset.split(',').at(-1).trim().split(/\s/)[0];
-        big.alt=source(src,'alt');
+        big.src=full;
+        big.alt=main.alt;
         $('#image-count').textContent=(selected+1)+' / '+thumbs.length;
       }
     }
