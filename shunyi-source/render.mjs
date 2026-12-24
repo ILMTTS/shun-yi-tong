@@ -3,6 +3,10 @@ import {lotus, stamp, icon as I, longArrow as arr} from './icons.mjs';
 export function render(catalog, write, has, base="", {profile='template'}={}) {
 const {brand:B,faith:[F],categories:C,products:P,intentions:M,services:S,guides:G,slides:H,examples:E=[],occasions:O=[]}=catalog;
 const showcase=profile==='pages';
+const christmasIds=new Set(catalog.christmasIds||[]);
+const onSale=p=>christmasIds.has(p.id);
+const salePath='/christmas/';
+const saleBadge='<span class="sale-badge">聖誕 9 折</span>';
 const txt=(v='')=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const map=(a,cb)=>a.map(cb).join('');
 const get=(a,id)=>a.find(x=>x.id===id);
@@ -74,8 +78,16 @@ const departments=[['/collection/','產品系列'],['/services/','祈福服務']
 const secondary=[['/about/','關於順願閣'],['/guide/','結緣指南']];
 const navigation=[['/','首頁'],...departments,['/examples/','配搭範例'],...secondary];
 const languageSwitch='<button type="button" class="tools language-switch interactive" data-language-switch aria-label="選擇語言" aria-haspopup="dialog" aria-controls="languages"><img src="/assets/icons/flag-hk.svg" alt="" width="24" height="18"><span>繁體中文</span></button>';
-function header(active){
+const snowflake=`<svg class="snowflake" aria-hidden="true" viewBox="0 0 32 32" width="28" height="28" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1.45">${map([0,60,120,180,240,300],angle=>`<path transform="rotate(${angle} 16 16)" d="M16 1v15m-4-12 4 4 4-4m-7.5 7 3.5 1.8 3.5-1.8"/>`)}</svg>`;
+const offerText='<span class="offer-copy"><strong>精選商品 9 折</strong><i aria-hidden="true"></i><span>首單免運費</span></span>';
+const christmasBanner=path=>`<a class="christmas-banner" href="${path===salePath?'#catalog':salePath}">
+ <span class="offer-title">${snowflake}<span>聖誕禮遇</span></span>
+ ${offerText}
+ <span class="offer-cta"><span>選購優惠</span>${arr}</span>
+</a>`;
+function header(active,path){
  return `<a class="skip" href="#main">跳至主要內容</a>
+ ${christmasIds.size && (active==='/'||active==='/collection/') ? christmasBanner(path) : ''}
  <header class="mast"><div class="topline shell">
  <button type="button" class="tools menu-open interactive" data-open="menu" aria-label="開啟選單" aria-haspopup="dialog">${I('menu')}</button>
  ${logo(active)}
@@ -106,6 +118,7 @@ const cartDrawer=()=>drawer('cart','購物車',`<div class="cart-content">
  ${memberGate('cart')}
  <p id="cart-status" role="status"></p><ul id="cart-items" class="cart-items"></ul>
  <div id="cart-summary" hidden><p class="cart-total"><span>商品小計（參考）</span><strong id="cart-amount" translate="no"></strong></p>
+ <p class="shipping-note">首單免運費，店方會在 WhatsApp 確認首單資格。</p>
  ${givingNote}
  <form id="cart-checkout" method="dialog" novalidate><h3>結帳聯絡資料</h3>
  <label for="cart-contact">電郵或電話（必填）</label><input id="cart-contact" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" required aria-describedby="cart-error">
@@ -186,27 +199,27 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  ${base&&!noindex?`<link rel="canonical" href="${base+path}"><meta property="og:url" content="${base+path}">`:''}
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
- <link rel="preload" href="/assets/fonts/ming.woff2?v=548" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=564-wrist">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=1">':''}
+ <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="/assets/css/site.css?v=565-christmas">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=1">':''}
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
  <script src="/assets/scripts/english.js?v=552-partners" defer></script>
  <script src="/assets/scripts/translations.js?v=552-partners" defer></script>
- <script src="/assets/scripts/store-words.js?v=560-options" defer></script>
+ <script src="/assets/scripts/store-words.js?v=565-christmas" defer></script>
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=557-hearts" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>
- <script src="/assets/scripts/fx.js?v=541" defer></script>
+ <script src="/assets/scripts/fx.js?v=565-christmas" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=17-procurement" defer></script>
- <script src="/assets/scripts/site.js?v=${kind==='product-page'?'564-mobile':'560-options'}" defer></script>
- <script src="/assets/scripts/cart.js?v=${kind==='product-page'?'564-mobile':'560-options'}" defer></script>
+ <script src="/assets/scripts/site.js?v=565-christmas" defer></script>
+ <script src="/assets/scripts/cart.js?v=565-christmas" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=16" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
 <body class="${home?'home':'inner'} ${kind}" id="top" data-page="${path==='404.html'?'':path}" data-phone="${txt(B.whatsapp)}" data-site-path="${prefix}" data-profile="${showcase?'pages':'template'}">
-${header(active)}
+${header(active,path)}
 <nav class="contact-shortcut" aria-label="快捷聯絡"><a class="contact-link" href="${whatsapp}" aria-label="用 WhatsApp 聯絡${brand}">${I('contact')}</a></nav>
 <main id="main" tabindex="-1">${inner}</main>
 ${footer()}
@@ -237,10 +250,13 @@ ${dialogs(active,path)}
    .replace(/\bsrcset="([^"]+)"/g,(_,set)=>'srcset="'+set.replace(/(^|,\s*)\/(?!\/)/g,'$1'+prefix+'/')+'"'):html;
  write(path==='404.html'?path:path.substring(1)+'index.html',resolved.replace(/[ \t]+$/gm,''))
 }
-function priceText(p,amount=p.low,live=false) {
+function priceText(p,amount=p.low,live=false,placement='detail') {
  if(!['TWD','HKD'].includes(p.currency)||!Number.isFinite(amount)||amount<0)throw Error('Invalid price '+p.id);
- const hkd=(amount/(p.currency==='TWD'?4.2233:1)).toLocaleString('en-HK',{maximumFractionDigits:0});
- return `<span class="price"${live?' aria-live="polite" aria-atomic="true"':''}><span translate="no" data-money="${amount}" data-currency="${p.currency}">HK$${hkd}</span></span>`;
+ const sale=onSale(p), original=Math.round(amount/(p.currency==='TWD'?4.2233:1));
+ const money=`translate="no" data-money="${amount}" data-currency="${p.currency}"`;
+ const current=sale?original*9/10:original;
+ const previous=sale&&placement!=='button'?`<del ${money}>HK$${original.toLocaleString('en-HK')}</del>`:'';
+ return `<span class="price"${live?' aria-live="polite" aria-atomic="true"':''}><span ${money}${sale?' data-sale':''}>HK$${current.toLocaleString('en-HK')}</span>${previous}${sale&&placement==='detail'?saleBadge:''}</span>`;
 }
 const colours=new Map([['大紅','red'],['暗紅','burgundy'],['黑','black']]);
 const wristSize=/^(?:手圍)?(\d+(?:\.\d+)?)(?:cm)?-(\d+(?:\.\d+)?)cm(?:[\s/-]+(.+))?$/i;
@@ -281,17 +297,17 @@ function purchase(p){
  const fallback=multiple?`<noscript>${map(p.variants,v=>`<p>${txt(v.title)} · ${priceText(p,v.price)}</p>`)}</noscript>`:'';
  return `<div class="product-purchase interactive" id="purchase" data-product="${p.id}"${multiple?'':` data-variant="${txt(p.variants[0].title)}"`}>
  ${multiple?variantOptions(p):''}
- <div class="purchase-bar"><button type="button" class="btn btn-solid" id="cart-add">${I('cart')}${priceText(p)}<span class="purchase-label">加入購物車</span></button></div>
+ <div class="purchase-bar"><button type="button" class="btn btn-solid" id="cart-add">${I('cart')}${priceText(p,p.low,false,'button')}<span class="purchase-label">加入購物車</span></button></div>
  <div aria-live="polite">${memberGate('purchase')}<p id="cart-product-status"></p></div></div>${fallback}`;
 }
 function card(p,priority=false){
  const c=get(C,p.category),href=productUrl(p);
  return `<article class="piece" data-id="${p.id}" data-category="${p.category}" data-prices="${p.variants.map(v=>v.price).join(',')}" data-keywords="${txt([p.code,p.name,p.english,p.materials,p.materialsEnglish,p.size,...p.variants.map(v=>v.title)].join(' '))}" data-meanings="${p.meaning.join(' ')}">
  <div class="piece-picture">
- <a href="${href}" tabindex="-1" aria-hidden="true">${artwork(p,priority)}</a>${quickSave(p)}</div>
+ <a href="${href}" tabindex="-1" aria-hidden="true">${artwork(p,priority)}</a>${onSale(p)?saleBadge:''}${quickSave(p)}</div>
  <div class="piece-text"><span class="piece-meta">${txt(c.name)}<i></i>${txt(get(M,p.meaning[0]).name)}</span>
  <h3><a href="${href}" data-full-title="${txt(p.name)}">${txt(listingName(p.name))}</a></h3>
- ${priceText(p)}</div>
+ ${priceText(p,p.low,false,'card')}</div>
  </article>`;
 }
 const crumb=(arr,last)=>`<nav aria-label="麵包屑" class="crumb shell"><a href="/">首頁</a>${map(arr,([url,name])=>`${I('next')}<a href="${url}">${txt(name)}</a>`)}${I('next')}<span aria-current="page">${txt(last)}</span></nav>`;
@@ -324,7 +340,8 @@ const faithNote=(message=F.summary)=>`<a class="faith-note" href="${faithPath}">
 const byCover=(a,b)=>Number(hasCover(b))-Number(hasCover(a));
 const byFeatured=(a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured));
 const allPieces=[...P].sort((a,b)=>byCover(a,b)||byFeatured(a,b));
-const categoryPicks=C.map(c=>allPieces.find(p=>p.category===c.id)).filter(Boolean);
+const christmasPicks=allPieces.filter(onSale);
+const categoryPicks=C.map(c=>christmasPicks.find(p=>p.category===c.id)||allPieces.find(p=>p.category===c.id)).filter(Boolean);
 const productsPerRow=3;
 const homePicks=[...new Set([...categoryPicks,...allPieces])].sort(byCover).slice(0,productsPerRow);
 const seriesFilter=`<select id="catalog-series" aria-label="分類"><option value="">所有分類</option>${map(C,c=>`<option value="${c.id}">${txt(c.name)}</option>`)}</select>`;
@@ -392,6 +409,14 @@ const practiceNote=`<section class="shell practice-note" id="${kindness.id}" ari
  <div>${map(kindness.text,t=>`<p class="prose">${txt(t)}</p>`)}</div></section>`;
 const homeQuestions=`<section class="shell section faq-home"><div>${secTitle('First Visit','初次結緣') }${textLink('/guide/','閱讀結緣指南')}</div>${faq(['blessing-and-ritual','karma-and-kindness',showcase?'layering':'orders','size','amulet','safety'].map(id=>get(G,id)).filter(Boolean))}</section>`;
 page('/','','/',carousel+categoryTiles+homeExamples+homeServices+homeStory+homeQuestions+contactStrip(),{home:true,json:{'@type':'Organization',name:B.name,alternateName:B.english,telephone:'+'+B.whatsapp,email:B.email,description:siteDescription,...(base?{url:base+'/'}:{})}});
+if(christmasPicks.length){
+ page(salePath,'聖誕禮遇','/collection/',
+  crumb([['/collection/','產品系列']],'聖誕禮遇')+
+  `<section id="catalog" class="shell catalogue" data-series-browser>
+   <div class="sale-heading"><h1>${snowflake}<span>聖誕禮遇</span></h1>${textLink('/collection/','查看全部商品')}</div>
+   ${catalogueResults(christmasPicks,true)}
+  </section>`,{kind:'browse christmas',description:'精選商品 9 折 · 首單免運費'});
+}
 const categoryTabs=(cur)=>`<nav class="tabs" aria-label="選物種類">
  ${shopLink(cur,'/collection/','產品總覽') }${map(C,c=>shopLink(cur,catUrl(c),txt(c.name)))}</nav>`;
 for(const c of [null,...C]){
@@ -605,7 +630,7 @@ page('/privacy/','私隱政策','',crumb([],'私隱政策')+intro('Privacy','私
 page('404.html','找不到頁面','',`<section class="shell missing"><div>${lotus}${tag('404')}<h1>找不到這一頁</h1><p>連結可能已更改。你可以返回首頁，或瀏覽產品系列。</p><div>${button('/','返回首頁')}${button('/collection/','產品系列','btn-border')}</div></div></section>`,{noindex:true,kind:'not-found'});
 const searchIndex=[
  {id:'tianpeng',title:F.name,type:'本閣信仰',to:faithPath,short:F.summary,img:'/assets/icons/northern-dipper.svg',terms:[F.tradition,F.belief,'天蓬 天篷 天蓬元帅 北極四聖 護法神 天蓬大元帥 保佑 庇佑 加持 由來 信仰 Tianpeng']},
- ...mapItems(P,p=>({id:p.id,category:p.category,wishes:p.meaning,type:get(C,p.category).name,title:p.name,listingTitle:listingName(p.name),to:productUrl(p),short:p.short,art:isArt(p),img:previewImage(p),currency:p.currency,variants:p.variants,terms:[p.english,p.materialsEnglish,p.code,p.blessing,'天蓬元帥庇佑 產品系列',...p.facts.flat(), ...p.meaning.map(id=>get(M,id).name),get(C,p.category).english,p.category==='bracelet'?'手串 開光加持 水晶手鍊':'' , p.category==='fragrance'?'香氛 淡香精 香味':'' ]})),
+ ...mapItems(P,p=>({id:p.id,category:p.category,wishes:p.meaning,type:get(C,p.category).name,title:p.name,listingTitle:listingName(p.name),to:productUrl(p),short:p.short,art:isArt(p),img:previewImage(p),currency:p.currency,variants:p.variants,sale:onSale(p)||undefined,terms:[...(onSale(p)?['聖誕 圣诞 Christmas 9折 九折']:[]),p.english,p.materialsEnglish,p.code,p.blessing,'天蓬元帥庇佑 產品系列',...p.facts.flat(), ...p.meaning.map(id=>get(M,id).name),get(C,p.category).english,p.category==='bracelet'?'手串 開光加持 水晶手鍊':'' , p.category==='fragrance'?'香氛 淡香精 香味':'' ]})),
  ...mapItems(S,s=>({id:s.id,title:s.name,type:'祈福服務',group:s.group,to:serviceUrl(s),short:s.short,img:'/assets/icons/'+s.id+'.svg',terms:[s.english,s.focus,s.context,...(isProtection(s)?['驅邪服務']:[]),showcase?(s.overview||s.short):s.description,...(s.keywords||[])]})),
  ...mapItems(E,e=>({id:e.id,title:e.name,type:'配搭範例',to:exampleUrl(e),short:e.short,img:stylingPhoto(get(P,e.products[0])),terms:[get(O,e.occasion).name,e.detail,...e.products.map(id=>get(P,id).name)]})),
  ...S.flatMap(s=>(s.examples||[]).map((c,i)=>({id:s.id+'-case-'+(i+1),title:c.name,type:'祈福情境',group:s.group,to:serviceUrl(s)+'#ritual-example-'+(i+1),short:c.situation,img:'/assets/icons/'+s.id+'.svg',terms:[s.name,s.english,...c.steps]}))),

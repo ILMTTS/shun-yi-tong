@@ -38,7 +38,9 @@ On your first visit, the welcome window suggests Traditional Chinese, Simplified
 
 電腦與手機瀏覽時，右下角的 WhatsApp 圖示會直達順願閣對話。聯絡頁亦提供二維碼與電話號碼。
 
-目錄每次顯示 24 款，商品顯示最低規格的價格。商品詳情頁會預選最低價規格，點選其他規格時即時顯示該規格的價格。價格以整數顯示，新台幣商品按匯率換算港幣。切換語言時會加上當地貨幣，英文以美元為副幣。瀏覽器在前景每兩分鐘向 Coinbase 更新參考匯率。如無法連線，會改用每日匯率、最近保存的報價或內置匯率換算。頁頂搜尋可按分類、寓意及港幣價格篩選，也可搭配關鍵字。
+目錄每次顯示 24 款，商品顯示最低規格的價格。商品詳情頁會預選最低價規格，點選其他規格時即時顯示該規格的價格。新台幣商品按匯率換算港幣，原價以整數顯示。切換語言時會加上當地貨幣，英文以美元為副幣。瀏覽器在前景每兩分鐘向 Coinbase 更新參考匯率。如無法連線，會改用每日匯率、最近保存的報價或內置匯率換算。頁頂搜尋可按分類、寓意及港幣價格篩選，也可搭配關鍵字。
+
+[聖誕禮遇](https://ilmtts.github.io/shun-yi-tong/christmas/) 的商品編號保存在 `shunyi-source/catalog.json` 的 `christmasIds`，重新建置時會沿用同一份名單。每個規格按顯示的港幣原價計九折，保留至一毫。所有商品首單免運費，由店方在 WhatsApp 按成交紀錄核實。
 
 - [瀏覽 6 組日常及送禮配搭](https://ilmtts.github.io/shun-yi-tong/examples/)
 - [下載完整網站模板與離線內容編輯器](https://github.com/ILMTTS/shun-yi-tong/releases/latest)

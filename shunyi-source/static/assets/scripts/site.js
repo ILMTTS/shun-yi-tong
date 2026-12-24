@@ -98,7 +98,7 @@
   });
   async function loadIndex() {
     if (indexData) return indexData;
-    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=549-group'))
+    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=565-christmas'))
       .then(r=>{ if(!r.ok)throw Error('Unavailable');return r.json() })
       .then(records=>{
         indexData=records;
@@ -180,11 +180,20 @@
     if(r.listingTitle)name.dataset.fullTitle=r.title;
     text.append(name,create('small','',r.category?r.type:r.type===resultGroup(r)?r.short:r.type+' · '+r.short));
     if(r.variants?.length) {
-      const price=create('small','result-price');
+      const price=create('span');
       price.setAttribute('translate','no');
       Object.assign(price.dataset,{currency:r.currency,money:Math.min(...r.variants.map(v=>v.price))});
-      window.ShopFX.render(price);
-      text.append(price);
+      const prices=create('small','result-price');
+      prices.append(price);
+      if(r.sale){
+        const original=create('del');
+        Object.assign(original.dataset,price.dataset);
+        original.setAttribute('translate','no');
+        price.dataset.sale='';
+        prices.append(original,create('span','sale-badge','聖誕 9 折'));
+      }
+      window.ShopFX.render(prices);
+      text.append(prices);
     }
     a.append(text);
     row.append(a);
@@ -282,10 +291,10 @@
     return '結緣指南';
   }
   const searchPrice=$('#search-price');
-  function withinBudget(range,price,currency) {
+  function withinBudget(range,price,currency,sale) {
     const [min,max]=range.split(':');
-    const value=Math.round(window.ShopFX.hkd(price,currency));
-    return value>=Number(min) && (!max || value<=Number(max));
+    const value=window.ShopFX.unitTenths(price,currency,sale)/10;
+    return value>=Number(min) && (!max || value<Number(max)+1);
   }
   const scopePaths = {products:'/products/',services:'/services/',faith:'/tianpeng/',examples:'/examples/',guides:'/guide/'};
   async function renderSearch() {
@@ -296,7 +305,7 @@
     const type=searchType.value,wish=searchWish.value,range=searchPrice.value,filtered=Boolean(type||wish||range);
     searchReset.hidden=!filtered;
     if(filtered)list=list.filter(r=>(!type||(scopePaths[type]?r.to.startsWith(scopePaths[type]):r.category===type))&&(!wish||r.wishes?.includes(wish))&&
-      (!range||r.variants?.some(v=>withinBudget(range,v.price,r.currency))));
+      (!range||r.variants?.some(v=>withinBudget(range,v.price,r.currency,r.sale))));
     const query=form.value.trim();
     const words=query.split(/\s+/).map(w=>syn(clean(w))).filter(Boolean);
     let matches=[];
@@ -397,12 +406,13 @@
     const categoryLinks=$$('.tabs a',catalog);
     const input=$('[data-catalog-search]',catalog),more=$('[data-catalog-more]',catalog);
     const budget=$('#catalog-price',catalog);
-    const prices=pieces.map(el=>({currency:$('[data-money]',el).dataset.currency,amounts:el.dataset.prices.split(',')}));
+    const prices=pieces.map(el=>({currency:$('[data-money]',el).dataset.currency,sale:!!$('[data-sale]',el),amounts:el.dataset.prices.split(',')}));
     budget.value=history.state?.budget||'';
     const batch=24;
     let limit=Math.max(batch,Number(history.state?.limit)||batch);
     input.value=history.state?.keyword||'';
-    const keywords=pieces.map(p=>syn(clean(p.dataset.keywords+' '+(window.storeWords?.['zh-CN']?.[$('h3 a',p).dataset.fullTitle]||''))));
+    const keywords=pieces.map((p,i)=>syn(clean(p.dataset.keywords+' '+(window.storeWords?.['zh-CN']?.[$('h3 a',p).dataset.fullTitle]||'')+
+      (prices[i].sale?' 聖誕 圣诞 Christmas 9折 九折':''))));
     function applyFilters(url) {
       const terms=input.value.trim().split(/\s+/).filter(Boolean).map(x=>syn(clean(x)));
       if(series){
@@ -419,7 +429,7 @@
       pieces.forEach((piece,i)=>{
         const show=terms.every(term=>keywords[i].includes(term))&&(!series?.value||piece.dataset.category===series.value)&&
           (!active||piece.dataset.meanings.split(' ').includes(active))&&
-          (!budget.value||prices[i].amounts.some(n=>withinBudget(budget.value,n,prices[i].currency)));
+          (!budget.value||prices[i].amounts.some(n=>withinBudget(budget.value,n,prices[i].currency,prices[i].sale)));
         piece.hidden=!show||length>=limit;
         if(show)length++;
       });
@@ -520,6 +530,12 @@
   }
   const hero=$('.hero');
   if(hero){
+    const banner=$('.christmas-banner');
+    if(banner && window.ResizeObserver){
+      new ResizeObserver(()=>{
+        document.body.style.setProperty('--banner-height',banner.offsetHeight+'px');
+      }).observe(banner);
+    }
     // The masthead sits on the photograph until the reader starts scrolling.
     const mast=$('.mast');
     const tintMast=()=>mast.classList.toggle('is-raised',scrollY>32);

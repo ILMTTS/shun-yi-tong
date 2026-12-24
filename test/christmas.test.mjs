@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+
+const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
+const {products,christmasIds}=JSON.parse(read('shunyi-source/catalog.json'));
+const selected=new Set(christmasIds);
+const index=new Map(JSON.parse(read('docs/assets/search-index.json')).map(row=>[row.id,row]));
+const window={};
+runInNewContext(read('docs/assets/scripts/fx.js'),{window,document:{readyState:'loading',addEventListener(){},documentElement:{lang:'zh-Hant-HK'}}});
+const fx=window.ShopFX;
+
+test('Christmas collection includes the fixed 30% sample and matches search and checkout',()=>{
+  assert.equal(selected.size,Math.round(products.length*.30));
+  assert.equal(christmasIds.length,selected.size);
+  const salePage=read('docs/christmas/index.html');
+  const ids=[...salePage.matchAll(/<article class="piece" data-id="([^"]+)"/g)].map(match=>match[1]);
+  assert.deepEqual(ids.sort(),[...selected].sort());
+  assert.equal(ids.filter(id=>index.get(id)?.sale).length,selected.size);
+  assert.match(read('docs/index.html'),/class="christmas-banner" href="[^"]*\/christmas\/"/);
+  assert.match(salePage,/首單免運費/);
+});
+
+test('all variants use 90% of the posted HKD price for sale products only',()=>{
+  for(const p of products){
+    const row=index.get(p.id),sale=selected.has(p.id);
+    assert.equal(Boolean(row.sale),sale,p.id);
+    assert.deepEqual(row.variants,p.variants,p.id);
+    const html=read('docs/products/'+p.id+'/index.html');
+    const price=html.match(/<div class="ask-line">(.+?)<a href/)[1];
+    assert.equal(price.includes('data-sale'),sale,p.id);
+    assert.equal(price.includes('<del '),sale,p.id);
+    const original=v=>Math.round(v/(p.currency==='TWD'?4.2233:1));
+    const expected=v=>original(v)*(sale?9:10);
+    assert.equal(price.match(/>HK\$([^<]+)/)[1],(expected(p.low)/10).toLocaleString('en-HK'),p.id);
+    for(const v of row.variants){
+      const tenths=fx.unitTenths(v.price,row.currency,row.sale);
+      assert.equal(tenths,expected(v.price),p.id);
+      assert.equal(fx.format(tenths/10),'HK$'+(expected(v.price)/10).toLocaleString('en-HK'),p.id);
+    }
+  }
+});

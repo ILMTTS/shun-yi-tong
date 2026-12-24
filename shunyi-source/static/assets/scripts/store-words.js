@@ -34,6 +34,59 @@
   for (const [code, note] of Object.entries(photoNotes)) {
     words[code]['部分圖片為合成示意，實物的色澤、排列及比例或有不同。'] = note;
   }
+  const christmasKeys = [
+    '聖誕禮遇', '精選商品 9 折', '首單免運費', '選購優惠', '聖誕 9 折',
+    '首單免運費，店方會在 WhatsApp 確認首單資格。'
+  ];
+  const christmas = {
+    en: [
+      'Christmas', '10% off selected items', 'Free shipping on your first order', 'Shop the sale', 'Christmas · 10% off',
+      'Shipping is free on your first order. We’ll confirm it’s your first order on WhatsApp.'
+    ],
+    'zh-CN': [
+      '圣诞礼遇', '精选商品 9 折', '首单免运费', '选购优惠', '圣诞 9 折',
+      '首单免运费，店家会在 WhatsApp 确认首单资格。'
+    ],
+    fil: [
+      'Pamaskong alok', '10% diskuwento sa piling produkto', 'Libreng padala sa unang order', 'Tingnan ang sale', 'Pasko · 10% off',
+      'Libre ang padala sa unang order. Kukumpirmahin namin sa WhatsApp kung ito ang unang order mo.'
+    ],
+    id: [
+      'Promo Natal', 'Diskon 10% untuk produk pilihan', 'Gratis ongkir pesanan pertama', 'Lihat promo', 'Natal · Diskon 10%',
+      'Gratis ongkir untuk pesanan pertama. Kami akan mengonfirmasi lewat WhatsApp apakah ini pesanan pertama Anda.'
+    ],
+    hi: [
+      'क्रिसमस ऑफ़र', 'चुनिंदा उत्पादों पर 10% छूट', 'पहले ऑर्डर पर मुफ़्त डिलीवरी', 'ऑफ़र देखें', 'क्रिसमस · 10% छूट',
+      'पहले ऑर्डर पर डिलीवरी मुफ़्त है। हम WhatsApp पर पुष्टि करेंगे कि यह आपका पहला ऑर्डर है या नहीं।'
+    ],
+    th: [
+      'โปรคริสต์มาส', 'สินค้าที่ร่วมรายการลด 10%', 'ส่งฟรีสำหรับออเดอร์แรก', 'ดูโปรโมชัน', 'คริสต์มาส ลด 10%',
+      'ส่งฟรีสำหรับออเดอร์แรก ทางร้านจะตรวจสอบผ่าน WhatsApp ว่าเป็นออเดอร์แรกของคุณหรือไม่'
+    ],
+    ja: [
+      'クリスマス特典', '対象商品が10%オフ', '初回送料無料', 'セールを見る', 'クリスマス 10%オフ',
+      '初回のご注文は送料無料です。初めてのご注文かどうか、当店がWhatsAppで確認いたします。'
+    ],
+    ko: [
+      '크리스마스 혜택', '일부 상품 10% 할인', '첫 주문 무료 배송', '할인 상품 보기', '크리스마스 10% 할인',
+      '첫 주문은 배송비가 무료입니다. 저희가 WhatsApp으로 첫 주문 여부를 확인해 드립니다.'
+    ],
+    ms: [
+      'Promosi Krismas', 'Diskaun 10% untuk produk terpilih', 'Penghantaran percuma untuk pesanan pertama', 'Lihat promosi', 'Krismas · Diskaun 10%',
+      'Penghantaran percuma untuk pesanan pertama. Kami akan menyemak melalui WhatsApp sama ada ini pesanan pertama anda.'
+    ],
+    fr: [
+      'Offre de Noël', '−10 % sur une sélection', 'Livraison offerte à la première commande', 'Voir les offres', 'Noël · −10 %',
+      'La livraison est offerte pour votre première commande. Nous vérifierons sur WhatsApp qu’il s’agit bien de votre première commande.'
+    ],
+    de: [
+      'Weihnachten', '10 % Rabatt auf ausgewählte Artikel', 'Erste Bestellung versandkostenfrei', 'Angebote ansehen', 'Weihnachten · −10 %',
+      'Ihre erste Bestellung ist versandkostenfrei. Wir prüfen über WhatsApp, ob Sie zum ersten Mal bei uns bestellen.'
+    ]
+  };
+  for (const [code, labels] of Object.entries(christmas)) {
+    christmasKeys.forEach((key, i) => { words[code][key] = labels[i]; });
+  }
   const contactIntro = {
     en: 'Contact Shun Yuen Kok by email or WhatsApp.',
     'zh-CN': '欢迎通过电子邮件或 WhatsApp 联系顺愿阁。',

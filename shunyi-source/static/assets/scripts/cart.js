@@ -41,15 +41,14 @@
   }
 
   const key = ({id,variant}) => id+':'+variant;
-  const unit = row => Math.round(fx.hkd(row.option.price,row.product.currency));
-  const amount = value => fx.format(value,value);
-  const subtotal = () => currentRows.reduce((sum,row) => row.option ? sum+unit(row)*row.quantity : sum,0);
+  const lineTenths = row => fx.unitTenths(row.option.price,row.product.currency,row.product.sale)*row.quantity;
+  const subtotal = () => currentRows.reduce((sum,row) => row.option ? sum+lineTenths(row) : sum,0)/10;
   function prices() {
     if (!dialog.open) return;
     for (const [i,row] of currentRows.entries()) {
-      list.children[i].querySelector('.cart-row-price').textContent = row.option ? amount(unit(row)*row.quantity) : '';
+      list.children[i].querySelector('.cart-row-price').textContent = row.option ? fx.format(lineTenths(row)/10) : '';
     }
-    byId('cart-amount').textContent = amount(subtotal());
+    byId('cart-amount').textContent = fx.format(subtotal());
   }
 
   function line(row) {
@@ -60,6 +59,12 @@
     if (row.product) name.href = sitePath(row.product.to);
     option.textContent = row.option ? row.option.title : '此規格已下架';
     option.hidden = !option.textContent;
+    if (row.option && row.product.sale) {
+      const label=document.createElement('span');
+      label.className='sale-badge';
+      label.textContent='聖誕 9 折';
+      option.after(label);
+    }
     li.querySelector('.cart-units').textContent = String(row.quantity);
     for (const control of li.querySelectorAll('[data-cart-step]')) {
       const step = Number(control.dataset.cartStep);
@@ -194,8 +199,10 @@
     } else if (value.length > 28 || !/^\+?[0-9(). -]+$/.test(value) || !/^\d{7,15}$/.test(value.replace(/\D/g,''))) {
       return reject('請輸入有效的聯絡電話。');
     }
-    const lines = currentRows.map(row => row.id.toUpperCase()+(row.option.title?' / '+row.option.title:'')+' × '+row.quantity);
+    const lines = currentRows.map(row => row.id.toUpperCase()+(row.option.title?' / '+row.option.title:'')+
+      ' × '+row.quantity+(row.product.sale?'（聖誕 9 折）':'')+' HK$'+lineTenths(row)/10);
     const message = ['順願閣你好，我想確認這張訂單。',...lines,'商品小計（參考） HK$'+subtotal(),
+      '首單免運費，請幫我核對是否首次訂購。',
       (isEmail?'聯絡電郵 ':'聯絡電話 ')+value].join('\n');
     const link = document.createElement('a');
     link.href = 'https://wa.me/'+document.body.dataset.phone+'?text='+encodeURIComponent(message);

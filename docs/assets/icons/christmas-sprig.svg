@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 252 60" fill="none">
+ <defs>
+  <path id="fir" stroke="currentColor" stroke-linecap="round" d="M0 0Q35 2 68-7M1-10 17 .2 2 10M8-12 22 0 9 11M15-11 28-.3 16 12M20-12 33-1 22 11M27-13 39-1.7 28 10M34-14 45-2.4 34 9M41-14 50-3 40 8M47-13 55-4 47 6M54-13 60-5 53 4M60-12 65-6 60 1"/>
+  <path id="star" d="M0-8Q.8-.9 6 0 .8.9 0 8-.8.9-6 0-.8-.9 0-8" fill="#f7d897"/>
+ </defs>
+ <g color="#c69b64" opacity=".84" stroke-width=".85">
+  <path d="M-6 44Q62 13 126 30" stroke="#ecce94" stroke-width="1.6"/>
+  <use xlink:href="#fir" transform="translate(-15 46) rotate(-43) scale(1.4)"/>
+  <use xlink:href="#fir" transform="translate(-18 46) rotate(13) scale(1.55)"/>
+  <use xlink:href="#fir" transform="translate(26 32) rotate(-22) scale(1.2)"/>
+  <use xlink:href="#fir" transform="translate(42 28) rotate(31) scale(1.15)"/>
+  <use xlink:href="#fir" transform="translate(79 24) rotate(-19) scale(.9)"/>
+  <use xlink:href="#fir" transform="translate(87 25) rotate(17) scale(1.16)"/>
+ </g>
+ <g fill="#efd29d">
+  <circle cx="67" cy="29" r="4"/><circle cx="75" cy="35" r="3.5"/><circle cx="77" cy="26" r="3"/>
+  <circle cx="132" cy="48" r="1.5"/><circle cx="161" cy="24" r="1.1"/><circle cx="210" cy="13" r="1.4"/><circle cx="192" cy="41" r="1"/>
+ </g>
+ <use xlink:href="#star" x="179" y="17"/><use xlink:href="#star" x="222" y="38" transform="translate(88.8 15.2) scale(.6)"/>
+</svg>
