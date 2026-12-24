@@ -15,6 +15,25 @@ const hkd=(amount,currency,sale)=>{
   return sale?Math.round(original*.9):original;
 };
 
+test('product pages keep the gallery heart and only show codes for ambiguous size buttons',()=>{
+  for(const row of index){
+    const html=detail(row.id);
+    assert.doesNotMatch(html,/variant-view|data-add-label/,row.id);
+    assert.match(html,/class="gallery"[^]*?class="tools heart-toggle interactive"/,row.id);
+    assert.match(html,/class="prod-buy"><a data-variant-contact[^\n]+?<\/a><\/div>/,row.id);
+    if(!row.variants[0].sku)continue;
+    const labels=[...html.matchAll(/<label class="variant-choice sku-choice">([\s\S]*?)<\/label>/g)];
+    assert.equal(labels.length,row.variants.length,row.id);
+    for(const [i,v] of row.variants.entries()){
+      const label=labels[i][1];
+      assert.doesNotMatch(label,/<img/,v.sku);
+      assert.ok(label.includes('aria-label="'+v.title+' · '+v.code+'"'),v.sku);
+      assert.ok(label.includes('<span translate="no">'+v.title+'</span>'),v.sku);
+      assert.equal(label.includes('<small translate="no">'+v.code+'</small>'),row.variants.some(other=>other!==v&&other.title===v.title),v.sku);
+    }
+  }
+});
+
 test('each original SKU and option survives grouping, with its own photo, price and usable page',()=>{
   const covered=[];
   for(const row of index){

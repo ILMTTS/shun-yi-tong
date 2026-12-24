@@ -858,11 +858,8 @@
         if(button.getAttribute('aria-disabled')!=='true')change(Number(button.dataset.photoStep));
       });
     }
-    const variantView=$('#variant-view');
-    if(variantView)variantView.hidden=!thumbs.length;
     const openGallery=()=>{if(thumbs.length&&!recover(main)){openModal('zoom');change(0)}};
     openPhoto.addEventListener('click',openGallery);
-    variantView?.addEventListener('click',openGallery);
     zoom.addEventListener('keydown',e=>{
       if(enlarged && e.target===frame && e.key.startsWith('Arrow')){
         e.preventDefault();
@@ -912,7 +909,6 @@
       primary.clear();viewer.clear();
       thumbs=window.shopGalleryPhotos(code);
       photoButtons.forEach(button=>{button.hidden=thumbs.length<2});
-      if(variantView)variantView.hidden=!thumbs.length;
       if(thumbs.length)change(0,true,false);
       else {
         main.onload=main.onerror=null;

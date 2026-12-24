@@ -250,7 +250,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=575-slim">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=9-variants">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=575-slim">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=10-sizes">':''}
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
@@ -264,7 +264,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=18-variants" defer></script>
  <script src="/assets/scripts/product-groups.js?v=1" defer></script>
- <script src="/assets/scripts/site.js?v=578-variants" defer></script>
+ <script src="/assets/scripts/site.js?v=579-sizes" defer></script>
  <script src="/assets/scripts/cart.js?v=578-variants" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=17-variants" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
@@ -311,15 +311,15 @@ function priceText(p,amount=p.low,live=false,placement='detail',sale=onSale(p),s
 }
 const colours=new Map([['大紅','red'],['暗紅','burgundy'],['黑','black']]);
 const wristSize=/^(?:手圍)?(\d+(?:\.\d+)?)(?:cm)?-(\d+(?:\.\d+)?)cm(?:[\s/-]+(.+))?$/i;
-function photoOptions(p,option){
- return `<fieldset class="variant-options photo-variants"><legend><span>選擇規格</span><strong id="variant-title" aria-hidden="true">${map(p.variants,v=>
+function skuOptions(p,option){
+ const counts=new Map();
+ for(const {title} of p.variants)counts.set(title,(counts.get(title)||0)+1);
+ return `<fieldset class="variant-options"><legend><span>選擇規格</span><strong id="variant-title" aria-hidden="true">${map(p.variants,v=>
   `<span translate="no"${v===option?'':' hidden'}>${txt(v.title)} · ${txt(v.code)}</span>`)}</strong></legend>
- <div class="photo-variant-choices">${map(p.variants,v=>`<label class="photo-variant">
-  <input type="radio" name="variant" value="${v.sku}" data-sku="${v.sku}" data-code="${txt(v.code)}" data-variant="" data-price="${v.price}" data-sale="${Number(v.sale)}" data-size="${txt(sourceById.get(v.sku).size)}" autocomplete="off"${v===option?' checked':''}>
-  <span class="photo-variant-tile">${hasCover(sourceById.get(v.sku))?`<img src="${covers.get(v.sku)}" alt="" loading="lazy" decoding="async">`:`<img src="${pending}" alt="" loading="lazy">`}
-   <span translate="no">${txt(v.title)}</span><small translate="no">${txt(v.code)}</small></span>
- </label>`)}</div>
- <button class="variant-view" id="variant-view" type="button" hidden aria-haspopup="dialog">${I('zoom')}<span>產品相片</span></button></fieldset>`;
+ <div class="sku-choices">${map(p.variants,v=>`<label class="variant-choice sku-choice">
+  <input type="radio" name="variant" value="${v.sku}" aria-label="${txt(v.title)} · ${txt(v.code)}" data-sku="${v.sku}" data-code="${txt(v.code)}" data-variant="" data-price="${v.price}" data-sale="${Number(v.sale)}" data-size="${txt(sourceById.get(v.sku).size)}" autocomplete="off"${v===option?' checked':''}>
+  <span translate="no">${txt(v.title)}</span>${counts.get(v.title)>1?`<small translate="no">${txt(v.code)}</small>`:''}
+ </label>`)}</div></fieldset>`;
 }
 function variantOptions(p,option){
  const options=p.variants;
@@ -357,7 +357,7 @@ function purchase(p,option){
  const multiple=p.variants.length>1;
  const fallback=multiple?`<noscript>${map(p.variants,v=>`<p>${v.sku?`<a href="${productUrl(sourceById.get(v.sku))}">${txt(v.title)} · ${txt(v.code)}</a>`:txt(v.title)} · ${priceText(p,v.price,false,'detail',v.sale)}</p>`)}</noscript>`:'';
  return `<div class="product-purchase interactive" id="purchase" data-product="${p.id}"${multiple?'':` data-variant="${txt(p.variants[0].title)}"`}>
- ${p.members?photoOptions(p,option):multiple?variantOptions(p,option):''}
+ ${p.members?skuOptions(p,option):multiple?variantOptions(p,option):''}
  <div class="purchase-bar"><button type="button" class="btn btn-solid" id="cart-add">${I('cart')}${priceText(p,option.price,false,'button',option.sale)}<span class="purchase-label">加入購物車</span></button></div>
  <div aria-live="polite">${memberGate('purchase')}<p id="cart-product-status"></p></div></div>${fallback}`;
 }
@@ -520,7 +520,7 @@ function productPage(p,alias){
  ${p.members?'':`<p class="prose">${txt(p.description)}</p>`}
  ${purchase(p,option)}
  ${p.members?`<p class="prose">${txt(p.description)}</p>`:''}
- <div class="prod-buy">${contactButton(msg,'按編號查詢','btn-border').replace('<a ',`<a data-variant-contact data-contact-code="${txt(item.code)}" `)}<button type="button" class="btn btn-border interactive" data-add="${p.id}" data-item-name="${txt(p.name)}" aria-pressed="false">${I(savedIcon)}${showcase?'':I('tick')}<span data-add-label>${showcase?'加入收藏':'加入清單'}</span></button></div>
+ <div class="prod-buy">${contactButton(msg,'按編號查詢','btn-border').replace('<a ',`<a data-variant-contact data-contact-code="${txt(item.code)}" `)}${showcase?'':`<button type="button" class="btn btn-border interactive" data-add="${p.id}" data-item-name="${txt(p.name)}" aria-pressed="false">${I(savedIcon)}${I('tick')}<span data-add-label>加入清單</span></button>`}</div>
  ${givingNote}
  <div class="faq-list">
  <details class="fold" id="piece-details"><summary>詳細資料${I('plus')}</summary><div>
