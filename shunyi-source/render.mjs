@@ -175,8 +175,8 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=16">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=1">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
- <script src="/assets/scripts/english.js?v=534" defer></script>
- <script src="/assets/scripts/translations.js?v=534" defer></script>
+ <script src="/assets/scripts/english.js?v=${home?'545-hero':'534'}" defer></script>
+ <script src="/assets/scripts/translations.js?v=${home?'545-hero':'534'}" defer></script>
  <script src="/assets/scripts/store-words.js?v=538-photos" defer></script>
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=546-wrist" defer></script>

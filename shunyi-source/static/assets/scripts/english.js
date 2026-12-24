@@ -90,7 +90,7 @@ window.shunyiEnglish = {
   "一念・隨身": "Yat Nim",
   "一念清淨": "A clear mind",
   "萬事順遂": "A smooth path",
-  "天蓬元帥庇佑，願你出入平安。": "May Marshal Tianpeng watch over you, wherever you go.",
+  "蓬安師傅開光，願你出入平安。": "Consecrated by Master Peng An. May you travel safely wherever you go.",
   "探索產品": "Explore",
   "觀看短片": "Watch film",
   "第 2 張，共 3 張": "Slide 2 of 3",
