@@ -30,7 +30,7 @@
  .product-summary h1{order:-5;margin:0;border-top-width:2px;padding-top:.48rem;font-size:clamp(1.04rem,4.65vw,1.4rem);letter-spacing:.055em;font-weight:650;text-wrap:balance}
  .product-size{order:-4;display:block;font:500 .84rem/1.45 var(--sans);color:var(--text)}
  .ask-line{display:contents}
- .ask-line>.price{order:-3;justify-content:center;border-bottom-width:2px;padding-bottom:.5rem;font-size:1rem;line-height:1.42;font-weight:500;letter-spacing:.015em;color:var(--text)}
+ .ask-line>.price{order:-3;justify-content:center;border-bottom-width:2px;padding-bottom:.5rem;font-size:1rem;line-height:1.42;letter-spacing:.015em;color:var(--text)}
  .js .product-summary .product-purchase.interactive{order:-2;justify-items:stretch;margin:0;gap:0}
  .variant-options{width:100%;margin-top:1rem;text-align:center}
  .variant-options legend{margin-inline:auto}
@@ -46,7 +46,7 @@
  .purchase-bar{position:fixed;z-index:22;inset:auto 0 0;background:var(--canvas);padding:.55rem max(2vw,env(safe-area-inset-right)) calc(.55rem + env(safe-area-inset-bottom,0px)) max(2vw,env(safe-area-inset-left))}
  #cart-add{width:100%;min-height:3.25rem;gap:.85rem;padding:.65rem .8rem;font:600 1rem/1.35 var(--sans);letter-spacing:.06em;white-space:normal}
  #cart-add .ico{display:none}
- #cart-add .price{display:block;font:500 1rem/1.35 var(--sans);color:inherit;letter-spacing:0}
+ #cart-add .price{display:block;font-size:1rem;line-height:1.35;color:inherit;letter-spacing:0}
  #cart-add .purchase-label{display:flex;align-items:center;gap:.85rem}
  #cart-add .purchase-label::before{content:"";height:1px;width:1.2rem;flex:none;background:currentColor}
  .product-page .toast{bottom:var(--bar-space)}
