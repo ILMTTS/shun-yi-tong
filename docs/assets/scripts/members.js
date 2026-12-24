@@ -520,6 +520,47 @@
     }));
   }
 
+
+  // Only a verified administrator on a relevant page needs the private catalogue.
+  const item = document.getElementById('purchase')?.dataset.product;
+  const dashboard = document.getElementById('member-admin');
+  if (item || dashboard) {
+    let current, panel;
+    async function syncProcurement() {
+      const opened = snapshot()?.admin ? session : null;
+      if (opened === current) return;
+      current = opened;
+      panel?.remove();
+      panel = null;
+      if (!opened) return;
+      let next;
+      try {
+        const [{default:sealed},{view}] = await Promise.all([
+          import('./procurement-data.js?v=1'),
+          import('./procurement.js?v=1')
+        ]);
+        if (opened !== current || opened !== session || !snapshot()?.admin) return;
+        const bytes = await crypto.subtle.decrypt({
+          name:'AES-GCM', iv:from64(sealed.iv),
+          additionalData:encoder.encode('shunyi-procurement:v1:' + opened.id),
+        }, opened.key, from64(sealed.data));
+        if (opened !== current || opened !== session || !snapshot()?.admin) return;
+        next = view(JSON.parse(decoder.decode(bytes)),item);
+      } catch {
+        if (opened !== current || opened !== session || !snapshot()?.admin) return;
+        next = document.createElement('p');
+        next.setAttribute('role','status');
+        next.textContent = '未能載入採購資料，請重新整理頁面。';
+      }
+      panel = next;
+      if (item) document.getElementById('purchase').after(panel);
+      else dashboard.before(panel);
+      if (location.hash === '#procurement') panel.scrollIntoView({block:'start'});
+    }
+    window.addEventListener('shunyi:memberchange',syncProcurement);
+    ready.then(syncProcurement);
+  }
+
   window.shunyiMember = Object.freeze({
     ready, supported, labels, activityLimit, snapshot,
     count:() => read(),

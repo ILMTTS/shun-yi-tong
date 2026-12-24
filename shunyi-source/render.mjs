@@ -173,6 +173,7 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <link rel="preload" href="/assets/fonts/ming.woff2?v=530" as="font" type="font/woff2" crossorigin>
  <link rel="stylesheet" href="/assets/css/site.css?v=536-email-font">
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=16">':''}
+ ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=1">':''}
  <script src="/assets/scripts/load.js?v=14"></script>
  <script src="/assets/scripts/english.js?v=534" defer></script>
  <script src="/assets/scripts/translations.js?v=534" defer></script>
@@ -182,7 +183,7 @@ function page(path,title,active,inner,{description=siteDescription,film=false,ki
  <script src="/assets/scripts/language.js?v=529" defer></script>
  <script src="/assets/scripts/fx.js?v=513" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
- <script src="/assets/scripts/members.js?v=16" defer></script>
+ <script src="/assets/scripts/members.js?v=17-procurement" defer></script>
  <script src="/assets/scripts/site.js?v=532-style" defer></script>
  <script src="/assets/scripts/cart.js?v=2" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=16" defer></script>':''}
