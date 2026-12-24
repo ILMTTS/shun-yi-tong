@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
-const {products,christmasIds}=JSON.parse(read('shunyi-source/catalog.json'));
+const {products,categories,christmasIds}=JSON.parse(read('shunyi-source/catalog.json'));
 const selected=new Set(christmasIds);
 const index=new Map(JSON.parse(read('docs/assets/search-index.json')).map(row=>[row.id,row]));
 const window={};
@@ -32,11 +32,13 @@ test('Christmas collection includes the fixed 30% sample and matches search and 
   assert.match(salePage,/首單免運費/);
 });
 
-test('home and product banners are compact, with the same deadline as the collections',()=>{
-  for(const page of ['index.html','products/fc-1346/index.html','collection/index.html','christmas/index.html']){
-    const compact=page==='index.html'||page.startsWith('products/');
+test('only the Christmas landing page uses the full banner',()=>{
+  const collections=['collection/index.html',...categories.map(c=>'collection/'+c.id+'/index.html')];
+  for(const page of ['index.html','products/fc-1346/index.html',...collections,'christmas/index.html']){
+    const compact=page!=='christmas/index.html';
     const banner=read('docs/'+page).match(/<a class="christmas-banner"[\s\S]*?<\/a>/)?.[0];
     assert.ok(banner,page);
+    assert.match(banner,compact?/href="[^"]*\/christmas\/"/:/href="#catalog"/,page);
     assert.equal(banner.includes('data-compact'),compact,page);
     assert.equal(banner.includes('christmas-lettering.svg'),!compact,page);
     assert.match(banner,/優惠期至 <time datetime="01-05">1月5日<\/time> 止/,page);

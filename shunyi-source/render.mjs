@@ -87,9 +87,9 @@ const christmasBanner=(path,compact)=>`<a class="christmas-banner" href="${path=
  <span class="offer-message"><span class="offer-title">聖誕禮遇</span>${offerText}${compact?'':offerPeriod}</span>
  <span class="offer-action">${compact?offerPeriod:''}<span class="offer-cta"><span>選購優惠</span>${arr}</span></span>
 </a>`;
-function header(active,path,compact){
+function header(active,path){
  return `<a class="skip" href="#main">跳至主要內容</a>
- ${christmasIds.size && (active==='/'||active==='/collection/') ? christmasBanner(path,compact) : ''}
+ ${christmasIds.size && (active==='/'||active==='/collection/') ? christmasBanner(path,path!==salePath) : ''}
  <header class="mast"><div class="topline shell">
  <button type="button" class="tools menu-open interactive" data-open="menu" aria-label="開啟選單" aria-haspopup="dialog">${I('menu')}</button>
  ${logo(active)}
@@ -221,7 +221,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
 <body class="${home?'home':'inner'} ${kind}" id="top" data-page="${path==='404.html'?'':path}" data-phone="${txt(B.whatsapp)}" data-site-path="${prefix}" data-profile="${showcase?'pages':'template'}">
-${header(active,path,home||kind==='product-page')}
+${header(active,path)}
 <nav class="contact-shortcut" aria-label="快捷聯絡"><a class="contact-link" href="${whatsapp}" aria-label="用 WhatsApp 聯絡${brand}">${I('contact')}</a></nav>
 <main id="main" tabindex="-1">${inner}</main>
 ${footer()}
