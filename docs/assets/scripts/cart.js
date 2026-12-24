@@ -127,12 +127,13 @@
     const restored = options.find(option => option.value === requested);
     if (restored) restored.checked = true;
     if (options.length) {
-      const price = document.querySelector('.ask-line [data-money]');
+      const productPrices = document.querySelectorAll('.ask-line [data-money], #cart-add [data-money]');
       const titles = [...byId('variant-title').children];
       const updateSelection = () => {
         const option = selected();
         titles.forEach((title,i) => { title.hidden = options[i] !== option; });
-        if (price.dataset.money !== option.dataset.price) {
+        for (const price of productPrices) {
+          if (price.dataset.money === option.dataset.price) continue;
           price.dataset.money = option.dataset.price;
           fx.render(price);
         }
@@ -151,11 +152,21 @@
       try {
         await member.ready;
         if (!member.supported) { feedback.textContent = '請在支援本機會員的瀏覽器開啟此網站。'; return; }
-        if (!member.snapshot()) { showPurchaseGate(); return; }
+        if (!member.snapshot()) {
+          showPurchaseGate();
+          if (getComputedStyle(add.parentElement).position === 'fixed') {
+            byId('purchase-gate').scrollIntoView({block:'center',behavior:'instant'});
+            byId('purchase-register').focus({preventScroll:true});
+          }
+          return;
+        }
         await member.changeCart(id,variant,1);
         notify('已加入購物車');
       } catch (err) { feedback.textContent = err.code ? err.message : '未能更新購物車，請再試一次。'; }
-      finally { busy = false; }
+      finally {
+        busy = false;
+        if (feedback.textContent) feedback.scrollIntoView({block:'center',behavior:'instant'});
+      }
     });
   }
 

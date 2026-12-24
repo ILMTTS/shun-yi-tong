@@ -500,12 +500,17 @@
     });
   }
 
-  function swipe(root,onSwipe) {
+  function swipe(root,onSwipe,consumeHorizontal=false) {
     let initial;
     root.addEventListener('touchstart',event=>{
       initial=event.touches.length===1?[event.touches[0].clientX,event.touches[0].clientY]:null;
     },{passive:true});
     root.addEventListener('touchcancel',()=>{initial=null},{passive:true});
+    if(consumeHorizontal) root.addEventListener('touchmove',event=>{
+      if(!initial || !event.cancelable || event.touches.length!==1)return;
+      const dx=Math.abs(event.touches[0].clientX-initial[0]),dy=Math.abs(event.touches[0].clientY-initial[1]);
+      if(dx>10 && dx>dy*1.45)event.preventDefault();
+    },{passive:false});
     root.addEventListener('touchend',event=>{
       if(!initial)return;
       const dx=event.changedTouches[0].clientX-initial[0], dy=event.changedTouches[0].clientY-initial[1];
@@ -639,6 +644,8 @@
   if(gallery?.querySelector('[data-photo]')) {
     const thumbs=$$('[data-photo]',gallery),main=$('.main-photo',gallery),zoom=$('#zoom'),big=$('img',zoom);
     const frame=$('.zoom-frame',zoom),openPhoto=$('.js-zoom',gallery);
+    const steps=$$('[data-photo-step]',gallery);
+    if(thumbs.length<2) steps.forEach(button=>{button.hidden=true});
     let selected=0, enlarged=false, x=0, y=0, drag=null, moved=false;
     function requestHD(img,full,retry=false){
       const button=img.parentElement;
@@ -731,6 +738,10 @@
       requestHD(main,full);
       main.alt=gallery.dataset.itemName || source(src,'alt');
       thumbs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
+      steps.forEach(button=>{
+        const edge=Number(button.dataset.photoStep)<0?selected===0:selected===thumbs.length-1;
+        button.setAttribute('aria-disabled',String(edge));
+      });
       if(zoom.open){
         requestHD(big,full);
         big.alt=main.alt;
@@ -738,6 +749,9 @@
       }
     }
     thumbs.forEach((b,i)=>b.addEventListener('click',()=>change(i,true)));
+    steps.forEach(button=>button.addEventListener('click',()=>{
+      if(button.getAttribute('aria-disabled')!=='true')change(Number(button.dataset.photoStep));
+    }));
     openPhoto.addEventListener('click',()=>{if(!recover(main)){openModal('zoom');change(0)}});
     zoom.addEventListener('keydown',e=>{
       if(enlarged && e.target===frame && e.key.startsWith('Arrow')){
@@ -747,7 +761,9 @@
       else if(e.key==='ArrowLeft')change(-1);
     });
     swipe(zoom,by=>{if(!enlarged)change(by)});
-    swipe(gallery,change);
+    swipe(gallery,by=>{
+      if(!steps[0]?.offsetWidth || thumbs[selected+by])change(by);
+    },true);
     const photo = Number(new URL(location.href).searchParams.get('photo'));
     const match=thumbs.findIndex(b=>Number(b.dataset.order)===photo);
     change(Math.max(0,match),true,false);

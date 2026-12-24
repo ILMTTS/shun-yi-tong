@@ -1,0 +1,56 @@
+.gallery-step,.product-size,#cart-add .price{display:none}
+
+@media screen and (max-width:790px),screen and (pointer:coarse) and (max-width:960px) and (max-height:500px){
+ :root{--bar-space:calc(5rem + env(safe-area-inset-bottom,0px))}
+ .product-page{--edge:clamp(14px,4vw,26px)}
+ .product-page .crumb{display:none}
+ .product-shell.shell{padding:0 0 var(--section);max-width:680px;gap:clamp(17px,5.5vw,28px);grid-template-columns:minmax(0,1fr)}
+ .gallery{--photo-height:min(100vw,48vh,600px)}
+ @supports (height:1svh){.gallery{--photo-height:min(100vw,48svh,600px)}}
+ @media (orientation:landscape){.gallery{--photo-height:min(60vh,360px)}}
+ .gallery .large-image,.gallery>.product-artwork.ready{height:var(--photo-height);touch-action:pan-y pinch-zoom}
+ .gallery .main-photo,.gallery>.product-artwork.ready img{height:100%;width:100%;object-fit:contain}
+ /* The studio covers have a broad plain margin. Keep all other photos uncropped. */
+ .gallery .main-photo[data-full*="__001.webp"],.gallery>.product-artwork.ready img{object-fit:cover;max-width:min(100%,calc(var(--photo-height) * 1.05));margin:auto}
+ .gallery .heart-toggle{top:4px;right:calc(var(--edge) - 6px)}
+ .large-image .zoom-icon{bottom:.65rem;right:var(--edge)}
+ .gallery-controls{display:flex;justify-content:center;align-items:center;margin-top:clamp(6px,2vw,15px);touch-action:pan-y pinch-zoom}
+ .gallery-step{flex:none;display:grid;place-items:center;width:44px;height:48px;background:none;border:none;padding:0;color:var(--ink)}
+ .gallery-step .ico{width:23px;height:23px;stroke-width:2}
+ .gallery-step[aria-disabled=true]{opacity:.27;cursor:default}
+ .thumbs{gap:clamp(6px,2.2vw,13px);margin:0;padding:0;min-width:0;scrollbar-width:none}
+ .thumbs button{width:clamp(48px,15.8vw,80px);padding:0;border:1px solid #d5d0c8}
+ .thumbs button[aria-pressed=true]{border:2px solid var(--ink);padding:2px}
+ .thumbs button:focus-visible{outline-offset:-4px}
+ .thumbs:has(button:nth-child(3):last-child){gap:clamp(10px,3.6vw,18px)}
+ .thumbs:has(button:nth-child(3):last-child) button{width:clamp(54px,17.5vw,86px)}
+
+ .product-summary{padding:0 var(--edge);display:flex;flex-direction:column}
+ .product-summary h1,.product-size,.ask-line>.price{border:2px solid var(--ink);border-block-width:0;padding-inline:.55rem;text-align:center}
+ .product-summary h1{order:-5;margin:0;border-top-width:2px;padding-top:.48rem;font-size:clamp(1.04rem,4.65vw,1.4rem);letter-spacing:.055em;font-weight:650;text-wrap:balance}
+ .product-size{order:-4;display:block;font:500 .84rem/1.45 var(--sans);color:var(--text)}
+ .ask-line{display:contents}
+ .ask-line>.price{order:-3;justify-content:center;border-bottom-width:2px;padding-bottom:.5rem;font-size:1rem;line-height:1.42;font-weight:500;letter-spacing:.015em;color:var(--text)}
+ .js .product-summary .product-purchase.interactive{order:-2;justify-items:stretch;margin:0;gap:0}
+ .variant-options{width:100%;margin-top:1rem;text-align:center}
+ .variant-options legend{margin-inline:auto}
+ .variant-choices{justify-content:center;column-gap:clamp(.4rem,3vw,1rem)}
+ .variant-choices:has(>:nth-child(5)){column-gap:clamp(.4rem,2vw,1rem)}
+ .product-summary .kicker{margin-top:2.5rem}
+ .product-summary .product-en{margin-top:.34rem}
+ .ask-line>a{align-self:start;min-height:44px}
+ .product-summary .giving-note{padding-block:.3rem}
+ .product-summary #purchase-gate{margin-top:1rem}
+ #purchase-gate .btn{padding-inline:1rem}
+ .js .product-page .contact-shortcut{display:none}
+ .purchase-bar{position:fixed;z-index:22;inset:auto 0 0;background:var(--canvas);padding:.55rem max(2vw,env(safe-area-inset-right)) calc(.55rem + env(safe-area-inset-bottom,0px)) max(2vw,env(safe-area-inset-left))}
+ #cart-add{width:100%;min-height:3.25rem;gap:.85rem;padding:.65rem .8rem;font:600 1rem/1.35 var(--sans);letter-spacing:.06em;white-space:normal}
+ #cart-add .ico{display:none}
+ #cart-add .price{display:block;font:500 1rem/1.35 var(--sans);color:inherit;letter-spacing:0}
+ #cart-add .purchase-label{display:flex;align-items:center;gap:.85rem}
+ #cart-add .purchase-label::before{content:"";height:1px;width:1.2rem;flex:none;background:currentColor}
+ .product-page .toast{bottom:var(--bar-space)}
+ .js .product-page .foot{padding-bottom:calc(var(--bar-space) + 1rem)}
+ html.js{scroll-padding-bottom:var(--bar-space)}
+ html:not(:lang(zh-Hant)) #cart-add,html:not(:lang(zh-Hant)) #cart-add .price{font-size:.88rem;gap:.6rem}
+}

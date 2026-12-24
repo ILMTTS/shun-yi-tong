@@ -187,7 +187,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=548" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=563-three">
+ <link rel="stylesheet" href="/assets/css/site.css?v=563-three">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=1">':''}
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
@@ -200,8 +200,8 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/fx.js?v=541" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=17-procurement" defer></script>
- <script src="/assets/scripts/site.js?v=560-options" defer></script>
- <script src="/assets/scripts/cart.js?v=560-options" defer></script>
+ <script src="/assets/scripts/site.js?v=${kind==='product-page'?'564-mobile':'560-options'}" defer></script>
+ <script src="/assets/scripts/cart.js?v=${kind==='product-page'?'564-mobile':'560-options'}" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=16" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
@@ -281,7 +281,7 @@ function purchase(p){
  const fallback=multiple?`<noscript>${map(p.variants,v=>`<p>${txt(v.title)} · ${priceText(p,v.price)}</p>`)}</noscript>`:'';
  return `<div class="product-purchase interactive" id="purchase" data-product="${p.id}"${multiple?'':` data-variant="${txt(p.variants[0].title)}"`}>
  ${multiple?variantOptions(p):''}
- <button type="button" class="btn btn-solid" id="cart-add">${I('cart')}<span>加入購物車</span></button>
+ <div class="purchase-bar"><button type="button" class="btn btn-solid" id="cart-add">${I('cart')}${priceText(p)}<span class="purchase-label">加入購物車</span></button></div>
  <div aria-live="polite">${memberGate('purchase')}<p id="cart-product-status"></p></div></div>${fallback}`;
 }
 function card(p,priority=false){
@@ -415,10 +415,12 @@ function productPage(p){
  const appearances=E.filter(e=>e.products.includes(p.id));
  const itemBody=`<section class="product-shell shell"><div class="gallery" data-product-gallery="${txt(p.code)}" data-item-name="${txt(p.name)}">
  ${artwork(p,true,true)}<template><button class="large-image js-zoom" type="button" aria-label="放大${txt(p.name)}圖片" aria-haspopup="dialog"><img class="main-photo" alt="${txt(p.name)}"><span class="zoom-icon interactive">${I('zoom')}</span></button>
- <div class="thumbs interactive" role="group" aria-label="產品相片"></div></template>
+ <div class="gallery-controls" role="group" aria-label="產品相片"><button type="button" class="gallery-step" data-photo-step="-1" aria-label="上一張圖片">${I('previous')}</button>
+ <div class="thumbs interactive"></div><button type="button" class="gallery-step" data-photo-step="1" aria-label="下一張圖片">${I('next')}</button></div></template>
  ${quickSave(p)}
  </div>
  <div class="product-summary">${tag(c.english+'  /  '+p.code)}<h1>${txt(p.name)}</h1>
+ ${p.variants.length===1&&p.size&&!p.name.includes(p.size)?`<p class="product-size">${txt(p.size)}</p>`:''}
  <p class="product-en" lang="en">${txt(p.english)}</p>
  <div class="ask-line">${priceText(p,p.low,p.variants.length>1)}<a href="/guide/#${txt(c.guide)}">${I('guide')}${txt(c.guideText)}</a></div>
  ${givingNote}
