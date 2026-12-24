@@ -18,6 +18,22 @@
     words[code]['配搭圖僅供參考，實物色澤和比例或有不同。'] = note;
     words[code]['在產品頁按「加入收藏」，即可在這裡查看。'] = hint;
   }
+  const photoNotes = {
+    en: 'Some images are composites. Actual colours, arrangement and proportions may vary.',
+    'zh-CN': '部分图片为合成示意，实物的色泽、排列及比例可能有所不同。',
+    fil: 'Pinagsama ang ilang larawan bilang halimbawa. Maaaring mag-iba ang tunay na kulay, ayos at proporsyon ng produkto.',
+    id: 'Beberapa gambar merupakan ilustrasi gabungan. Warna, susunan, dan proporsi produk asli dapat berbeda.',
+    hi: 'कुछ तस्वीरें अलग-अलग चित्रों को मिलाकर बनाई गई हैं। असली उत्पाद के रंग, क्रम और अनुपात अलग हो सकते हैं।',
+    th: 'บางภาพเป็นภาพตัดต่อเพื่อประกอบการอธิบาย สี การจัดเรียง และสัดส่วนของสินค้าจริงอาจแตกต่างกัน',
+    ja: '一部の画像は合成イメージです。実物とは色合い、並び方、比率が異なる場合があります。',
+    ko: '일부 이미지는 합성한 예시입니다. 실제 제품의 색상, 배열 및 비율은 다를 수 있습니다.',
+    ms: 'Sesetengah gambar ialah imej gabungan untuk ilustrasi. Warna, susunan dan perkadaran produk sebenar mungkin berbeza.',
+    fr: 'Certaines images sont des photomontages. Les couleurs, la disposition et les proportions réelles peuvent varier.',
+    de: 'Einige Bilder sind Fotomontagen. Farben, Anordnung und Proportionen können beim tatsächlichen Produkt abweichen.'
+  };
+  for (const [code, note] of Object.entries(photoNotes)) {
+    words[code]['部分圖片為合成示意，實物的色澤、排列及比例或有不同。'] = note;
+  }
   const contactIntro = {
     en: 'Contact Shun Yuen Kok by email or WhatsApp.',
     'zh-CN': '欢迎通过电子邮件或 WhatsApp 联系顺愿阁。',
