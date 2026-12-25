@@ -76,7 +76,12 @@
     owner = nextOwner;
     saved = next;
     const memberLink = $('[data-member-link]');
-    $('.member-indicator',memberLink).hidden=!owner;
+    const prefix = $('#member-prefix',memberLink);
+    prefix.textContent = owner ? Array.from(owner).slice(0,3).join('') : '';
+    prefix.hidden = !owner;
+    memberLink.classList.toggle('signed-in', Boolean(owner));
+    if (owner) memberLink.setAttribute('aria-describedby',prefix.id);
+    else memberLink.removeAttribute('aria-describedby');
     memberLink.setAttribute('aria-label',owner?'會員中心，已登入':'會員中心');
     updateSaved();
     if(changed && bag.open) renderBag();

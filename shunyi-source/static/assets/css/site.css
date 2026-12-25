@@ -969,8 +969,10 @@ html:lang(zh) :is(.service-with-hint small,.ritual-summary){word-break:keep-all;
 }
 /* Account status and mobile menu */
 .member-link[aria-current]{color:var(--honey)}
-.member-indicator{position:absolute;right:5px;top:6px;width:8px;height:8px;border-radius:50%;background:#28624c;box-shadow:0 0 0 1.5px var(--canvas)}
-.home .mast:not(.is-raised) .member-indicator{background:#f4d39b;box-shadow:0 0 0 1.5px var(--deep)}
+.mast .member-link.signed-in{padding-inline:0}
+.member-link.signed-in .ico{display:none}
+.member-prefix{display:grid;place-items:center;min-width:2.3em;padding:0 .25em;height:2.1em;border-radius:99px;background:var(--pine);color:var(--paper);font:600 clamp(10px,2.8vw,12px)/1 var(--sans);letter-spacing:0;white-space:pre}
+.home .mast:not(.is-raised) .member-prefix{background:var(--champagne);color:var(--deep)}
 @media(max-width:360px){
  .mast .wordmark .emblem{width:31px}
  .mast .wordmark{gap:.25rem}
