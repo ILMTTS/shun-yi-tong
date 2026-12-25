@@ -61,11 +61,13 @@ test('only the selected specification is shown and customer-facing controls omit
     const legend=html.match(/id="variant-title"[^>]*>(.+?)<\/strong>/)[1];
     assert.doesNotMatch(legend,/\b[A-Z]{2}-[A-Z0-9]+\b/,row.id);
     assert.equal((legend.match(/ hidden/g)||[]).length,distinct.size-1,row.id);
+    const wrist=html.includes('<legend><span>手圍</span>');
     let lastSize=0,lastWidth=0;
     for(const [,label] of labels){
       assert.equal(label.replace(/<[^>]+>/g,'').trim(),'',row.id);
       assert.doesNotMatch(label,/aria-label="[^"]*\b[A-Z]{2}-[A-Z0-9]+/,row.id);
-      const [,src,width]=label.match(/<img src="\/shun-yi-tong\/([^"]+)" width="(\d+)"/);
+      const [,src,width,height]=label.match(/<img src="\/shun-yi-tong\/([^"]+)" width="(\d+)" height="(\d+)"/);
+      assert.equal(width,height,row.id);
       assert.ok(existsSync(new URL('../docs/'+src,import.meta.url)),src);
       const value=label.match(/value="([^"]+)"/)[1];
       const v=row.variants.find(v=>v.sku===value)||row.variants[Number(value)];
@@ -73,7 +75,7 @@ test('only the selected specification is shown and customer-facing controls omit
       if(v.sku)assert.equal(src,'assets/beads/'+v.sku+'.webp');
       const size=Number(v.title.match(/\d+(?:\.\d+)?/)?.[0]||0);
       assert.ok(size>=lastSize && Number(width)>=lastWidth,row.id);
-      if(lastWidth&&size===lastSize)assert.equal(Number(width),lastWidth,row.id);
+      if(lastWidth&&(wrist||size===lastSize))assert.equal(Number(width),lastWidth,row.id);
       lastSize=size;lastWidth=Number(width);
     }
   }

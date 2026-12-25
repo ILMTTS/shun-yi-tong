@@ -374,7 +374,7 @@ function variantOptions(p,option,variants){
  const labels=map(choices,({v,name})=>`<span${bead?' translate="no"':''}${v===option?'':' hidden'}>${name}</span>`);
  return `<fieldset class="variant-options"><legend><span>${heading}</span><strong id="variant-title" aria-hidden="true">${labels}</strong></legend>
  <div class="sku-choices">${map(choices,({v,index,measure,size})=>{
-   const diameter=range&&(bead||wrist)?Math.round(13+10*(measure-low)/range):18;
+   const diameter=bead&&range?Math.round(13+10*(measure-low)/range):18;
    const path='/assets/beads/'+(v.sku||p.id)+'.webp';
    const tone=colours.get(v.title)||(size?.[3]==='紅虎眼'?'burgundy':'jade');
    const src=bead&&has(path)?path:'/assets/icons/bead-'+tone+'.svg';
