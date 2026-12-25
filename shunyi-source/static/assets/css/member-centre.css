@@ -1,0 +1,57 @@
+/* This stylesheet is loaded only in the member centre. */
+.member-page main{min-height:calc(75vh - var(--mast));padding:clamp(1.6rem,4vw,3.5rem) 0 4rem}
+.member-page main>.member-heading-title{font:550 clamp(1.55rem,3vw,2rem)/1.45 var(--serif);letter-spacing:.06em;text-align:center;margin-bottom:1.65rem}
+.member-page .member-access,.member-page .member-dashboard{padding:0 1.4rem}
+.member-page .member-access{max-width:27rem}
+.member-page .member-form-panel{padding:0;background:none}
+.member-page .member-modes,.member-tabs{display:flex;align-items:stretch;gap:1.7rem;border-bottom:1px solid var(--border)}
+.member-page .member-modes{margin:0 0 1.4rem}
+.member-page .member-modes button,.member-tabs button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:.65rem 0;min-height:44px;font:400 .95rem/1.45 var(--sans);letter-spacing:0;color:#65645e}
+.member-page .member-modes button[aria-pressed=true],.member-tabs button[aria-selected=true]{color:var(--pine);font-weight:600;border-color:currentColor}
+.member-page .member-modes button::after{display:none}
+#member-access .member-field label{font:500 .9rem/1.5 var(--sans);letter-spacing:0}
+#member-access .member-field input,.member-page .supply-panel .supply-search,#member-filter{background:#fffdfb;border:1px solid var(--border);border-radius:5px;min-height:44px}
+#member-access .member-field small{font-size:.8rem}
+.member-page #member-submit{width:100%;border-radius:5px;font:500 .98rem/1.45 var(--sans);letter-spacing:.03em}
+.member-page .member-dashboard{max-width:62rem}
+.member-dashboard:not(:has(#member-tools:not([hidden]))){max-width:38rem}
+.member-page .member-overview{background:none;padding:0;color:var(--ink);overflow:visible;gap:.55rem;flex-wrap:wrap}
+.member-page .member-overview::before,.member-overview .motif,.member-overview-actions .ico,.member-timeline .micro{display:none}
+.member-page .member-title p{color:var(--text);font:400 .84rem/1.5 var(--sans);letter-spacing:0;margin-bottom:.18rem}
+.member-page #member-display-name{font:550 1.12rem/1.5 var(--sans);letter-spacing:0}
+.member-page .member-overview-actions{gap:1.45rem;max-width:100%}
+.member-page .member-overview-actions .btn{flex:none;background:none;border:none;color:var(--pine);min-width:0;min-height:44px;padding:0;font:500 .92rem/1.5 var(--sans);letter-spacing:0;gap:.4rem}
+.member-page .member-overview .btn:hover{text-decoration:underline;text-underline-offset:.3em}
+.member-page .member-overview .btn:focus-visible{outline-color:var(--pine)}
+.member-page #member-saved-total{color:var(--text);font-size:.86rem}
+.member-page #member-signout{color:var(--text)}
+.member-tabs{margin-top:1.4rem}
+.member-page .supply-panel{margin:1.25rem 0 0;background:none;padding:0}
+.member-page .supply-head h2,.member-page .member-timeline-head h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.member-page .supply-panel .supply-search{flex:1 1 12rem;max-width:24rem;order:-1;margin:0 auto 0 0}
+.member-page .supply-panel .supply-count{font:400 .85rem/1.4 var(--sans);color:var(--text)}
+.member-page .supply-panel .supply-results{margin-top:.65rem}
+.member-page .supply-row>summary{padding:.85rem 0;gap:.18rem .85rem}
+.member-page .supply-row>summary strong{font-weight:500}
+.member-page .supply-code{font-weight:400;color:var(--text)}
+.member-page .member-settings,.member-page .member-timeline,.member-page .member-recent{padding:0;background:none}
+.member-page .member-recent{margin-top:1rem}
+.member-page .member-columns{gap:2.5rem}
+.member-page .member-activity-filter{max-width:100%}
+.member-page .member-settings h2{font-size:1.1rem;letter-spacing:0}
+.member-page .member-settings-note,.member-page .member-count{font-size:.83rem}
+.member-page .member-empty{padding:1.5rem 0}
+@media(max-width:850px){
+ .member-page .member-columns{gap:1.2rem}
+ .member-page .member-settings{border-bottom:1px solid var(--border);padding-bottom:.9rem}
+}
+@media(max-width:700px){
+ .member-page .member-overview{gap:.3rem}
+ .member-page .member-overview-actions{justify-content:space-between}
+ .member-tabs{margin-top:.7rem}
+ .member-page .supply-panel .supply-search{max-width:none}
+ .member-page .supply-row>summary strong{grid-row:1}
+ .member-page .supply-row>summary small{grid-row:3}
+ .member-page .supply-row>summary .supply-code{grid-row:2}
+ .member-page #member-display-name{font-size:1rem}
+}

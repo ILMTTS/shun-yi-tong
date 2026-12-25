@@ -11,6 +11,32 @@
   const accountForm = window.shunyiMemberForm('member', signedIn, setDashboardBusy);
   const {changeMode, controlBusy} = accountForm;
   const admin = byId('member-admin');
+  const tools = byId('member-tools');
+  const tabs = [...tools.querySelectorAll('[role="tab"]')];
+  function selectTab(active) {
+    for (const tab of tabs) {
+      const selected = tab === active;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      byId(tab.getAttribute('aria-controls')).hidden = !selected;
+    }
+  }
+  for (const tab of tabs) {
+    tab.addEventListener('click',()=>selectTab(tab));
+    tab.addEventListener('keydown',event=>{
+      if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key==='Home' ? tabs[0] : event.key==='End' ? tabs[1] : tabs.find(item=>item!==tab);
+      selectTab(next);
+      next.focus();
+    });
+  }
+  window.addEventListener('hashchange',()=>{
+    if (location.hash==='#procurement' && !tools.hidden) {
+      selectTab(tabs[0]);
+      byId('procurement')?.scrollIntoView({block:'start'});
+    }
+  });
   const signOut = byId('member-signout');
   let panelMessage, recording, options, recent, recentItems, filter, more,
     downloadEvents, exportBackup, clear, deleteMember, confirmPanel;
@@ -155,6 +181,7 @@
     dashboard.hidden = !profile;
     if (!profile?.admin && !admin.hidden) {
       if (confirmPanel.open) confirmPanel.close('cancel');
+      tools.hidden = true;
       admin.hidden = true;
       admin.replaceChildren();
       panelMessage = recording = options = recent = recentItems = filter = more =
@@ -252,6 +279,8 @@
     clear = byId('member-clear');
     deleteMember = byId('member-delete');
     confirmPanel = byId('member-confirm');
+    selectTab(tabs[0]);
+    tools.hidden = false;
     admin.hidden = false;
     window.shunyiStore.loadIndex().then(records => {
       for(const product of records)if(product.to.startsWith('/products/')){

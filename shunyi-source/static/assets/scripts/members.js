@@ -557,7 +557,11 @@
       }
       panel = next;
       if (item) document.getElementById('purchase').after(panel);
-      else dashboard.before(panel);
+      else {
+        const supply = document.getElementById('member-supply');
+        if (supply) supply.append(panel);
+        else dashboard.before(panel);
+      }
       if (location.hash === '#procurement') panel.scrollIntoView({block:'start'});
     }
     document.addEventListener('shunyi:variant',event=>{

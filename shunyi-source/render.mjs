@@ -290,7 +290,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
  <link rel="stylesheet" href="/assets/css/site.css?v=592-simple">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}
  <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">
- ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
+ ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}${path==='/members/'?'\n <link rel="stylesheet" href="/assets/css/member-centre.css?v=593">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
  <script src="/assets/scripts/english.js?v=572-wa" defer></script>
  <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
@@ -300,12 +300,12 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/language.js?v=551" defer></script>
  <script src="/assets/scripts/fx.js?v=576-price" defer></script>
  <script src="/assets/scripts/member-access.js?v=2" defer></script>
- <script src="/assets/scripts/members.js?v=19" defer></script>
+ <script src="/assets/scripts/members.js?v=${path==='/members/'?'593':'19'}" defer></script>
  <script src="/assets/scripts/product-groups.js?v=1" defer></script>
  <script src="/assets/scripts/site.js?v=590-account-menu" defer></script>
  <script src="/assets/scripts/member-form.js?v=583-cart" defer></script>
  <script src="/assets/scripts/cart.js?v=584-compact" defer></script>
- ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=583-cart" defer></script>':''}
+ ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=593" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
 <body class="${home?'home':'inner'} ${kind}" id="top" data-page="${path==='404.html'?'':path}" data-phone="${txt(B.whatsapp)}" data-site-path="${prefix}" data-profile="${showcase?'pages':'template'}">
@@ -707,9 +707,15 @@ const memberDashboard=`<section class="shell member-dashboard" id="member-dashbo
  <div class="member-title"><span class="motif">${I('user')}</span><div><p id="member-role">本機會員</p><h2 id="member-display-name" tabindex="-1"></h2></div></div>
  <div class="member-overview-actions"><button class="btn btn-border" type="button" data-open="bag">${I(savedIcon)}${savedLabel}<span id="member-saved-total"></span></button>
  <button class="btn btn-border" id="member-signout" type="button">登出</button></div></div>
- <div id="member-admin" hidden></div></section>`;
-page('/members/','會員中心','/members/',crumb([],'會員中心')+
- intro('Members','會員中心','重訪心儀選物，整理收藏清單。')+
+ <div id="member-tools" hidden>
+  <div class="member-tabs" role="tablist" aria-label="管理員後台">
+   <button type="button" role="tab" id="supply-tab" aria-selected="true" aria-controls="member-supply" translate="no">淘寶採購</button>
+   <button type="button" role="tab" id="activity-tab" aria-selected="false" aria-controls="member-activity" tabindex="-1">活動紀錄</button>
+  </div>
+  <div role="tabpanel" id="member-supply" aria-labelledby="supply-tab"></div>
+  <div role="tabpanel" id="member-activity" aria-labelledby="activity-tab" hidden><div id="member-admin" hidden></div></div>
+ </div></section>`;
+page('/members/','會員中心','/members/','<h1 class="member-heading-title">會員中心</h1>'+
  `<p class="shell member-start-status" id="member-start-status" role="status">正在開啟本機會員中心…</p>
  <noscript><p class="shell member-start-status">請啟用 JavaScript，以使用會員中心。</p></noscript>`+
  memberAccess+memberDashboard,{kind:'member-page',noindex:true,
