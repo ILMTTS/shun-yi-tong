@@ -15,6 +15,21 @@ const hkd=(amount,currency,sale)=>{
   return sale?Math.round(original*.9):original;
 };
 
+test('the membership prompt is a dismissible dialog outside the product controls',()=>{
+  const page=detail('gg-c089');
+  const prompt=page.match(/<dialog id="purchase-dialog"[\s\S]*?<\/dialog>/)?.[0];
+  assert.ok(prompt);
+  assert.match(prompt,/aria-describedby="purchase-gate-message"/);
+  assert.match(prompt,/data-close/);
+  assert.match(prompt,/id="purchase-gate" class="cart-gate">/);
+  for(const action of ['register','signin']){
+    assert.ok(prompt.includes('id="purchase-'+action+'"'));
+    assert.ok(prompt.includes('/members/?mode='+action));
+  }
+  assert.doesNotMatch(page.replace(prompt,''),/id="purchase-gate"/);
+  assert.match(page,/id="cart-gate" class="cart-gate" hidden/);
+});
+
 test('product pages keep the gallery heart and only show codes for ambiguous size buttons',()=>{
   for(const row of index){
     const html=detail(row.id);

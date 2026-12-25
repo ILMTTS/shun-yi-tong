@@ -4,13 +4,13 @@
   const dialog = byId('cart');
   if (!dialog) return;
   const member = window.shunyiMember, fx = window.ShopFX;
-  const {loadIndex,sitePath,notify} = window.shunyiStore;
+  const {loadIndex,sitePath,notify,openModal} = window.shunyiStore;
   const gate = byId('cart-gate'), list = byId('cart-items'), badge = byId('cart-count');
   const summary = byId('cart-summary'), status = byId('cart-status'), form = byId('cart-checkout');
   const contact = byId('cart-contact'), error = byId('cart-error');
   const emailCheck = document.createElement('input');
   emailCheck.type = 'email';
-  const purchase = byId('purchase'), add = byId('cart-add');
+  const purchase = byId('purchase'), add = byId('cart-add'), purchaseDialog = byId('purchase-dialog');
   const options = [...(purchase?.querySelectorAll('input[name="variant"]') || [])];
   const selected = () => options.find(option => option.checked);
   const itemTemplate = byId('cart-row-template');
@@ -36,7 +36,7 @@
       url.searchParams.set('variant',variant);
       link.href = url.href;
     }
-    byId('purchase-gate').hidden = false;
+    openModal(purchaseDialog.id);
   }
 
   function clearContact() {
@@ -81,7 +81,11 @@
 
   function render() {
     const profile = member.snapshot();
-    if (purchase && profile) byId('purchase-gate').hidden = true;
+    if (purchaseDialog) {
+      if (profile && purchaseDialog.open) purchaseDialog.close();
+      if (profile) add.removeAttribute('aria-haspopup');
+      else add.setAttribute('aria-haspopup','dialog');
+    }
     if (account !== profile?.name) { account = profile?.name; clearContact(); }
     const rows = profile?.cart || [];
     const count = rows.reduce((sum,row) => sum+row.quantity,0);
@@ -175,7 +179,6 @@
           updateContact();
           document.dispatchEvent(new CustomEvent('shunyi:variant',{detail:{sku,code}}));
         }
-        if (!byId('purchase-gate').hidden) showPurchaseGate();
       };
       purchase.querySelector('.variant-options').addEventListener('change',()=>{
         const sku=selected()?.dataset.sku;
@@ -202,10 +205,6 @@
         if (!member.supported) { feedback.textContent = '請在支援本機會員的瀏覽器開啟此網站。'; return; }
         if (!member.snapshot()) {
           showPurchaseGate();
-          if (getComputedStyle(add.parentElement).position === 'fixed') {
-            byId('purchase-gate').scrollIntoView({block:'center',behavior:'instant'});
-            byId('purchase-register').focus({preventScroll:true});
-          }
           return;
         }
         await member.changeCart(id,variant,1);

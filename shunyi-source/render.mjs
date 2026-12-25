@@ -162,7 +162,7 @@ const sideContact=()=>`<div class="contact-card">
  </div>`;
 const closeBtn=(label='關閉')=>`<button type="button" class="tools close" data-close aria-label="${label}">${I('close')}</button>`;
 const drawer=(id,title,content,cls='')=>`<dialog id="${id}" class="drawer ${cls}" aria-labelledby="${id}-title"><div class="dialog-body"><div class="dialog-title"><h2 id="${id}-title"${id==='menu'?' tabindex="-1" autofocus':''}>${id==='menu'?lotus:''}${title}</h2>${id==='menu'?languageSwitch:''}${closeBtn()}</div>${content}</div></dialog>`;
-const memberGate=prefix=>`<div id="${prefix}-gate" class="cart-gate" hidden><p id="${prefix}-gate-message">請先註冊或登入會員，再加入購物車。</p><div><a id="${prefix}-register" class="btn btn-solid" href="/members/?mode=register">建立會員</a><a id="${prefix}-signin" class="btn btn-border" href="/members/?mode=signin">登入</a></div></div>`;
+const memberGate=prefix=>`<div id="${prefix}-gate" class="cart-gate"${prefix==='cart'?' hidden':''}><p id="${prefix}-gate-message">請先註冊或登入會員，再加入購物車。</p><div><a id="${prefix}-register" class="btn btn-solid" href="/members/?mode=register">建立會員</a><a id="${prefix}-signin" class="btn btn-border" href="/members/?mode=signin">登入</a></div></div>`;
 const givingNote=`<p class="giving-note">*10% 撥作派飯、捐米及流浪動物糧<button type="button" class="interactive" data-open="partners" aria-controls="partners" aria-haspopup="dialog">（按此查看合作機構）</button></p>`;
 const cartDrawer=()=>drawer('cart','購物車',`<div class="cart-content">
  ${memberGate('cart')}
@@ -250,7 +250,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=575-slim">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=10-sizes">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=580-gate">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=11-gate">':''}
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
@@ -264,8 +264,8 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=18-variants" defer></script>
  <script src="/assets/scripts/product-groups.js?v=1" defer></script>
- <script src="/assets/scripts/site.js?v=579-sizes" defer></script>
- <script src="/assets/scripts/cart.js?v=578-variants" defer></script>
+ <script src="/assets/scripts/site.js?v=580-gate" defer></script>
+ <script src="/assets/scripts/cart.js?v=580-gate" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=17-variants" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
@@ -359,7 +359,7 @@ function purchase(p,option){
  return `<div class="product-purchase interactive" id="purchase" data-product="${p.id}"${multiple?'':` data-variant="${txt(p.variants[0].title)}"`}>
  ${p.members?skuOptions(p,option):multiple?variantOptions(p,option):''}
  <div class="purchase-bar"><button type="button" class="btn btn-solid" id="cart-add">${I('cart')}${priceText(p,option.price,false,'button',option.sale)}<span class="purchase-label">加入購物車</span></button></div>
- <div aria-live="polite">${memberGate('purchase')}<p id="cart-product-status"></p></div></div>${fallback}`;
+ <p id="cart-product-status" role="status"></p></div>${fallback}`;
 }
 function card(p,priority=false,saleOnly=false){
  const c=get(C,p.category),opts=catalogueOptions(p,saleOnly),choice=preferred(p,opts);
@@ -533,6 +533,12 @@ function productPage(p,alias){
  <a href="${faithPath}" class="product-blessing">${constellation}<span><strong>${faithName}的庇佑與力量</strong><span>${txt(p.blessing||c.blessing)}</span></span>${I('next')}</a>
  ${appearances.length?`<div class="paired-with"><h2>這款的配搭範例</h2>${map(appearances,e=>textLink(exampleUrl(e),e.name))}</div>`:''}
  </div></section>
+ <dialog id="purchase-dialog" aria-labelledby="purchase-title" aria-describedby="purchase-gate-message">
+  <div class="dialog-body">
+   <div class="dialog-title"><h2 id="purchase-title">加入購物車</h2>${closeBtn()}</div>
+   ${memberGate('purchase')}
+  </div>
+ </dialog>
  <dialog class="lightbox" id="zoom" aria-label="${txt(p.name)}大圖"><div class="zoom-inner">
  <button type="button" class="zoom-frame" aria-pressed="false" aria-label="放大${txt(p.name)}圖片"><img draggable="false" alt="${txt(p.name)}"></button>
  <div class="zoom-controls" role="group" aria-label="產品相片">${photoStep(-1,'zoom-step')}${closeBtn('關閉大圖')}${photoStep(1,'zoom-step')}</div>
