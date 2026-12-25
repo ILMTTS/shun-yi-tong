@@ -152,9 +152,9 @@ function header(active,path){
   <a href="/members/" class="tools member-link" data-member-link aria-label="會員中心"${active==='/members/'?' aria-current="page"':''}>${I('user')}</a>
   <button type="button" class="tools member-link signed-in" id="account-toggle" aria-label="會員中心，已登入" aria-describedby="member-prefix" aria-controls="account-options" aria-expanded="false" hidden><bdi class="member-prefix" id="member-prefix" translate="no"></bdi></button>
   <div class="account-options" id="account-options" hidden>
-   <button type="button" data-account="switch">${I('switchAccount')}切換帳戶</button>
-   <a href="/members/"${active==='/members/'?' aria-current="page"':''}>${I('user')}會員中心</a>
-   <button type="button" data-account="logout">${I('signOut')}登出</button>
+   <button type="button" data-account="switch">切換帳戶</button>
+   <a href="/members/"${active==='/members/'?' aria-current="page"':''}>會員中心</a>
+   <button type="button" data-account="logout">登出</button>
   </div>
  </div></div>
  </div></header>
@@ -288,7 +288,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=591-account">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=592-simple">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}
  <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
