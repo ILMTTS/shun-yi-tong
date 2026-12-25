@@ -291,8 +291,8 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/store-photos.js?v=582-beads" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>
  <script src="/assets/scripts/fx.js?v=576-price" defer></script>
- <script src="/assets/scripts/member-access.js?v=1" defer></script>
- <script src="/assets/scripts/members.js?v=18-variants" defer></script>
+ <script src="/assets/scripts/member-access.js?v=2" defer></script>
+ <script src="/assets/scripts/members.js?v=19" defer></script>
  <script src="/assets/scripts/product-groups.js?v=1" defer></script>
  <script src="/assets/scripts/site.js?v=581-menu" defer></script>
  <script src="/assets/scripts/member-form.js?v=583-cart" defer></script>

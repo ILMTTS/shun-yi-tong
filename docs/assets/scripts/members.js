@@ -539,7 +539,7 @@
       let next;
       try {
         const [{default:sealed},{view}] = await Promise.all([
-          import('./procurement-data.js?v=1'),
+          import('./procurement-data.js?v=2'),
           import('./procurement.js?v=1')
         ]);
         if (run !== request || opened !== session || !snapshot()?.admin) return;
