@@ -154,7 +154,17 @@
 
   if (add) {
     const requested = new URL(location.href).searchParams.get('variant');
-    const restored = options.find(option => option.value === requested);
+    // Honour saved links to another item of the same size without adding a second bead.
+    const restored = requested && options.find(option => {
+      if(option.value===requested)return true;
+      if(!option.dataset.alternates)return false;
+      const match=JSON.parse(option.dataset.alternates).find(v=>v.sku===requested);
+      if(!match)return false;
+      Object.assign(option.dataset,match);
+      option.value=match.sku;
+      option.nextElementSibling.src=sitePath('/assets/beads/'+match.sku+'.webp');
+      return true;
+    });
     if (restored) restored.checked = true;
     if (options.length) {
       const productPrices = document.querySelectorAll('.ask-line [data-money], #cart-add [data-money]');
@@ -164,10 +174,7 @@
       function updateContact(){
         if(!contactLink)return;
         const option=selected();
-        const position=options.indexOf(option);
-        const spec=titles[position].textContent.trim();
-        const duplicate=titles.some((t,i)=>i!==position && t.textContent.trim()===spec);
-        const selection=spec+(duplicate?'，左起第 '+(position+1)+' 顆':'');
+        const selection=titles[options.indexOf(option)].textContent.trim();
         const name=document.querySelector('.gallery').dataset.itemName;
         const url=new URL(contactLink.href);
         url.searchParams.set('text','你好，想查詢「'+name+'」（'+selection+'）的規格、實物相及供應，謝謝。');
@@ -257,10 +264,7 @@
       return reject('請輸入有效的聯絡電話。');
     }
     const lines = currentRows.map(row => {
-      const variants=row.product.variants;
-      const duplicate=row.option.sku&&variants.some(v=>v!==row.option&&v.title===row.option.title);
-      const position=duplicate?'（左起第 '+(variants.indexOf(row.option)+1)+' 顆）':'';
-      return row.product.title+(row.option.title?' / '+row.option.title:'')+position+
+      return row.product.title+(row.option.title?' / '+row.option.title:'')+
       ' × '+row.quantity+((row.option.sale??row.product.sale)?'（聖誕禮遇）':'')+' HKD '+linePrice(row);
     });
     const message = ['你好，我想確認這張訂單。',...lines,'商品小計（參考） HKD '+subtotal(),

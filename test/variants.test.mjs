@@ -55,10 +55,12 @@ test('only the selected specification is shown and customer-facing controls omit
     assert.doesNotMatch(new URL(contact).searchParams.get('text'),/\b[A-Z]{2}-[A-Z0-9]+\b/,row.id);
     if(row.variants.length<2)continue;
     const labels=[...html.matchAll(/<label class="variant-choice sku-choice">([\s\S]*?)<\/label>/g)];
-    assert.equal(labels.length,row.variants.length,row.id);
+    const distinct=new Set(row.variants.map(v=>v.title));
+    assert.equal(labels.length,distinct.size,row.id);
+    assert.equal(new Set(labels.map(([,label])=>label.match(/aria-label="([^"]+)"/)[1])).size,labels.length,row.id);
     const legend=html.match(/id="variant-title"[^>]*>(.+?)<\/strong>/)[1];
     assert.doesNotMatch(legend,/\b[A-Z]{2}-[A-Z0-9]+\b/,row.id);
-    assert.equal((legend.match(/ hidden/g)||[]).length,row.variants.length-1,row.id);
+    assert.equal((legend.match(/ hidden/g)||[]).length,distinct.size-1,row.id);
     let lastSize=0,lastWidth=0;
     for(const [,label] of labels){
       assert.equal(label.replace(/<[^>]+>/g,'').trim(),'',row.id);
@@ -87,9 +89,15 @@ test('each original SKU and option survives grouping, with its own photo, price 
     assert.equal(price(html),first.price,row.id);
     assert.doesNotMatch(html,/cart-select|variant-list|data-upper=/,row.id);
     if(first.sku){
-      assert.equal(inputs.length,row.variants.length,row.id);
+      const sizes=[...new Set(row.variants.map(v=>v.title))];
+      assert.equal(inputs.length,sizes.length,row.id);
+      for(const [i,title] of sizes.entries()){
+        const best=sorted.find(v=>v.title===title);
+        assert.ok(inputs[i].includes('value="'+best.sku+'"'),best.sku);
+        assert.equal(inputs[i].includes(' checked'),best===first,best.sku);
+      }
       assert.match(html,new RegExp('data-product-gallery="'+first.code+'"'));
-      for(const [i,v] of row.variants.entries()){
+      for(const v of row.variants){
         const p=raw.get(v.sku);
         covered.push(v.sku);
         assert.equal(row.currency,p.currency,v.sku);
@@ -97,8 +105,13 @@ test('each original SKU and option survives grouping, with its own photo, price 
         assert.equal(v.code,p.code,v.sku);
         assert.equal(v.sale,catalog.christmasIds.includes(v.sku),v.sku);
         assert.ok(existsSync(new URL('../docs/assets/hd/'+v.sku+'__001.webp',import.meta.url)),v.sku);
-        assert.match(inputs[i],new RegExp('value="'+v.sku+'"[^>]*data-price="'+v.price+'"'));
-        assert.equal(inputs[i].includes(' checked'),v===first,v.sku);
+        const input=inputs[sizes.indexOf(v.title)];
+        if(input.includes('value="'+v.sku+'"')){
+          assert.ok(input.includes('data-price="'+v.price+'"'));
+        }else{
+          const others=JSON.parse(input.match(/data-alternates="([^"]+)"/)[1].replaceAll('&quot;','"'));
+          assert.deepEqual(others.find(item=>item.sku===v.sku),{sku:v.sku,price:v.price,code:v.code,size:p.size,sale:Number(v.sale)});
+        }
         if(v.sku!==row.id){
           const alias=detail(v.sku);
           assert.match(alias,/<meta name="robots" content="noindex">/);

@@ -281,7 +281,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=581-menu">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=582-beads">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=581-menu">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}
  <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
@@ -297,7 +297,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/product-groups.js?v=1" defer></script>
  <script src="/assets/scripts/site.js?v=581-menu" defer></script>
  <script src="/assets/scripts/member-form.js?v=583-cart" defer></script>
- <script src="/assets/scripts/cart.js?v=583-cart" defer></script>
+ <script src="/assets/scripts/cart.js?v=584-compact" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=583-cart" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
@@ -344,14 +344,20 @@ function priceText(p,amount=p.low,live=false,placement='detail',sale=onSale(p),s
 const colours=new Map([['大紅','red'],['暗紅','burgundy'],['黑','black']]);
 const wristSize=/^(?:手圍)?(\d+(?:\.\d+)?)(?:cm)?-(\d+(?:\.\d+)?)cm(?:[\s/-]+(.+))?$/i;
 const beadSize=title=>parseFloat(title.replace(/^≈ /,'').replace(',','.'));
-function variantOptions(p,option){
+// A size has one visible bead. A direct product link still selects its exact item.
+function sizeChoices(p,option){
+ if(!p.members)return p.variants;
+ return [...Map.groupBy(p.variants,v=>v.title).values()].map(group=>
+   group.includes(option)?option:preferred(p,group));
+}
+function variantOptions(p,option,variants){
  const sku=Boolean(p.members);
  const wrist=p.variants.every(v=>wristSize.test(v.title));
  const colour=p.variants.every(v=>colours.has(v.title));
  const bead=sku||p.variants.every(v=>/^\d+(?:\.\d+)?\s*mm$/i.test(v.title));
  const heading=bead?'珠徑':wrist?'手圍':colour?'顏色':'選擇規格';
  // Keep the catalogue index for cart links even if display order changes.
- const choices=p.variants.map((v,index)=>{
+ const choices=variants.map((v,index)=>{
    const size=wrist&&v.title.match(wristSize);
    const measure=bead?beadSize(v.title):size?Number(size[1]):index;
    const name=size?`<span translate="no">${size[1]}–${size[2]} cm</span>${size[3]?` <span>${txt(size[3])}</span>`:''}`:txt(v.title);
@@ -360,25 +366,28 @@ function variantOptions(p,option){
  const low=choices[0].measure,range=choices.at(-1).measure-low;
  const labels=map(choices,({v,name})=>`<span${bead?' translate="no"':''}${v===option?'':' hidden'}>${name}</span>`);
  return `<fieldset class="variant-options"><legend><span>${heading}</span><strong id="variant-title" aria-hidden="true">${labels}</strong></legend>
- <div class="sku-choices">${map(choices,({v,index,measure,size},i)=>{
-   const diameter=range&&(bead||wrist)?Math.round(20+16*(measure-low)/range):28;
+ <div class="sku-choices">${map(choices,({v,index,measure,size})=>{
+   const diameter=range&&(bead||wrist)?Math.round(13+10*(measure-low)/range):18;
    const path='/assets/beads/'+(v.sku||p.id)+'.webp';
    const tone=colours.get(v.title)||(size?.[3]==='紅虎眼'?'burgundy':'jade');
    const src=bead&&has(path)?path:'/assets/icons/bead-'+tone+'.svg';
    const attrs=sku?` data-sku="${v.sku}" data-code="${txt(v.code)}" data-sale="${Number(v.sale)}" data-size="${txt(sourceById.get(v.sku).size)}"`:'';
-   const same=choices.filter(c=>c.v.title===v.title);
-   const position=same.length>1?` · ${same.indexOf(choices[i])+1}/${same.length}`:'';
+   const other=sku?p.variants.filter(item=>item!==v&&item.title===v.title).map(item=>({
+     sku:item.sku,code:item.code,price:item.price,sale:Number(item.sale),size:sourceById.get(item.sku).size
+   })):[];
+   const alternates=other.length?` data-alternates="${txt(JSON.stringify(other))}"`:'';
    return `<label class="variant-choice sku-choice">
-    <input type="radio" name="variant" value="${v.sku||index}" aria-label="${txt(v.title)}${position}"${attrs} data-variant="${sku?'':txt(v.title)}" data-price="${v.price}" autocomplete="off"${v===option?' checked':''}>
+    <input type="radio" name="variant" value="${v.sku||index}" aria-label="${txt(v.title)}"${attrs}${alternates} data-variant="${sku?'':txt(v.title)}" data-price="${v.price}" autocomplete="off"${v===option?' checked':''}>
     <img src="${src}" width="${diameter}" height="${diameter}" alt="">
    </label>`;
  })}</div></fieldset>`;
 }
 function purchase(p,option){
  const multiple=p.variants.length>1;
- const fallback=multiple?`<noscript>${map(p.variants,v=>`<p>${v.sku?`<a href="${productUrl(sourceById.get(v.sku))}">${txt(v.title)}</a>`:txt(v.title)} · ${priceText(p,v.price,false,'detail',v.sale)}</p>`)}</noscript>`:'';
+ const variants=sizeChoices(p,option);
+ const fallback=multiple?`<noscript>${map(variants,v=>`<p>${v.sku?`<a href="${productUrl(sourceById.get(v.sku))}">${txt(v.title)}</a>`:txt(v.title)} · ${priceText(p,v.price,false,'detail',v.sale)}</p>`)}</noscript>`:'';
  return `<div class="product-purchase interactive" id="purchase" data-product="${p.id}"${multiple?'':` data-variant="${txt(p.variants[0].title)}"`}>
- ${multiple?variantOptions(p,option):''}
+ ${multiple?variantOptions(p,option,variants):''}
  <div class="purchase-bar"><button type="button" class="btn btn-solid" id="cart-add">${I('cart')}${priceText(p,option.price,false,'button',option.sale)}<span class="purchase-label">加入購物車</span></button></div>
  <p id="cart-product-status" role="status"></p></div>${fallback}`;
 }
