@@ -89,10 +89,10 @@ const catUrl=c=>'/collection/'+c.id+'/';
 const serviceUrl=s=>'/services/'+s.id+'/';
 const isProtection=s=>s.group==='protection';
 const mainRituals=S.filter(s=>!isProtection(s)), protectionRituals=S.filter(isProtection);
-const ritualGroup=content=>content?`<details class="ritual-group"><summary>${I('shield')}<span>驅邪服務</span><span class="disclosure-icon" aria-hidden="true"></span></summary>${content}</details>`:'';
-const groupedRituals=(list,renderList)=>{
+const ritualGroup=(content,id)=>content?`<details class="ritual-group"${id?` id="${txt(id)}"`: ''}><summary>${I('shield')}<span>驅邪服務</span><span class="disclosure-icon" aria-hidden="true"></span></summary>${content}</details>`:'';
+const groupedRituals=(list,renderList,groupId)=>{
  const main=list.filter(s=>!isProtection(s)), protection=list.filter(isProtection);
- return renderList(main)+(protection.length?ritualGroup(renderList(protection)):'');
+ return renderList(main)+(protection.length?ritualGroup(renderList(protection),groupId):'');
 };
 const ritualArt=s=>`<img class="ritual-art" src="/assets/icons/${s.id}.svg" alt="" width="480" height="290" loading="lazy">`;
 const stars=`<img class="star-map" src="/assets/icons/northern-dipper.svg" alt="" width="560" height="560">`;
@@ -187,7 +187,7 @@ const searchPrompt=`<div class="search-entry">${I('search')}<input type="search"
  <div class="suggestion"><span>常用搜尋</span>${map([F.name,'金髮晶','月光石','開光'],x=>`<button type="button" data-query="${txt(x)}">${txt(x)}</button>`)}</div>
  <div id="search-results" aria-live="polite"></div>`;
 function dialogs(active,path){
- const menuLinks=(items,url,icon)=>`<div class="menu-sub">${map(items,item=>shopLink(path,url(item),I(icon(item))+'<span>'+txt(item.name)+(isProtection(item)?'<small>'+txt(item.short)+'</small>':'')+'</span>'))}</div>`;
+ const menuLinks=(items,url,icon)=>`<div class="menu-sub">${map(items,item=>shopLink(path,url(item),I(icon(item))+'<span>'+txt(item.name)+'</span>'))}</div>`;
  const serviceIcon=s=>s.id==='consecration'?'censer':s.icon;
  const menuGroup=(href,title,items,url,icon)=>`<div class="menu-department">
   ${shopLink(path,href,title+arr)}
@@ -196,7 +196,7 @@ function dialogs(active,path){
  return `${drawer('menu','選單',`<nav class="mobile-nav" aria-label="手機選單">
  ${menuGroup('/collection/','產品系列',C,catUrl,c=>({bracelet:'bracelet',chips:'crystals',cord:'cord'})[c.id]||'bracelet')}
  ${menuGroup('/services/','祈福服務',mainRituals,serviceUrl,serviceIcon)}
- ${protectionRituals.length?ritualGroup(menuLinks(protectionRituals,serviceUrl,serviceIcon)):''}
+ ${protectionRituals.length?menuGroup('/services/#protection','驅邪服務',protectionRituals,serviceUrl,serviceIcon):''}
  ${map([[faithPath,faithName],['/examples/','配搭範例'],...secondary,['/','首頁']],([href,title])=>shopLink(active,href,title+I('next')))}</nav>
  <div class="menu-actions dark">
   ${shopLink(active,'/members/',I('user')+'<span>會員中心</span>'+arr)}
@@ -250,7 +250,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=580-gate">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=11-gate">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=581-menu">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=11-gate">':''}
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
@@ -264,7 +264,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=18-variants" defer></script>
  <script src="/assets/scripts/product-groups.js?v=1" defer></script>
- <script src="/assets/scripts/site.js?v=580-gate" defer></script>
+ <script src="/assets/scripts/site.js?v=581-menu" defer></script>
  <script src="/assets/scripts/cart.js?v=580-gate" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=17-variants" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
@@ -577,7 +577,7 @@ const servicesNav=groupedRituals(S,items=>`<div class="ritual-cards">${map(items
  <div class="ritual-img">${ritualArt(s)}</div>
  <div class="ritual-body">
  <p class="micro" lang="en">${txt(s.english)}</p><h2>${txt(s.name)}</h2>
- <p${isProtection(s)?' class="ritual-summary"':''}>${txt(s.short)}</p><span class="service-more">了解服務${arr}</span></div></a></article>`)}</div>`);
+ <p${isProtection(s)?' class="ritual-summary"':''}>${txt(s.short)}</p><span class="service-more">了解服務${arr}</span></div></a></article>`)}</div>`,'protection');
 const serviceMenu=(active)=>`<nav class="ritual-tabs" aria-label="祈福服務分類">${groupedRituals(S,items=>map(items,s=>shopLink(active,serviceUrl(s),txt(s.name))))}</nav>`;
 const serviceIntro=`<section class="ritual-heading">
  <div class="shell">${tag('Rituals & Blessings')}<h1>祈福服務</h1>

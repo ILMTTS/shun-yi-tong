@@ -612,8 +612,7 @@ dialog::backdrop{background:#100c09a5;backdrop-filter:blur(5px)}
 .menu-sub{display:grid;grid-template-columns:minmax(0,1fr)}
 .menu-sub a{justify-content:flex-start;min-height:clamp(44px,5.25dvh,54px);font-size:.985rem;color:#3c4840;font-weight:490}
 .menu-sub .ico{width:1.32rem;height:1.32rem;color:#926a37;stroke-width:1.35}
-.menu-sub a small{display:block;margin-top:.12rem;margin-inline-start:-.46em;font-size:.81rem;font-weight:460;letter-spacing:.015em;line-height:1.55;color:var(--text);text-wrap:pretty}
-html:lang(zh) :is(.menu-sub a small,.service-with-hint small,.ritual-summary){word-break:keep-all;overflow-wrap:anywhere}
+html:lang(zh) :is(.service-with-hint small,.ritual-summary){word-break:keep-all;overflow-wrap:anywhere}
 .menu-sub a::after{content:"";width:.4rem;height:.4rem;flex:none;border:solid #aa9067;border-width:1px 1px 0 0;transform:rotate(45deg);margin:0 .32rem 0 auto}
 .menu-sub a[aria-current]{font-weight:650}
 .menu-sub a[aria-current]::after{background:var(--honey);border:0}
@@ -1031,10 +1030,6 @@ html:not(:lang(zh)) .giving-note button{margin-inline-start:.28em;max-width:calc
 .ritual-group>summary .disclosure-icon::after{transform:rotate(90deg)}
 .ritual-group[open]>summary .disclosure-icon::after{display:none}
 .ritual-group>summary:is(:hover,:focus-visible){color:var(--honey)}
-.mobile-nav>.ritual-group{padding-block:.18rem}
-.mobile-nav>.ritual-group>summary{min-height:clamp(48px,5.9dvh,56px);font-size:1.14rem;letter-spacing:.105em;gap:.9rem}
-.mobile-nav>.ritual-group .menu-sub{margin-bottom:.32rem;padding-left:.6rem;border-left:1px solid #d8c8aa}
-.mobile-nav>.ritual-group .menu-sub a{gap:.55rem;padding-block:.53rem}
 .dark .ritual-group>summary,.foot .ritual-group>summary{color:inherit}
 .dark .ritual-group>summary :is(.ico,.disclosure-icon),.foot .ritual-group>summary :is(.ico,.disclosure-icon){color:#e4c695}
 .dark .ritual-group>summary:is(:hover,:focus-visible),.foot .ritual-group>summary:is(:hover,:focus-visible){color:#f2cf91;outline-color:#e4c695}

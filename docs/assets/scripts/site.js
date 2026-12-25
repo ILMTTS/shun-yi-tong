@@ -131,11 +131,7 @@
     d.showModal();
     document.body.classList.add('is-modal');
     document.dispatchEvent(new Event('shunyi:dialogchange'));
-    if(id==='menu'){
-      const group=$('.ritual-group',d);
-      if(group)group.open=false;
-      track('menu',title);
-    }
+    if(id==='menu')track('menu',title);
     if(id==='search') {track('search','');form.focus({preventScroll:true});renderSearch()}
     if(id==='bag') {
       track('collection',groupIds().size+' 款', '/members/');
@@ -964,6 +960,7 @@
     }
     if(a.closest('.tabs'))track('series',originalText(a),a.dataset.categoryPath||'/collection/');
     if(a.hash && a.pathname===location.pathname && a.search===location.search){
+      if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)a.closest('#menu[open]')?.close();
       if(a.hash==='#catalog'||a.hash==='#rituals')track('visit',a.hash==='#catalog'?'產品系列':'祈福服務',route+a.hash);
       const question=document.getElementById(a.hash.slice(1));
       if(question?.matches('.faq-list details'))track('faq',originalText($('summary',question)),route+a.hash);
