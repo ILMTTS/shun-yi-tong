@@ -1525,6 +1525,11 @@ html:not(:lang(zh)) .choice-name{letter-spacing:0;hyphens:auto}
 .faith-series{display:grid;place-items:center;aspect-ratio:2;background:#eeeadf;color:var(--honey)}
 .faith-series .ico{width:32%;height:62%;stroke-width:1}
 .home-picks{margin-top:clamp(1.2rem,2.3vw,2.2rem)}
+.home-picks .mobile-picks{display:none}
+@media(max-width:690px){
+ .home-picks .piece-grid:not(.mobile-picks){display:none}
+ .home-picks .mobile-picks{display:grid}
+}
 .home-picks .catalogue-more{text-align:center}
 .piece-text,.piece-text h3 a,.price,.product-summary{min-width:0;overflow-wrap:anywhere}
 .price{white-space:normal;letter-spacing:.01em}

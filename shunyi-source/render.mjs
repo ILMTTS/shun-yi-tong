@@ -288,10 +288,10 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=592-simple">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=594">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=${home?'595-picks':'592-simple'}">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=594">':''}
  <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}${path==='/members/'?'\n <link rel="stylesheet" href="/assets/css/member-centre.css?v=593">':''}
- <script src="/assets/scripts/load.js?v=15"></script>
+ <script src="/assets/scripts/load.js?v=15"></script>${home?'\n <script src="/assets/scripts/home-picks.js?v=595" defer></script>':''}
  <script src="/assets/scripts/english.js?v=572-wa" defer></script>
  <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
  <script src="/assets/scripts/store-words.js?v=590-account-menu" defer></script>
@@ -445,6 +445,7 @@ const christmasPicks=allPieces.filter(hasSale);
 const categoryPicks=C.map(c=>christmasPicks.find(p=>p.category===c.id)||allPieces.find(p=>p.category===c.id)).filter(Boolean);
 const productsPerRow=3;
 const homePicks=[...new Set([...categoryPicks,...allPieces])].sort(byCover).slice(0,productsPerRow);
+const mobilePicks=allPieces.filter(p=>hasCover(displaySource(p,preferred(p))));
 const seriesFilter=`<select id="catalog-series" aria-label="分類"><option value="">所有分類</option>${map(C,c=>`<option value="${c.id}">${txt(c.name)}</option>`)}</select>`;
 function catalogueResults(list,overview,saleOnly=false){
  return `<div id="series-results" class="catalog-results">
@@ -464,6 +465,9 @@ const categoryTiles=`<section class="shell collection-block section" id="catalog
  <div class="section-head"><h2>產品系列</h2>${textLink('/collection/','查看全部商品')}</div>
  ${wishLinks}
  <div class="home-picks"><div class="piece-grid">${map(homePicks,p=>card(p))}</div>
+ <div class="piece-grid mobile-picks"></div>
+ <noscript><div class="piece-grid mobile-picks">${map(mobilePicks.slice(0,4),p=>card(p))}</div></noscript>
+ <template id="mobile-pool">${map(mobilePicks,p=>card(p))}</template>
  <p class="catalogue-more">${button('/collection/','查看全部商品','btn-plain')}</p></div>
  </section>`;
 const homeServices=`<section class="home-service dark" id="rituals" aria-label="祈福服務"><div class="home-service-image">${photo('incense','木桌上的銅香爐升起一縷輕煙','(max-width: 740px) 100vw, 49vw')}</div>
