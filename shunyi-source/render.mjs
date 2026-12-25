@@ -130,14 +130,14 @@ const languageSwitch='<button type="button" class="tools language-switch interac
 const snowflake=`<svg class="snowflake" aria-hidden="true" viewBox="0 0 32 32" width="28" height="28" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1.45">${map([0,60,120,180,240,300],angle=>`<path transform="rotate(${angle} 16 16)" d="M16 1v15m-4-12 4 4 4-4m-7.5 7 3.5 1.8 3.5-1.8"/>`)}</svg>`;
 const offerText='<span class="offer-copy"><strong>精選商品 9 折</strong><i aria-hidden="true"></i><span>首單免運費</span></span>';
 const offerPeriod='<span class="offer-period">優惠期至 <time datetime="01-05">1月5日</time> 止</span>';
-const christmasBanner=(path,compact)=>`<a class="christmas-banner" href="${path===salePath?'#catalog':salePath}"${compact?' data-compact':''}>
- ${compact?'':'<img class="christmas-script" src="/assets/icons/christmas-lettering.svg" alt="" width="220" height="97">'}
- <span class="offer-message"><span class="offer-title">聖誕禮遇</span>${offerText}${compact?'':offerPeriod}</span>
- <span class="offer-action">${compact?offerPeriod:''}<span class="offer-cta"><span>選購優惠</span>${arr}</span></span>
+const christmasBanner=path=>`<a class="christmas-banner" href="${path===salePath?'#catalog':salePath}" data-compact>
+
+ <span class="offer-message"><span class="offer-title">聖誕禮遇</span>${offerText}</span>
+ <span class="offer-action">${offerPeriod}<span class="offer-cta"><span>選購優惠</span>${arr}</span></span>
 </a>`;
 function header(active,path){
  return `<a class="skip" href="#main">跳至主要內容</a>
- ${christmasIds.size && (active==='/'||active==='/collection/') ? christmasBanner(path,path!==salePath) : ''}
+ ${christmasIds.size && (active==='/'||active==='/collection/') ? christmasBanner(path) : ''}
  <header class="mast"><div class="topline shell">
  <button type="button" class="tools menu-open interactive" data-open="menu" aria-label="開啟選單" aria-haspopup="dialog">${I('menu')}</button>
  ${logo(active)}

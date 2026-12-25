@@ -35,20 +35,20 @@ test('Christmas collection groups cards while keeping discounts on the original 
   }
   assert.doesNotMatch(collection,/sale-pennant/);
   assert.doesNotMatch(salePage,/sale-pennant/);
-  assert.match(salePage,/christmas-lettering\.svg/);
+  assert.doesNotMatch(salePage,/christmas-lettering\.svg/);
   assert.match(read('docs/index.html'),/class="christmas-banner" href="[^"]*\/christmas\/"/);
   assert.match(salePage,/首單免運費/);
 });
 
-test('only the Christmas landing page uses the full banner',()=>{
+test('all Christmas banners use the compact layout and link to the correct destination',()=>{
   const collections=['collection/index.html',...categories.map(c=>'collection/'+c.id+'/index.html')];
   for(const page of ['index.html','products/fc-1346/index.html',...collections,'christmas/index.html']){
-    const compact=page!=='christmas/index.html';
+    const landing=page==='christmas/index.html';
     const banner=read('docs/'+page).match(/<a class="christmas-banner"[\s\S]*?<\/a>/)?.[0];
     assert.ok(banner,page);
-    assert.match(banner,compact?/href="[^"]*\/christmas\/"/:/href="#catalog"/,page);
-    assert.equal(banner.includes('data-compact'),compact,page);
-    assert.equal(banner.includes('christmas-lettering.svg'),!compact,page);
+    assert.match(banner,landing?/href="#catalog"/:/href="[^"]*\/christmas\/"/,page);
+    assert.match(banner,/ data-compact>/,page);
+    assert.doesNotMatch(banner,/christmas-lettering\.svg/,page);
     assert.match(banner,/優惠期至 <time datetime="01-05">1月5日<\/time> 止/,page);
     assert.match(banner,/精選商品 9 折[\s\S]*首單免運費/,page);
   }
