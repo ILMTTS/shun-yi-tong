@@ -192,7 +192,7 @@ const memberDialog=`<dialog id="cart-member" aria-label="會員操作">
  <div class="dialog-body">${memberFields('cart-member')}
  </div></dialog>`;
 const memberGate=prefix=>`<div id="${prefix}-gate" class="cart-gate"${prefix==='cart'?' hidden':''}><p id="${prefix}-gate-message">請先註冊或登入會員，再加入購物車。</p><div><button type="button" id="${prefix}-register" class="btn btn-solid" data-cart-mode="register" aria-haspopup="dialog" aria-controls="cart-member">建立會員</button><button type="button" id="${prefix}-signin" class="btn btn-border" data-cart-mode="signin" aria-haspopup="dialog" aria-controls="cart-member">登入</button></div></div>`;
-const givingNote=`<p class="giving-note">*10% 撥作派飯、捐米及流浪動物糧<button type="button" class="interactive" data-open="partners" aria-controls="partners" aria-haspopup="dialog">（按此查看合作機構）</button></p>`;
+const givingNote=`<p class="giving-note">*10% 撥作派飯、捐米及流浪動物糧<button type="button" class="interactive" data-open="partners" aria-controls="partners" aria-haspopup="dialog" aria-label="合作機構" title="合作機構">${I('info')}</button></p>`;
 const cartDrawer=()=>drawer('cart','購物車',`<div class="cart-content">
  ${memberGate('cart')}
  <p id="cart-status" role="status"></p><ul id="cart-items" class="cart-items"></ul>
@@ -280,7 +280,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=581-menu">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=586-info">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}
  <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
