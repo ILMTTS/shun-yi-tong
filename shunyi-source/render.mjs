@@ -211,8 +211,8 @@ const cartDrawer=()=>drawer('cart','購物車',`<div class="cart-content">
  <label for="cart-contact">電郵或電話（必填）</label><input id="cart-contact" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" required aria-describedby="cart-error">
  <p id="cart-error" class="cart-error" role="alert"></p><button type="submit" class="btn btn-solid">${I('contact')}<span>前往 WhatsApp 確認訂單</span></button>
  <p class="cart-note">聯絡資料會連同購物車清單交由 WhatsApp 轉交店方。店方確認供應、總額及付款方式後才安排付款。</p></form></div>
- <template id="cart-row-template"><li class="cart-row"><div class="cart-item-info"><a></a><small class="cart-variant"></small></div><strong class="cart-row-price" translate="no"></strong>
- <div class="cart-quantity"><button type="button" class="tools" data-cart-step="-1" aria-label="減少數量">${I('minus')}</button><span class="cart-units"></span><button type="button" class="tools" data-cart-step="1" aria-label="增加數量">${I('plus')}</button></div>
+ <template id="cart-row-template"><li class="cart-row"><img class="cart-photo" alt="" width="72" height="72" hidden><div class="cart-item-info"><a></a><small class="cart-variant"></small></div>
+ <div class="cart-actions"><div class="cart-quantity"><button type="button" class="tools" data-cart-step="-1" aria-label="減少數量">${I('minus')}</button><span class="cart-units"></span><button type="button" class="tools" data-cart-step="1" aria-label="增加數量">${I('plus')}</button></div><strong class="cart-row-price" translate="no"></strong></div>
  <button type="button" class="tools cart-remove" data-cart-step="0" aria-label="移除商品">${I('remove')}</button></li></template></div>`);
 const budgetFilter=id=>`<label class="budget"><span>HKD</span><select id="${id}" aria-label="HKD"><option value="">全部</option><option value="0:299">0 – 299</option><option value="300:599">300 – 599</option><option value="600:999">600 – 999</option><option value="1000:1999">1,000 – 1,999</option><option value="2000:">2,000 +</option></select></label>`;
 const searchPrompt=`<div class="search-entry">${I('search')}<input type="search" id="keyword" enterkeyhint="search" maxlength="60" placeholder="搜尋水晶、編繩或服務" autocomplete="off" aria-label="輸入搜尋字詞"></div>
@@ -288,13 +288,13 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=${home?'595-picks':'592-simple'}">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=594">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=596-cart">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=594">':''}
  <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}${path==='/members/'?'\n <link rel="stylesheet" href="/assets/css/member-centre.css?v=593">':''}
  <script src="/assets/scripts/load.js?v=15"></script>${home?'\n <script src="/assets/scripts/home-picks.js?v=595" defer></script>':''}
  <script src="/assets/scripts/english.js?v=572-wa" defer></script>
  <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
- <script src="/assets/scripts/store-words.js?v=590-account-menu" defer></script>
+ <script src="/assets/scripts/store-words.js?v=596-cart" defer></script>
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=582-beads" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>
@@ -304,7 +304,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/product-groups.js?v=1" defer></script>
  <script src="/assets/scripts/site.js?v=590-account-menu" defer></script>
  <script src="/assets/scripts/member-form.js?v=583-cart" defer></script>
- <script src="/assets/scripts/cart.js?v=584-compact" defer></script>
+ <script src="/assets/scripts/cart.js?v=596-cart" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=593" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>

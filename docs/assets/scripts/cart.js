@@ -72,14 +72,49 @@
     byId('cart-amount').textContent = fx.format(subtotal());
   }
 
+  // Keep cart storage keys unchanged. Only format the selected option for display.
+  function describe({product,option}) {
+    const title=product?.title || '此規格已下架';
+    if(!option)return {title,parts:product?['此規格已下架']:[]};
+    // A single-size product has an empty option and may use its code as the short description.
+    const fixed=product.short?.toLowerCase()===product.id?'':product.short;
+    const value=option.title || fixed || '';
+    const name=product.listingTitle || title;
+    const wrist=value.match(/^(?:手圍)?([\d.]+)(?:cm)?-([\d.]+)cm(?:[\s/-]+(.+))?$/i);
+    if(wrist)return {title:name,parts:['手圍',wrist[1]+'–'+wrist[2]+' cm',wrist[3]].filter(Boolean)};
+    const bead=value.match(/^(?:珠子\s*)?((?:≈ )?[\d.]+\+?)\s*mm(?:\s*直徑)?$/i);
+    if(bead){
+      // Keep non-size qualifiers, e.g. 爆藍光, that distinguish similar pieces.
+      const display=title.replace(/\s*[（(]([^()（）]*?)\s*[\d.]+\s*mm[）)]$/i,(_,detail)=>detail?'（'+detail+'）':'');
+      return {title:display===title?name:display,parts:['珠徑',bead[1]+' mm']};
+    }
+    if(['大紅','暗紅','黑'].includes(value))return {title:name,parts:['顏色',value]};
+    if(value)return {title:name,parts:['規格',value]};
+    return {title,parts:['單一規格']};
+  }
+
   function line(row) {
     const li = itemTemplate.content.firstElementChild.cloneNode(true);
     li.dataset.line = key(row);
     const name = li.querySelector('a'), option = li.querySelector('.cart-variant');
-    name.textContent = row.product?.title || '此規格已下架';
-    if (row.product) name.href = sitePath(row.product.to+(row.option?.sku?'?variant='+row.option.sku:''));
-    option.textContent = row.option ? row.option.title : '此規格已下架';
-    option.hidden = !option.textContent;
+    const {title,parts}=describe(row);
+    name.textContent=title;
+    if(row.product){
+      const {product,option}=row;
+      name.dataset.fullTitle=product.fullTitle||product.title;
+      const selection=option?.sku || (product.variants.length>1 && option?.title);
+      name.href=sitePath(product.to+(selection?'?variant='+encodeURIComponent(selection):''));
+      const photo=li.querySelector('.cart-photo');
+      photo.src=window.shopCover?.(option?.sku||product.photo)||sitePath(product.img);
+      photo.hidden=false;
+    }
+    for(const part of parts){
+      const text=document.createElement('span');
+      text.textContent=part;
+      if(option.childNodes.length)option.append(' ');
+      option.append(text);
+    }
+    option.hidden=!parts.length;
     if (row.option && (row.option.sale??row.product.sale)) {
       const label=document.createElement('span');
       label.className='sale-badge';
@@ -156,7 +191,7 @@
     const requested = new URL(location.href).searchParams.get('variant');
     // Honour saved links to another item of the same size without adding a second bead.
     const restored = requested && options.find(option => {
-      if(option.value===requested)return true;
+      if(option.dataset.sku===requested || option.dataset.variant===requested)return true;
       if(!option.dataset.alternates)return false;
       const match=JSON.parse(option.dataset.alternates).find(v=>v.sku===requested);
       if(!match)return false;
@@ -201,10 +236,11 @@
         }
       };
       purchase.querySelector('.variant-options').addEventListener('change',()=>{
-        const sku=selected()?.dataset.sku;
-        if(sku){
+        const choice=selected();
+        const variant=choice?.dataset.sku||choice?.dataset.variant;
+        if(variant){
           const url=new URL(location.href);
-          url.searchParams.set('variant',sku);
+          url.searchParams.set('variant',variant);
           url.searchParams.delete('photo');
           try { history.replaceState(history.state,'',url); } catch {}
         }
@@ -264,7 +300,8 @@
       return reject('請輸入有效的聯絡電話。');
     }
     const lines = currentRows.map(row => {
-      return row.product.title+(row.option.title?' / '+row.option.title:'')+
+      const {title,parts}=describe(row);
+      return title+' / '+parts.join(' ')+
       ' × '+row.quantity+((row.option.sale??row.product.sale)?'（聖誕禮遇）':'')+' HKD '+linePrice(row);
     });
     const message = ['你好，我想確認這張訂單。',...lines,'商品小計（參考） HKD '+subtotal(),

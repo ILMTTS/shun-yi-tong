@@ -135,5 +135,10 @@
     ms:'Tukar akaun', fr:'Changer de compte', de:'Konto wechseln'
   };
   for (const code of Object.keys(switchAccount)) words[code]['切換帳戶'] = switchAccount[code];
+  const oneOption = {
+    en:'One option', 'zh-CN':'单一规格', fil:'Iisang opsyon', id:'Satu pilihan', hi:'एक विकल्प',
+    th:'ตัวเลือกเดียว', ja:'1種類のみ', ko:'단일 옵션', ms:'Satu pilihan', fr:'Option unique', de:'Eine Variante'
+  };
+  for (const code of Object.keys(oneOption)) words[code]['單一規格'] = oneOption[code];
   window.storeWords = words;
 })();
