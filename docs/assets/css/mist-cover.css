@@ -1,0 +1,36 @@
+.home .hero{background:#ada395}
+.home .hero::before,.home .hero-sign i,.home .hero-title .seal{display:none}
+.home .hero-art{inset:0;height:100%}
+.home .hero-art img{object-position:50% 38%}
+.home .hero-slide::after{background:linear-gradient(180deg,rgba(24,26,21,.64),rgba(30,29,24,.52) 31%,rgba(36,31,24,.45) 39%,transparent 53%)}
+.home .hero-shell{position:absolute;inset:0 0 auto;height:42%;padding:var(--mast) 1rem 0;display:grid;place-items:center}
+.home .hero .hero-copy{display:flex;align-items:center;flex-direction:column;padding:0;width:100%;max-width:100%;height:auto;text-align:center}
+.home .hero-sign{justify-content:center;margin:0 0 clamp(8px,1vw,18px);color:#ffe6b6}
+.home .hero-title{display:flex;align-items:center;justify-content:center;font-size:clamp(2rem,3.8vw,4.1rem);letter-spacing:.115em;line-height:1.24;margin:0;color:#fffaf0}
+.home .hero-title span{padding-left:.115em}
+.home .hero-title span+span{margin:0}
+.home .hero-title span:first-child::after{content:"";display:inline-block;width:.105em;height:.105em;transform:rotate(45deg);vertical-align:middle;background:#ead0a0;margin:0 .22em .14em}
+.home .hero-desc{margin:clamp(8px,1vw,16px) 0 0;font-size:clamp(.87rem,1.1vw,1.12rem);letter-spacing:.1em;color:#fffaf1;text-shadow:0 1px 5px #261d1566}
+html:not(:lang(zh)) .home .hero-title{font-size:clamp(1.6rem,3vw,3.3rem);letter-spacing:0;flex-direction:row;flex-wrap:wrap;gap:0 .38em;line-height:1.1}
+html:not(:lang(zh)) .home .hero-title span{white-space:normal;padding:0;max-width:100%}
+html:not(:lang(zh)) .home .hero-title span:first-child::after{display:none}
+html:not(:lang(zh)) .home .hero-desc{max-width:44rem}
+@media(max-width:760px){
+ .home .hero-title{font-size:min(8.8vw,2.9rem);letter-spacing:.05em}
+ .home .hero-title span{padding-left:.05em}
+ .home .hero-desc{font-size:clamp(.8rem,3.45vw,.95rem);letter-spacing:.06em}
+ .home .hero-shell{height:42%;padding-top:var(--mast)}
+ html:not(:lang(zh)) .home .hero-title{font-size:clamp(1.15rem,5.5vw,1.7rem)}
+ html:not(:lang(zh)) .home .hero-desc{font-size:.8rem;line-height:1.35;margin-top:6px}
+}
+@media(max-width:550px), (max-width:760px) and (orientation:portrait){
+ .home .hero{height:clamp(500px,80svh,min(166.5vw,900px))}
+ .home .hero-art img{object-position:50% 24%}
+}
+
+
+@media(min-width:551px) and (max-width:760px) and (orientation:landscape){
+ .home .hero-title{font-size:clamp(1.8rem,5vw,2.15rem)}
+ .home .hero-sign{font-size:.76rem;margin-bottom:5px}
+ .home .hero-desc{font-size:.8rem;margin-top:5px}
+}
