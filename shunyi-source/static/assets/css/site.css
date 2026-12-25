@@ -971,8 +971,11 @@ html:lang(zh) :is(.service-with-hint small,.ritual-summary){word-break:keep-all;
 .member-link[aria-current]{color:var(--honey)}
 .mast .member-link.signed-in{padding-inline:0}
 .member-link.signed-in .ico{display:none}
-.member-prefix{display:grid;place-items:center;min-width:2.3em;padding:0 .25em;height:2.1em;border-radius:99px;background:var(--pine);color:var(--paper);font:600 clamp(10px,2.8vw,12px)/1 var(--sans);letter-spacing:0;white-space:pre}
-.home .mast:not(.is-raised) .member-prefix{background:var(--champagne);color:var(--deep)}
+.member-prefix{position:relative;font:500 clamp(10px,2.95vw,12px)/1.25 var(--latin),var(--serif);letter-spacing:.035em;white-space:pre}
+.member-prefix::after{content:"";position:absolute;top:calc(100% + 3px);left:50%;width:4px;height:4px;background:var(--bronze);transform:translateX(-50%) rotate(45deg)}
+.home .mast:not(.is-raised) .member-prefix{color:#f6deb1}
+.home .mast:not(.is-raised) .member-prefix::after{background:var(--champagne)}
+@media(max-width:360px){.member-prefix{letter-spacing:0}}
 @media(max-width:360px){
  .mast .wordmark .emblem{width:31px}
  .mast .wordmark{gap:.25rem}

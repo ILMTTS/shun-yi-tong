@@ -280,7 +280,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=588-account">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=589-initials">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}
  <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
@@ -294,7 +294,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/member-access.js?v=2" defer></script>
  <script src="/assets/scripts/members.js?v=19" defer></script>
  <script src="/assets/scripts/product-groups.js?v=1" defer></script>
- <script src="/assets/scripts/site.js?v=588-account" defer></script>
+ <script src="/assets/scripts/site.js?v=589-initials" defer></script>
  <script src="/assets/scripts/member-form.js?v=583-cart" defer></script>
  <script src="/assets/scripts/cart.js?v=584-compact" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=583-cart" defer></script>':''}

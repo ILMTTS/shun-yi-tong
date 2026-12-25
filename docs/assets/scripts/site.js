@@ -77,7 +77,7 @@
     saved = next;
     const memberLink = $('[data-member-link]');
     const prefix = $('#member-prefix',memberLink);
-    prefix.textContent = owner ? Array.from(owner).slice(0,3).join('') : '';
+    prefix.textContent = owner ? Array.from(owner.toUpperCase()).slice(0,3).join('') : '';
     prefix.hidden = !owner;
     memberLink.classList.toggle('signed-in', Boolean(owner));
     if (owner) memberLink.setAttribute('aria-describedby',prefix.id);
