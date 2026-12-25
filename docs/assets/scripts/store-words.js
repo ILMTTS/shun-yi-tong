@@ -129,5 +129,11 @@
     words[code]['顏色'] = colourLabels[code];
     if (code !== 'en' && code !== 'zh-CN') words[code] = {...words.en, ...words[code]};
   }
+  const switchAccount = {
+    en:'Switch account', 'zh-CN':'切换账户', fil:'Magpalit ng account', id:'Ganti akun',
+    hi:'खाता बदलें', th:'สลับบัญชี', ja:'アカウントを切り替える', ko:'계정 전환',
+    ms:'Tukar akaun', fr:'Changer de compte', de:'Konto wechseln'
+  };
+  for (const code of Object.keys(switchAccount)) words[code]['切換帳戶'] = switchAccount[code];
   window.storeWords = words;
 })();

@@ -747,7 +747,7 @@ html:lang(zh) :is(.service-with-hint small,.ritual-summary){word-break:keep-all;
  body .mast .tools{width:var(--cart-tap)}
  body .mast [data-open=bag]{margin:0}
  body .mast [data-open=cart]{order:6}
- body .mast .member-link{order:7}
+ body .mast .account-control{order:7}
 }
 .suggestion{display:flex;align-items:center;flex-wrap:wrap;gap:.32rem .69rem;margin-block:1rem 1.45rem;color:#634f39;font:500 .81rem/1.5 var(--sans)}
 .suggestion button{padding:.35rem .62rem;background:#f1ede0;color:#654222;border:0}
@@ -968,9 +968,18 @@ html:lang(zh) :is(.service-with-hint small,.ritual-summary){word-break:keep-all;
  .text-link .arrowline{width:19px}
 }
 /* Account status and mobile menu */
+.account-control{position:relative;display:flex;align-items:center;flex:none}
+.account-options{position:absolute;right:0;top:calc(100% + 6px);z-index:1;min-width:11rem;width:max-content;max-width:calc(100vw - 2rem);max-height:calc(100dvh - var(--mast) - 1rem);overflow:auto;padding:6px;background:var(--paper);color:var(--ink);border:1px solid #d9c9ae;border-radius:12px;box-shadow:0 10px 32px #11231f26,0 2px 6px #11231f0a}
+.account-options>*{display:flex;align-items:center;gap:.8rem;text-align:start;padding:.55rem .9rem;width:100%;min-height:44px;font:550 .94rem/1.45 var(--sans);border:0;border-radius:7px;background:none;color:inherit}
+.account-options .ico{width:18px;height:18px;color:var(--honey)}
+.account-options [data-account="logout"]{color:#873e2f;position:relative;margin-top:7px}
+.account-options [data-account="logout"] .ico{color:inherit}
+.account-options [data-account="logout"]::before{content:"";position:absolute;top:-4px;left:.7rem;right:.7rem;border-top:1px solid var(--border)}
+.account-options>*:is(:hover,:focus-visible){background:#f5ede1}
+.mast .account-control .account-options>*:focus-visible{outline:2px solid var(--honey);outline-offset:-2px}
+.account-control [aria-expanded="true"] .member-prefix::after{width:10px;height:1px;transform:translateX(-50%)}
 .member-link[aria-current]{color:var(--honey)}
 .mast .member-link.signed-in{padding-inline:0}
-.member-link.signed-in .ico{display:none}
 .member-prefix{position:relative;font:500 clamp(10px,2.95vw,12px)/1.25 var(--latin),var(--serif);letter-spacing:.035em;white-space:pre}
 .member-prefix::after{content:"";position:absolute;top:calc(100% + 3px);left:50%;width:4px;height:4px;background:var(--bronze);transform:translateX(-50%) rotate(45deg)}
 .home .mast:not(.is-raised) .member-prefix{color:#f6deb1}
@@ -1388,7 +1397,7 @@ html:not(:lang(zh)) .member-overview-actions{flex-wrap:wrap}
  .mast .language-switch{order:3}
  .mast .wordmark{order:4;margin-inline:auto}
  .mast [data-open="bag"]{order:5;margin-left:calc(var(--tap) * .7);margin-right:calc(var(--tap) * .3)}
- .mast .member-link{order:6;margin-right:0}
+ .mast .account-control{order:6;margin-right:0}
  html:not(:lang(zh)) .member-modes button{font-size:.87rem}
 }
 @media(max-width:410px){

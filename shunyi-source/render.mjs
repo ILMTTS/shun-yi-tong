@@ -148,7 +148,15 @@ function header(active,path){
  <button type="button" class="tools interactive" data-open="search" aria-label="搜尋選物及服務" aria-haspopup="dialog">${I('search')}</button>
  <button type="button" class="tools interactive" data-open="bag" aria-label="${savedLabel}" aria-haspopup="dialog">${I(savedIcon)}<span class="num" data-count hidden>0</span></button>
  <button type="button" class="tools interactive" data-open="cart" aria-label="購物車" aria-haspopup="dialog">${I('cart')}<span class="num" id="cart-count" hidden>0</span></button>
- <a href="/members/" class="tools member-link" data-member-link aria-label="會員中心"${active==='/members/'?' aria-current="page"':''}>${I('user')}<bdi class="member-prefix" id="member-prefix" translate="no" hidden></bdi></a></div>
+ <div class="account-control">
+  <a href="/members/" class="tools member-link" data-member-link aria-label="會員中心"${active==='/members/'?' aria-current="page"':''}>${I('user')}</a>
+  <button type="button" class="tools member-link signed-in" id="account-toggle" aria-label="會員中心，已登入" aria-describedby="member-prefix" aria-controls="account-options" aria-expanded="false" hidden><bdi class="member-prefix" id="member-prefix" translate="no"></bdi></button>
+  <div class="account-options" id="account-options" hidden>
+   <button type="button" data-account="switch">${I('switchAccount')}切換帳戶</button>
+   <a href="/members/"${active==='/members/'?' aria-current="page"':''}>${I('user')}會員中心</a>
+   <button type="button" data-account="logout">${I('signOut')}登出</button>
+  </div>
+ </div></div>
  </div></header>
  <noscript><nav class="simple-nav">${map(navigation,([href,title])=>shopLink(active,href,title))}<a href="/contact/">聯絡我們</a></nav></noscript>`;
 }
@@ -280,13 +288,13 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=589-initials">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=590-account-menu">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}
  <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
  <script src="/assets/scripts/english.js?v=572-wa" defer></script>
  <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
- <script src="/assets/scripts/store-words.js?v=582-beads" defer></script>
+ <script src="/assets/scripts/store-words.js?v=590-account-menu" defer></script>
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=582-beads" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>
@@ -294,7 +302,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/member-access.js?v=2" defer></script>
  <script src="/assets/scripts/members.js?v=19" defer></script>
  <script src="/assets/scripts/product-groups.js?v=1" defer></script>
- <script src="/assets/scripts/site.js?v=589-initials" defer></script>
+ <script src="/assets/scripts/site.js?v=590-account-menu" defer></script>
  <script src="/assets/scripts/member-form.js?v=583-cart" defer></script>
  <script src="/assets/scripts/cart.js?v=584-compact" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=583-cart" defer></script>':''}

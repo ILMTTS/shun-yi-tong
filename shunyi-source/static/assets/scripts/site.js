@@ -68,6 +68,57 @@
     try { localStorage.setItem(storageKey,JSON.stringify([...saved]));return true }
     catch { return false }
   }
+  const account = $('.account-control');
+  const guestLink = $('[data-member-link]',account);
+  const toggle = $('#account-toggle',account);
+  const options = $('#account-options',account);
+  const prefix = $('#member-prefix',account);
+  function showOptions(open) {
+    options.hidden = !open;
+    toggle.setAttribute('aria-expanded',String(open));
+  }
+  toggle.addEventListener('click',()=>showOptions(options.hidden));
+  account.addEventListener('keydown',event=>{
+    if (event.key==='Escape' && !options.hidden) {
+      event.preventDefault();
+      showOptions(false);
+      toggle.focus();
+    } else if (!toggle.hidden && ['ArrowDown','ArrowUp'].includes(event.key)) {
+      event.preventDefault();
+      showOptions(true);
+      const items = $$('a,button',options);
+      const i = items.indexOf(document.activeElement);
+      const down = event.key==='ArrowDown';
+      items[i<0 ? (down?0:items.length-1) : (i+(down?1:-1)+items.length)%items.length].focus();
+    }
+  });
+  function dismissOutside(event) {
+    if (!options.hidden && !account.contains(event.target)) showOptions(false);
+  }
+  document.addEventListener('click',dismissOutside);
+  document.addEventListener('focusin',dismissOutside);
+  window.addEventListener('pagehide',()=>showOptions(false));
+  options.addEventListener('click',async event=>{
+    const action = event.target.closest('[data-account]')?.dataset.account;
+    showOptions(false);
+    if (!action || toggle.disabled) return;
+    toggle.disabled = true;
+    try {
+      await member.signOut();
+      if (action==='switch') {
+        const url = new URL(guestLink.href);
+        url.searchParams.set('mode','signin');
+        location.assign(url.href);
+      } else {
+        guestLink.focus({preventScroll:true});
+        notify('已登出本機會員。');
+      }
+    } catch (error) {
+      notify(error.message);
+    } finally {
+      toggle.disabled = false;
+    }
+  });
   function refreshSaved() {
     const profile = member?.snapshot();
     const nextOwner = profile?.name || null;
@@ -75,14 +126,10 @@
     const changed = nextOwner!==owner || next.size!==saved.size || [...next].some(id=>!saved.has(id));
     owner = nextOwner;
     saved = next;
-    const memberLink = $('[data-member-link]');
-    const prefix = $('#member-prefix',memberLink);
+    guestLink.hidden = Boolean(owner);
+    toggle.hidden = !owner;
     prefix.textContent = owner ? Array.from(owner.toUpperCase()).slice(0,3).join('') : '';
-    prefix.hidden = !owner;
-    memberLink.classList.toggle('signed-in', Boolean(owner));
-    if (owner) memberLink.setAttribute('aria-describedby',prefix.id);
-    else memberLink.removeAttribute('aria-describedby');
-    memberLink.setAttribute('aria-label',owner?'會員中心，已登入':'會員中心');
+    if (!owner) showOptions(false);
     updateSaved();
     if(changed && bag.open) renderBag();
     else if(changed) $('#bag-items').replaceChildren();
