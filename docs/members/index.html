@@ -17,7 +17,7 @@
  <link rel="apple-touch-icon" sizes="180x180" href="/shun-yi-tong/assets/icons/touch.png">
  <link rel="preload" href="/shun-yi-tong/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
  <link rel="stylesheet" href="/shun-yi-tong/assets/css/site.css?v=581-menu">
- <link rel="stylesheet" href="/shun-yi-tong/assets/css/members.css?v=17">
+ <link rel="stylesheet" href="/shun-yi-tong/assets/css/members.css?v=583-cart">
  <link rel="stylesheet" href="/shun-yi-tong/assets/css/procurement.css?v=2">
  <script src="/shun-yi-tong/assets/scripts/load.js?v=15"></script>
  <script src="/shun-yi-tong/assets/scripts/english.js?v=572-wa" defer></script>
@@ -31,8 +31,9 @@
  <script src="/shun-yi-tong/assets/scripts/members.js?v=18-variants" defer></script>
  <script src="/shun-yi-tong/assets/scripts/product-groups.js?v=1" defer></script>
  <script src="/shun-yi-tong/assets/scripts/site.js?v=581-menu" defer></script>
- <script src="/shun-yi-tong/assets/scripts/cart.js?v=582-beads" defer></script>
- <script src="/shun-yi-tong/assets/scripts/member-page.js?v=17-variants" defer></script>
+ <script src="/shun-yi-tong/assets/scripts/member-form.js?v=583-cart" defer></script>
+ <script src="/shun-yi-tong/assets/scripts/cart.js?v=583-cart" defer></script>
+ <script src="/shun-yi-tong/assets/scripts/member-page.js?v=583-cart" defer></script>
 
 </head>
 <body class="inner member-page" id="top" data-page="/members/" data-phone="85262728891" data-site-path="/shun-yi-tong" data-profile="pages">
@@ -60,10 +61,11 @@
 <nav class="contact-shortcut" aria-label="快捷聯絡"><a class="contact-link" href="https://wa.me/85262728891" aria-label="用 WhatsApp 聯絡順願閣"><svg class="ico " width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3.1 20.95 4.5 16A9.22 9.22 0 1 1 8 19.66L3.1 20.95Z"/><path d="M8.34 6.82c.36-.05.83-.05 1.03.35l1.08 2.42c.21.49-.17.94-.67 1.46-.27.28-.12.47.09.78.65 1.02 1.69 1.89 2.63 2.3.37.16.51.1.68-.11l.96-1.1c.18-.21.4-.24.68-.12l2.34 1.13c.33.17.32.46.29.74-.28 1.88-2.12 2.78-3.82 2.31-3.07-.83-6.24-3.48-7.03-6.54-.42-1.59.65-3.49 1.74-3.62Z" fill="currentColor" stroke="none"/></svg></a></nav>
 <main id="main" tabindex="-1"><nav aria-label="麵包屑" class="crumb shell"><a href="/shun-yi-tong/">首頁</a><svg class="ico " width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="m9 5 7 7-7 7"/></svg><span aria-current="page">會員中心</span></nav><section class="intro shell"><div class="kicker" lang="en">Members</div><h1>會員中心</h1><p>重訪心儀選物，整理收藏清單。</p></section><p class="shell member-start-status" id="member-start-status" role="status">正在開啟本機會員中心…</p>
  <noscript><p class="shell member-start-status">請啟用 JavaScript，以使用會員中心。</p></noscript><section class="shell member-access" id="member-access" hidden>
- <div class="member-form-panel">
+ <div class="member-form-panel"><div class="member-heading">
  <div class="member-modes" role="group" aria-label="會員操作">
  <button type="button" data-member-mode="signin" aria-pressed="false">登入</button>
  <button type="button" data-member-mode="register" aria-pressed="false">建立會員</button>
+ </div>
  </div>
  <form id="member-form" method="post" hidden>
  <div class="member-field" id="member-name-field"><label for="member-name">會員名稱</label>
@@ -79,8 +81,7 @@
  </div>
  <button type="submit" class="btn btn-solid" id="member-submit">登入</button>
  <p class="member-message" id="member-form-message" role="status"></p>
- </form>
- </div></section><section class="shell member-dashboard" id="member-dashboard" hidden>
+ </form></div></section><section class="shell member-dashboard" id="member-dashboard" hidden>
  <div class="member-overview">
  <div class="member-title"><span class="motif"><svg class="ico " width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="7.5" r="3.65"/><path d="M4 21v-1.75c0-3 3.6-5.05 8-5.05s8 2.05 8 5.05V21"/></svg></span><div><p id="member-role">本機會員</p><h2 id="member-display-name" tabindex="-1"></h2></div></div>
  <div class="member-overview-actions"><button class="btn btn-border" type="button" data-open="bag"><svg class="ico " width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 20.7 3.9 13a5.6 5.6 0 0 1 7.9-7.95l.2.22.2-.22A5.6 5.6 0 0 1 20.1 13Z"/></svg>收藏清單<span id="member-saved-total"></span></button>
@@ -135,7 +136,7 @@
  <dialog id="bag" class="drawer " aria-labelledby="bag-title"><div class="dialog-body"><div class="dialog-title"><h2 id="bag-title">收藏清單</h2><button type="button" class="tools close" data-close aria-label="關閉"><svg class="ico " width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div><div id="bag-items"></div>
  <div class="bag-foot" hidden><p>收藏留在這部裝置，方便日後重看。</p><button class="copy-btn" type="button" data-close>繼續瀏覽</button></div></div></dialog>
  <dialog id="cart" class="drawer " aria-labelledby="cart-title"><div class="dialog-body"><div class="dialog-title"><h2 id="cart-title">購物車</h2><button type="button" class="tools close" data-close aria-label="關閉"><svg class="ico " width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div><div class="cart-content">
- <div id="cart-gate" class="cart-gate" hidden><p id="cart-gate-message">請先註冊或登入會員，再加入購物車。</p><div><a id="cart-register" class="btn btn-solid" href="/shun-yi-tong/members/?mode=register">建立會員</a><a id="cart-signin" class="btn btn-border" href="/shun-yi-tong/members/?mode=signin">登入</a></div></div>
+ <div id="cart-gate" class="cart-gate" hidden><p id="cart-gate-message">請先註冊或登入會員，再加入購物車。</p><div><button type="button" id="cart-register" class="btn btn-solid" data-cart-mode="register" aria-haspopup="dialog" aria-controls="cart-member">建立會員</button><button type="button" id="cart-signin" class="btn btn-border" data-cart-mode="signin" aria-haspopup="dialog" aria-controls="cart-member">登入</button></div></div>
  <p id="cart-status" role="status"></p><ul id="cart-items" class="cart-items"></ul>
  <div id="cart-summary" hidden><p class="cart-total"><span>商品小計（參考）</span><strong id="cart-amount" translate="no"></strong></p>
  <p class="shipping-note">首單免運費，店方會在 WhatsApp 確認首單資格。</p>
@@ -147,6 +148,30 @@
  <template id="cart-row-template"><li class="cart-row"><div class="cart-item-info"><a></a><small class="cart-variant"></small></div><strong class="cart-row-price" translate="no"></strong>
  <div class="cart-quantity"><button type="button" class="tools" data-cart-step="-1" aria-label="減少數量"><svg class="ico " width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 12h16"/></svg></button><span class="cart-units"></span><button type="button" class="tools" data-cart-step="1" aria-label="增加數量"><svg class="ico " width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 12h16M12 4v16"/></svg></button></div>
  <button type="button" class="tools cart-remove" data-cart-step="0" aria-label="移除商品"><svg class="ico " width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 6h18M5 6l1.25 15h11.5L19 6M9 6V3h6v3m-5 4v7m4-7v7"/></svg></button></li></template></div></div></dialog>
+ <dialog id="cart-member" aria-label="會員操作">
+ <div class="dialog-body"><div class="dialog-title">
+ <div class="member-modes" role="group" aria-label="會員操作">
+ <button type="button" data-member-mode="signin" aria-pressed="false">登入</button>
+ <button type="button" data-member-mode="register" aria-pressed="false">建立會員</button>
+ </div>
+ <button type="button" class="tools close" data-close aria-label="關閉"><svg class="ico " width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+ <form id="cart-member-form" method="dialog" hidden>
+ <div class="member-field" id="cart-member-name-field"><label for="cart-member-name">會員名稱</label>
+ <input id="cart-member-name" type="text" autocomplete="username" minlength="2" maxlength="32" autocapitalize="off" spellcheck="false" required>
+ <small id="cart-member-name-help" hidden>2 至 32 個字，建議用暱稱。</small></div>
+ <div class="member-field"><label for="cart-member-password" id="cart-member-password-label">密碼</label>
+ <input id="cart-member-password" type="password" autocomplete="current-password" maxlength="128" required>
+ <small id="cart-member-password-help" hidden>至少 12 個字元。密碼無法重設，請妥善保管。</small></div>
+ <div class="member-field" id="cart-member-confirm-field" hidden><label for="cart-member-confirm-password">再輸入一次密碼</label>
+ <input id="cart-member-confirm-password" type="password" autocomplete="new-password" maxlength="128"></div>
+ <div class="member-choices" id="cart-member-create-options" hidden>
+ <label id="cart-member-import-option" hidden><input type="checkbox" id="cart-member-import-guest"><span>複製此瀏覽器的訪客收藏</span></label>
+ </div>
+ <button type="submit" class="btn btn-solid" id="cart-member-submit">登入</button>
+ <p class="member-message" id="cart-member-form-message" role="status"></p>
+ </form>
+ <p class="member-note">僅限此瀏覽器使用。登入有效期為 8 小時。</p>
+ </div></dialog>
  <dialog id="partners" aria-labelledby="partners-title" aria-describedby="partners-status">
   <div class="dialog-body">
    <div class="dialog-title"><h2 id="partners-title">合作機構</h2><button type="button" class="tools close" data-close aria-label="關閉"><svg class="ico " width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>

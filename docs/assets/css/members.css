@@ -166,3 +166,24 @@ a.member-event-subject:hover{color:var(--honey)}
  .member-activity-filter{max-width:54%}
  .member-event{gap:.7rem}
 }
+
+/* Cart sign-in and registration */
+#cart-member{margin:auto;width:min(26rem,90vw);max-height:90dvh;overscroll-behavior:contain;overflow-wrap:anywhere;border-radius:16px;box-shadow:0 14px 62px #061d1840}
+#cart-member .dialog-body{padding:1rem clamp(1.2rem,5vw,1.8rem) 1.3rem}
+#cart-member .dialog-title{gap:.5rem;margin-bottom:1rem}
+#cart-member .member-modes{flex:1;margin:0}
+#cart-member .member-modes button{padding:.4rem .25rem;font-size:1.05rem}
+#cart-member .member-field{margin-bottom:.85rem}
+#cart-member input:focus-visible{outline-offset:2px}
+#cart-member-submit{width:100%;white-space:normal;margin-top:.35rem;font-size:1rem}
+#cart-member button:disabled{cursor:wait;opacity:.58}
+#cart-member .member-message:empty{display:none}
+#cart-member .member-note{margin-top:.8rem;color:var(--text);font:400 .81rem/1.65 var(--sans);text-align:center}
+@media(max-height:600px){
+ #cart-member{max-height:95dvh}
+ #cart-member .dialog-body{padding-block:.55rem .75rem}
+ #cart-member .dialog-title,#cart-member .member-field{margin-bottom:.46rem}
+ #cart-member .member-field input{margin-top:.12rem}
+ #cart-member .member-field small{margin-top:.12rem;line-height:1.45}
+ #cart-member .member-note{margin-top:.5rem}
+}

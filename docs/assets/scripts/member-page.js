@@ -6,15 +6,10 @@
   const status = byId('member-start-status');
   const access = byId('member-access');
   const dashboard = byId('member-dashboard');
-  const form = byId('member-form');
-  const modes = [...access.querySelectorAll('[data-member-mode]')];
   const nameInput = byId('member-name');
-  const password = byId('member-password');
-  const confirmation = byId('member-confirm-password');
-  const createOptions = byId('member-create-options');
-  const importGuest = byId('member-import-guest');
-  const submit = byId('member-submit');
   const formMessage = byId('member-form-message');
+  const accountForm = window.shunyiMemberForm('member', signedIn, setDashboardBusy);
+  const {changeMode, controlBusy} = accountForm;
   const admin = byId('member-admin');
   const signOut = byId('member-signout');
   let panelMessage, recording, options, recent, recentItems, filter, more,
@@ -23,7 +18,6 @@
   const pageSize = 25;
   window.addEventListener('shunyi:language',()=>{if(panelActive())renderHistory()});
   const clock = new Intl.DateTimeFormat('zh-HK', {hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-  const modeLabels = {signin:'登入', register:'建立本機會員'};
   const categories = {
     browse:['visit','search','result','example','faq','details','menu'],
     select:['series','filter','pairing','slide','rotation'],
@@ -32,7 +26,7 @@
     contact:['contact','copy'],
     account:['login','logout'],
   };
-  let mode, busy = false, visible = pageSize, confirmAction, historyIdentity;
+  let visible = pageSize, confirmAction, historyIdentity;
   const params = new URL(location.href).searchParams;
   const item = params.get('item');
   const initialMode = ['register','signin'].includes(params.get('mode')) ? params.get('mode') : null;
@@ -54,14 +48,6 @@
     message(node, typeof error.code==='string' ? error.message : '未能讀取或儲存本機資料。請允許此瀏覽器儲存網站資料，再試一次。', true);
   }
 
-  function guestFavorites() {
-    const storageKey = document.body.dataset.profile === 'pages' ? 'shunyi.showcase.saved.v1' : 'shunyi.saved.v1';
-    try {
-      const items = JSON.parse(localStorage.getItem(storageKey) || '[]');
-      return Array.isArray(items) ? items : [];
-    } catch { return []; }
-  }
-
   function pageLink(path) {
     if (document.body.dataset.relative) {
       return document.body.dataset.relative + path.slice(1).replace(/(?=[?#]|$)/, 'index.html');
@@ -69,38 +55,10 @@
     return document.body.dataset.sitePath + path;
   }
 
-  function changeMode(next, moveFocus = false) {
-    mode = next;
-    const registering = mode === 'register';
-    modes.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.memberMode === mode)));
-    byId('member-confirm-field').hidden = !registering;
-    byId('member-name-help').hidden = !registering;
-    byId('member-password-help').hidden = !registering;
-    if (registering) {
-      nameInput.setAttribute('aria-describedby','member-name-help');
-      password.setAttribute('aria-describedby','member-password-help');
-    } else {
-      nameInput.removeAttribute('aria-describedby');
-      password.removeAttribute('aria-describedby');
+  function setDashboardBusy(on) {
+    for (const el of [recording, signOut, downloadEvents, exportBackup, clear, deleteMember]) {
+      if (el) el.disabled = on;
     }
-    createOptions.hidden = !registering;
-    byId('member-import-option').hidden = guestFavorites().length === 0;
-    confirmation.required = registering;
-    password.minLength = registering ? 12 : 1;
-    password.autocomplete = registering ? 'new-password' : 'current-password';
-    password.value = confirmation.value = '';
-    submit.textContent = modeLabels[mode];
-    message(formMessage);
-    form.hidden = false;
-    if (moveFocus) nameInput.focus();
-  }
-
-  function controlBusy(on) {
-    busy = on;
-    form.setAttribute('aria-busy', String(on));
-    [...modes, submit, nameInput, password, confirmation, importGuest,
-      recording, signOut, downloadEvents, exportBackup, clear, deleteMember]
-      .forEach(el => { if (el) el.disabled = on; });
   }
 
   function createActivity(row) {
@@ -206,12 +164,12 @@
     }
     if (!profile) {
       if (byId('member-display-name').textContent) {
-        form.reset();
+        accountForm.reset();
         changeMode('signin');
       }
       byId('member-display-name').textContent = '';
       byId('member-saved-total').textContent = '';
-      if (!mode) changeMode('signin');
+      if (!accountForm.mode) changeMode('signin');
       return;
     }
     byId('member-role').textContent = profile.admin ? '管理員後台' : '本機會員';
@@ -245,46 +203,23 @@
     return '"' + safe.replaceAll('"','""') + '"';
   }
 
-  modes.forEach(button => button.addEventListener('click',() => changeMode(button.dataset.memberMode, true)));
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    if (busy) return;
-    if (mode === 'register' && password.value !== confirmation.value) {
-      message(formMessage, '兩次輸入的密碼不一致，請再輸入一次。', true);
-      confirmation.focus();
+  async function signedIn() {
+    const group=window.shunyiStore.productGroup(item);
+    const purchase = /^[a-z0-9-]{1,70}$/.test(item || '') ?
+      (await window.shunyiStore.loadIndex().catch(() => [])).find(row => row.id === group && row.to === '/products/'+group+'/') : null;
+    if (purchase) {
+      const destination = new URL(pageLink(purchase.to),location.href);
+      const variant = params.get('variant'), lang = params.get('lang');
+      if(purchase.variants.some(v=>v.sku===variant))destination.searchParams.set('variant',variant);
+      else if(purchase.variants.some(v=>v.sku===item))destination.searchParams.set('variant',item);
+      else if(variant!==null && /^[0-9]{1,2}$/.test(variant))destination.searchParams.set('variant',variant);
+      if (lang) destination.searchParams.set('lang',lang);
+      destination.hash = 'purchase';
+      location.assign(destination);
       return;
     }
-    controlBusy(true);
-    message(formMessage, mode === 'signin' ? '正在登入…' : '正在處理加密會員資料…');
-    try {
-      if (mode === 'register') {
-        await member.register(nameInput.value, password.value, importGuest.checked ? guestFavorites() : []);
-      } else {
-        await member.signIn(nameInput.value, password.value);
-      }
-      const group=window.shunyiStore.productGroup(item);
-      const purchase = /^[a-z0-9-]{1,70}$/.test(item || '') ?
-        (await window.shunyiStore.loadIndex().catch(() => [])).find(row => row.id === group && row.to === '/products/'+group+'/') : null;
-      if (purchase) {
-        const destination = new URL(pageLink(purchase.to),location.href);
-        const variant = params.get('variant'), lang = params.get('lang');
-        if(purchase.variants.some(v=>v.sku===variant))destination.searchParams.set('variant',variant);
-        else if(purchase.variants.some(v=>v.sku===item))destination.searchParams.set('variant',item);
-        else if(variant!==null && /^[0-9]{1,2}$/.test(variant))destination.searchParams.set('variant',variant);
-        if (lang) destination.searchParams.set('lang',lang);
-        destination.hash = 'purchase';
-        location.assign(destination);
-        return;
-      }
-      form.reset();
-      message(formMessage);
-      byId('member-display-name').focus();
-    } catch (error) {
-      report(formMessage, error);
-    } finally {
-      controlBusy(false);
-    }
-  });
+    byId('member-display-name').focus();
+  }
 
   signOut.addEventListener('click', async () => {
     controlBusy(true);
@@ -329,7 +264,7 @@
   }
 
   function ask(action, title, text, button) {
-    if (busy || !panelActive() || confirmPanel.open) return;
+    if (accountForm.busy || !panelActive() || confirmPanel.open) return;
     confirmAction = action;
     byId('member-confirm-title').textContent = title;
     byId('member-confirm-copy').textContent = text;
@@ -436,7 +371,7 @@
   }
 
   window.addEventListener('shunyi:memberchange', () => {
-    if (mode) render();
+    if (accountForm.mode) render();
   });
 
   async function initialize() {

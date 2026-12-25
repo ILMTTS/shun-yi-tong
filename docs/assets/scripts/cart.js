@@ -28,16 +28,32 @@
     return pending;
   }
 
-  function showPurchaseGate() {
-    const variant = selected()?.value || '0';
-    for (const link of [byId('purchase-register'),byId('purchase-signin')]) {
-      const url = new URL(link.href);
-      url.searchParams.set('item',purchase.dataset.product);
-      url.searchParams.set('variant',variant);
-      link.href = url.href;
-    }
-    openModal(purchaseDialog.id);
+  const access = byId('cart-member');
+  let fromPurchase = false;
+  const accountForm = window.shunyiMemberForm('cart-member', () => {
+    if (!access.open) return;
+    access.close();
+    if (fromPurchase) addProduct();
+    else openModal(dialog.id);
+  });
+
+  for (const button of document.querySelectorAll('[data-cart-mode]')) {
+    button.addEventListener('click', () => {
+      if (accountForm.busy) return;
+      fromPurchase = button.closest('dialog') === purchaseDialog;
+      accountForm.changeMode(button.dataset.cartMode);
+      for (const tab of access.querySelectorAll('[data-member-mode]')) {
+        tab.autofocus = tab.dataset.memberMode === button.dataset.cartMode;
+      }
+      openModal(access.id);
+      access.scrollTop = 0;
+    });
   }
+  access.addEventListener('close', () => {
+    if (access.open) return;
+    accountForm.reset();
+    fromPurchase = false;
+  });
 
   function clearContact() {
     form.reset();
@@ -190,28 +206,30 @@
       window.addEventListener('pageshow',updateSelection);
       updateSelection();
     }
-    add.addEventListener('click', async () => {
-      if (busy) return;
-      busy = true;
-      const option=selected();
-      const id=option?.dataset.sku||purchase.dataset.product, variant=option?.dataset.variant??purchase.dataset.variant;
-      const feedback = byId('cart-product-status');
-      feedback.textContent = '';
-      try {
-        await member.ready;
-        if (!member.supported) { feedback.textContent = '請在支援本機會員的瀏覽器開啟此網站。'; return; }
-        if (!member.snapshot()) {
-          showPurchaseGate();
-          return;
-        }
-        await member.changeCart(id,variant,1);
-        notify('已加入購物車');
-      } catch (err) { feedback.textContent = err.code ? err.message : '未能更新購物車，請再試一次。'; }
-      finally {
-        busy = false;
-        if (feedback.textContent) feedback.scrollIntoView({block:'center',behavior:'instant'});
+    add.addEventListener('click', addProduct);
+  }
+
+  async function addProduct() {
+    if (busy) return;
+    busy = true;
+    const option=selected();
+    const id=option?.dataset.sku||purchase.dataset.product, variant=option?.dataset.variant??purchase.dataset.variant;
+    const feedback = byId('cart-product-status');
+    feedback.textContent = '';
+    try {
+      await member.ready;
+      if (!member.supported) { feedback.textContent = '請在支援本機會員的瀏覽器開啟此網站。'; return; }
+      if (!member.snapshot()) {
+        openModal(purchaseDialog.id);
+        return;
       }
-    });
+      await member.changeCart(id,variant,1);
+      notify('已加入購物車');
+    } catch (err) { feedback.textContent = err.code ? err.message : '未能更新購物車，請再試一次。'; }
+    finally {
+      busy = false;
+      if (feedback.textContent) feedback.scrollIntoView({block:'center',behavior:'instant'});
+    }
   }
 
   function reject(message) {

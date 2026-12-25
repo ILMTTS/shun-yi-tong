@@ -23,8 +23,22 @@ test('the membership prompt is a dismissible dialog outside the product controls
   assert.match(prompt,/data-close/);
   assert.match(prompt,/id="purchase-gate" class="cart-gate">/);
   for(const action of ['register','signin']){
-    assert.ok(prompt.includes('id="purchase-'+action+'"'));
-    assert.ok(prompt.includes('/members/?mode='+action));
+    for(const prefix of ['purchase','cart']){
+      const gate=prefix==='purchase'?prompt:page;
+      assert.ok(gate.includes('<button type="button" id="'+prefix+'-'+action+'"'));
+      assert.ok(gate.includes('data-cart-mode="'+action+'" aria-haspopup="dialog" aria-controls="cart-member"'));
+    }
+  }
+  assert.doesNotMatch(page,/href="[^"]*members\/\?mode=/);
+  for(const html of [page,read('docs/index.html'),read('docs/members/index.html')]){
+    const modal=html.match(/<dialog id="cart-member"[\s\S]*?<\/dialog>/)?.[0];
+    assert.ok(modal);
+    assert.match(modal,/id="cart-member-form" method="dialog"/);
+    for(const id of ['name','password','confirm-password','submit','form-message']){
+      assert.ok(modal.includes('id="cart-member-'+id+'"'));
+    }
+    assert.match(modal,/data-close/);
+    assert.match(html,/scripts\/member-form\.js[\s\S]*scripts\/cart\.js/);
   }
   assert.doesNotMatch(page.replace(prompt,''),/id="purchase-gate"/);
   assert.match(page,/id="cart-gate" class="cart-gate" hidden/);

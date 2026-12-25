@@ -162,7 +162,37 @@ const sideContact=()=>`<div class="contact-card">
  </div>`;
 const closeBtn=(label='關閉')=>`<button type="button" class="tools close" data-close aria-label="${label}">${I('close')}</button>`;
 const drawer=(id,title,content,cls='')=>`<dialog id="${id}" class="drawer ${cls}" aria-labelledby="${id}-title"><div class="dialog-body"><div class="dialog-title"><h2 id="${id}-title"${id==='menu'?' tabindex="-1" autofocus':''}>${id==='menu'?lotus:''}${title}</h2>${id==='menu'?languageSwitch:''}${closeBtn()}</div>${content}</div></dialog>`;
-const memberGate=prefix=>`<div id="${prefix}-gate" class="cart-gate"${prefix==='cart'?' hidden':''}><p id="${prefix}-gate-message">請先註冊或登入會員，再加入購物車。</p><div><a id="${prefix}-register" class="btn btn-solid" href="/members/?mode=register">建立會員</a><a id="${prefix}-signin" class="btn btn-border" href="/members/?mode=signin">登入</a></div></div>`;
+function memberFields(prefix){
+ const popup=prefix==='cart-member';
+ return `<div class="${popup?'dialog-title':'member-heading'}">
+ <div class="member-modes" role="group" aria-label="會員操作">
+ <button type="button" data-member-mode="signin" aria-pressed="false">登入</button>
+ <button type="button" data-member-mode="register" aria-pressed="false">建立會員</button>
+ </div>
+ ${popup?closeBtn():''}</div>
+ <form id="${prefix}-form" method="${popup?'dialog':'post'}" hidden>
+ <div class="member-field" id="${prefix}-name-field"><label for="${prefix}-name">會員名稱</label>
+ <input id="${prefix}-name" type="text" autocomplete="username" minlength="2" maxlength="32" autocapitalize="off" spellcheck="false" required>
+ <small id="${prefix}-name-help" hidden>2 至 32 個字，建議用暱稱。</small></div>
+ <div class="member-field"><label for="${prefix}-password" id="${prefix}-password-label">密碼</label>
+ <input id="${prefix}-password" type="password" autocomplete="current-password" maxlength="128" required>
+ <small id="${prefix}-password-help" hidden>至少 12 個字元。密碼無法重設，請妥善保管。</small></div>
+ <div class="member-field" id="${prefix}-confirm-field" hidden><label for="${prefix}-confirm-password">再輸入一次密碼</label>
+ <input id="${prefix}-confirm-password" type="password" autocomplete="new-password" maxlength="128"></div>
+ <div class="member-choices" id="${prefix}-create-options" hidden>
+ <label id="${prefix}-import-option" hidden><input type="checkbox" id="${prefix}-import-guest"><span>複製此瀏覽器的訪客收藏</span></label>
+ </div>
+ <button type="submit" class="btn btn-solid" id="${prefix}-submit">登入</button>
+ <p class="member-message" id="${prefix}-form-message" role="status"></p>
+ </form>`;
+}
+const memberAccess=`<section class="shell member-access" id="member-access" hidden>
+ <div class="member-form-panel">${memberFields('member')}</div></section>`;
+const memberDialog=`<dialog id="cart-member" aria-label="會員操作">
+ <div class="dialog-body">${memberFields('cart-member')}
+ <p class="member-note">僅限此瀏覽器使用。登入有效期為 8 小時。</p>
+ </div></dialog>`;
+const memberGate=prefix=>`<div id="${prefix}-gate" class="cart-gate"${prefix==='cart'?' hidden':''}><p id="${prefix}-gate-message">請先註冊或登入會員，再加入購物車。</p><div><button type="button" id="${prefix}-register" class="btn btn-solid" data-cart-mode="register" aria-haspopup="dialog" aria-controls="cart-member">建立會員</button><button type="button" id="${prefix}-signin" class="btn btn-border" data-cart-mode="signin" aria-haspopup="dialog" aria-controls="cart-member">登入</button></div></div>`;
 const givingNote=`<p class="giving-note">*10% 撥作派飯、捐米及流浪動物糧<button type="button" class="interactive" data-open="partners" aria-controls="partners" aria-haspopup="dialog">（按此查看合作機構）</button></p>`;
 const cartDrawer=()=>drawer('cart','購物車',`<div class="cart-content">
  ${memberGate('cart')}
@@ -209,6 +239,7 @@ function dialogs(active,path){
  <a class="btn btn-solid" id="bag-wa" ${waAttrs()}>${I('contact')}WhatsApp 查詢清單</a>
  <button class="copy-btn" type="button" data-close>繼續選物</button></div>`}`)}
  ${cartDrawer()}
+ ${memberDialog}
  <dialog id="partners" aria-labelledby="partners-title" aria-describedby="partners-status">
   <div class="dialog-body">
    <div class="dialog-title"><h2 id="partners-title">合作機構</h2>${closeBtn()}</div>
@@ -251,7 +282,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
  <link rel="stylesheet" href="/assets/css/site.css?v=581-menu">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=582-beads">':''}
- ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
+ <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
  <script src="/assets/scripts/english.js?v=572-wa" defer></script>
@@ -265,8 +296,9 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/members.js?v=18-variants" defer></script>
  <script src="/assets/scripts/product-groups.js?v=1" defer></script>
  <script src="/assets/scripts/site.js?v=581-menu" defer></script>
- <script src="/assets/scripts/cart.js?v=582-beads" defer></script>
- ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=17-variants" defer></script>':''}
+ <script src="/assets/scripts/member-form.js?v=583-cart" defer></script>
+ <script src="/assets/scripts/cart.js?v=583-cart" defer></script>
+ ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=583-cart" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
 <body class="${home?'home':'inner'} ${kind}" id="top" data-page="${path==='404.html'?'':path}" data-phone="${txt(B.whatsapp)}" data-site-path="${prefix}" data-profile="${showcase?'pages':'template'}">
@@ -654,28 +686,6 @@ page('/contact/','聯絡我們','/contact/',crumb([],'聯絡我們')+intro('Cont
  <dt>跟進安排</dt><dd>如已聯絡過，請回到原有 WhatsApp 對話補充資料，方便跟進。</dd></dl>
  ${textLink('/guide/','查看常見問題')}`}</div></section>`,{kind:'contact-page'});
 
-const memberAccess=`<section class="shell member-access" id="member-access" hidden>
- <div class="member-form-panel">
- <div class="member-modes" role="group" aria-label="會員操作">
- <button type="button" data-member-mode="signin" aria-pressed="false">登入</button>
- <button type="button" data-member-mode="register" aria-pressed="false">建立會員</button>
- </div>
- <form id="member-form" method="post" hidden>
- <div class="member-field" id="member-name-field"><label for="member-name">會員名稱</label>
- <input id="member-name" type="text" autocomplete="username" minlength="2" maxlength="32" autocapitalize="off" spellcheck="false" required>
- <small id="member-name-help" hidden>2 至 32 個字，建議用暱稱。</small></div>
- <div class="member-field"><label for="member-password" id="member-password-label">密碼</label>
- <input id="member-password" type="password" autocomplete="current-password" maxlength="128" required>
- <small id="member-password-help" hidden>至少 12 個字元。密碼無法重設，請妥善保管。</small></div>
- <div class="member-field" id="member-confirm-field" hidden><label for="member-confirm-password">再輸入一次密碼</label>
- <input id="member-confirm-password" type="password" autocomplete="new-password" maxlength="128"></div>
- <div class="member-choices" id="member-create-options" hidden>
- <label id="member-import-option" hidden><input type="checkbox" id="member-import-guest"><span>複製此瀏覽器的訪客收藏</span></label>
- </div>
- <button type="submit" class="btn btn-solid" id="member-submit">登入</button>
- <p class="member-message" id="member-form-message" role="status"></p>
- </form>
- </div></section>`;
 const memberDashboard=`<section class="shell member-dashboard" id="member-dashboard" hidden>
  <div class="member-overview">
  <div class="member-title"><span class="motif">${I('user')}</span><div><p id="member-role">本機會員</p><h2 id="member-display-name" tabindex="-1"></h2></div></div>
