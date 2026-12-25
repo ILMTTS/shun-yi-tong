@@ -190,7 +190,6 @@ const memberAccess=`<section class="shell member-access" id="member-access" hidd
  <div class="member-form-panel">${memberFields('member')}</div></section>`;
 const memberDialog=`<dialog id="cart-member" aria-label="會員操作">
  <div class="dialog-body">${memberFields('cart-member')}
- <p class="member-note">僅限此瀏覽器使用。登入有效期為 8 小時。</p>
  </div></dialog>`;
 const memberGate=prefix=>`<div id="${prefix}-gate" class="cart-gate"${prefix==='cart'?' hidden':''}><p id="${prefix}-gate-message">請先註冊或登入會員，再加入購物車。</p><div><button type="button" id="${prefix}-register" class="btn btn-solid" data-cart-mode="register" aria-haspopup="dialog" aria-controls="cart-member">建立會員</button><button type="button" id="${prefix}-signin" class="btn btn-border" data-cart-mode="signin" aria-haspopup="dialog" aria-controls="cart-member">登入</button></div></div>`;
 const givingNote=`<p class="giving-note">*10% 撥作派飯、捐米及流浪動物糧<button type="button" class="interactive" data-open="partners" aria-controls="partners" aria-haspopup="dialog">（按此查看合作機構）</button></p>`;
