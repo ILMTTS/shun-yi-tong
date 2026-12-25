@@ -6,6 +6,8 @@ export const lotus = `<svg class="emblem" aria-hidden="true" viewBox="0 0 68 66"
  <circle cx="34" cy="6.5" r="1.6" fill="currentColor" stroke="none"/>
 </svg>`;
 const paths = {
+ write:'<path d="m4 16-1 5 5-1L21 7l-4-4L4 16Zm10-10 4 4M12 21h9"/>',
+ star:'<path d="m12 2 3 6.5 7.1.9-5.2 4.9 1.4 7L12 18l-6.3 3.3 1.4-7-5.2-4.9L9 8.5Z"/>',
  switchAccount:'<path d="M4 7h16l-4-4m4 14H4l4 4"/>',
  signOut:'<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5m0-8h11m-4-4 4 4-4 4"/>',
  info:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="7.5" r="1.25" fill="currentColor" stroke="none"/><path d="M12 11v6" stroke-width="2"/>',

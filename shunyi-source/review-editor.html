@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>順願閣 · 首頁留言管理</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf6f3;color:#192d26;font:16px/1.65 system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:50rem;margin:auto;padding:clamp(1rem,4vw,3rem)}h1{font:600 1.65rem/1.4 serif;letter-spacing:.09em;margin:0}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid #bdae98;background:#fffdf8;padding:.52rem .85rem;max-width:100%}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button:enabled:hover{border-color:#192d26}
+button.primary{color:white;background:#204339;border-color:#204339}button.danger{color:#8e2525}
+nav,.row{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem}fieldset{padding:1.3rem 0 0;margin:1rem 0;border:0;border-top:1px solid #bdae98;min-width:0}
+label{display:block;margin-bottom:1rem}input,select,textarea{display:block;margin-top:.3rem;width:100%;min-width:0}
+.row label{flex:1 1 10rem}textarea{resize:vertical}p{color:#4e554e;font-size:.9rem}
+[role=status]{color:#795324;min-height:1.7em}#list{overflow:hidden;text-overflow:ellipsis}#count{margin-left:auto}
+[hidden]{display:none!important}:focus-visible{outline:2px solid #805e30;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+ <h1>順願閣 · 首頁留言管理</h1>
+ <p>開啟同一資料夾的 catalog.json。只加入同意公開的留言，請刪去電話和訂單資料。儲存後仍需建置並發布網站。</p>
+ <nav><button id="open">開啟 catalog.json</button><button class="primary" id="save" disabled>儲存</button><span id="count"></span></nav>
+ <input hidden type="file" accept=".json" id="file">
+ <p role="status" id="status"></p>
+ <fieldset id="editor" disabled>
+  <label>首頁顯示順序<select id="list"></select></label>
+  <nav><button id="add">新增留言</button><button id="up">上移</button><button id="down">下移</button><button class="danger" id="remove">移除</button></nav>
+  <p>化名旁會標示「化名」。留空則顯示「匿名」。只填寫顧客提供的星級。</p>
+  <div class="row">
+   <label>化名<input id="alias" maxlength="12" autocomplete="off" placeholder="匿名"></label>
+   <label>評分<select id="rating"><option value="">未提供</option><option value="1">1 星</option><option value="2">2 星</option><option value="3">3 星</option><option value="4">4 星</option><option value="5">5 星</option></select></label>
+  </div>
+  <label>留言<textarea id="text" rows="5" maxlength="300"></textarea></label>
+ </fieldset>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const field=$('editor'),list=$('list'),message=$('text'),alias=$('alias'),rating=$('rating');
+const statusLine=text=>{$('status').textContent=text};
+let source='',reviews=[],handle=null,dirty=false;
+function show(index){
+  list.replaceChildren(...reviews.map((r,i)=>new Option((i+1)+' · '+(r.alias||'匿名')+'　'+r.text.slice(0,26),i)));
+  list.selectedIndex=index;
+  const item=reviews[index];
+  alias.value=item?.alias||'';
+  message.value=item?.text||'';
+  rating.value=item?.rating||'';
+  $('count').textContent=reviews.length+' 則留言';
+  $('up').disabled=index<1;
+  $('down').disabled=!item||index===reviews.length-1;
+  for(const input of [list,$('remove'),message,alias,rating])input.disabled=!item;
+}
+function change(){
+  dirty=true;
+  $('save').disabled=false;
+  statusLine('有尚未儲存的修改。');
+}
+async function load(file,next){
+  const raw=await file.text(),data=JSON.parse(raw);
+  if(!Array.isArray(data.reviews)||!Array.isArray(data.products)||data.brand?.name!=='順願閣')throw Error('請選擇順願閣網站的 catalog.json。');
+  if(data.reviews.some(r=>typeof r?.text!=='string'))throw Error('留言格式有誤，請檢查檔案。');
+  handle=next;source=raw;reviews=data.reviews;field.disabled=false;dirty=false;$('save').disabled=true;
+  show(reviews.length?0:-1);statusLine('已載入 '+file.name+'。');
+}
+if(!window.showOpenFilePicker)$('save').textContent='儲存副本';
+$('file').onchange=async event=>{
+  try{if(event.target.files[0])await load(event.target.files[0],null)}catch(e){statusLine(e.message)}
+};
+$('open').onclick=async()=>{
+  if(dirty&&!confirm('放棄尚未儲存的修改？'))return;
+  try{
+    if(!window.showOpenFilePicker){$('file').value='';$('file').click();return}
+    const [selected]=await window.showOpenFilePicker({types:[{description:'網站資料',accept:{'application/json':['.json']}}]});
+    await load(await selected.getFile(),selected);
+  }catch(e){if(e.name!=='AbortError')statusLine(e.message)}
+};
+list.onchange=()=>show(list.selectedIndex);
+for(const input of [message,alias,rating])input.oninput=()=>{
+  const item=reviews[list.selectedIndex];
+  item.text=message.value;
+  if(alias.value.trim())item.alias=alias.value.trim();else delete item.alias;
+  if(rating.value)item.rating=Number(rating.value);else delete item.rating;
+  list.selectedOptions[0].textContent=(list.selectedIndex+1)+' · '+(item.alias||'匿名')+'　'+item.text.slice(0,26);
+  change();
+};
+$('add').onclick=()=>{reviews.unshift({text:''});show(0);change();message.focus()};
+$('remove').onclick=()=>{
+  if(!confirm('從首頁移除這則留言？儲存後才會寫入檔案。'))return;
+  const i=list.selectedIndex;reviews.splice(i,1);show(Math.min(i,reviews.length-1));change();
+};
+for(const [id,d] of [['up',-1],['down',1]])$(id).onclick=()=>{
+  const i=list.selectedIndex;
+  [reviews[i],reviews[i+d]]=[reviews[i+d],reviews[i]];
+  show(i+d);change();
+};
+$('save').onclick=async()=>{
+  const empty=reviews.findIndex(r=>!r.text.trim());
+  if(empty!==-1){show(empty);message.focus();statusLine('請先填寫留言或移除空白項目。');return}
+  field.disabled=$('open').disabled=$('save').disabled=true;
+  try{
+    const data=JSON.parse(source);data.reviews=reviews;
+    const output=JSON.stringify(data,null,2)+'\n';
+    if(handle){
+      if(await handle.requestPermission({mode:'readwrite'})!=='granted')throw Error('未獲寫入權限，原檔已保留。');
+      if(await (await handle.getFile()).text()!==source)throw Error('原檔已變更，請先保留留言並重新載入最新的檔案。');
+      const stream=await handle.createWritable();
+      await stream.write(output);await stream.close();
+      source=output;statusLine('已儲存，建置及發布後會在首頁顯示。');
+    }else{
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([output],{type:'application/json'}));
+      link.download='catalog.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),9000);
+      statusLine('已匯出副本，請用副本更新網站的 catalog.json。');
+    }
+    dirty=false;
+  }catch(e){statusLine(e.message)}
+  finally{field.disabled=$('open').disabled=false;$('save').disabled=!dirty}
+};
+window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue=''}});
+</script>
+</body>
+</html>

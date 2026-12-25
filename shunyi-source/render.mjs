@@ -164,6 +164,7 @@ const sideContact=()=>`<div class="contact-card">
  <p class="contact-email"><span class="micro">聯絡電郵</span>${emailLink}</p>
  <p class="contact-number"><span class="micro" lang="en">WhatsApp</span><strong>${txt(B.phoneLabel)}</strong></p>
  ${contactButton(undefined,'開啟 WhatsApp')}
+ <a href="${whatsapp}" class="btn btn-border review-write" id="write-review" data-open="review-form" aria-haspopup="dialog" aria-controls="review-form">${I('write')}<span>寫評價</span></a>
  <button class="copy-btn interactive" type="button" data-copy="${txt(B.phoneLabel)}">${I('copy')}複製電話號碼</button>
  <div class="contact-qr"><div class="qr-frame"><img src="/assets/icons/whatsapp-qr.png" width="186" height="186" alt="以 WhatsApp 掃描二維碼聯絡順願閣"></div>
  <p>亦可用手機掃描二維碼${showcase?'':'<br>訊息可在送出前更改。'}</p></div>
@@ -289,12 +290,12 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
  <link rel="stylesheet" href="/assets/css/site.css?v=596-cart">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=594">':''}
- <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">
+ <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">${home||path==='/contact/'?'\n <link rel="stylesheet" href="/assets/css/reviews.css?v=598">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}${path==='/members/'?'\n <link rel="stylesheet" href="/assets/css/member-centre.css?v=593">':''}
  <script src="/assets/scripts/load.js?v=15"></script>${home?'\n <script src="/assets/scripts/home-picks.js?v=595" defer></script>':''}
  <script src="/assets/scripts/english.js?v=572-wa" defer></script>
  <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
- <script src="/assets/scripts/store-words.js?v=596-cart" defer></script>
+ <script src="/assets/scripts/store-words.js?v=596-cart" defer></script>${home||path==='/contact/'?'\n <script src="/assets/scripts/reviews.js?v=598" defer></script>':''}
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=582-beads" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>
@@ -313,7 +314,7 @@ ${header(active,path)}
 <nav class="contact-shortcut" aria-label="快捷聯絡"><a class="contact-link" href="${whatsapp}" aria-label="用 WhatsApp 聯絡${brand}">${I('contact')}</a></nav>
 <main id="main" tabindex="-1">${inner}</main>
 ${footer()}
-${dialogs(active,path)}
+${dialogs(active,path)}${path==='/contact/'?reviewDialog:''}
 <dialog id="languages" translate="no" aria-labelledby="language-title"><div class="language-body">
  <div class="dialog-title"><h2 id="language-title">選擇語言</h2>${closeBtn()}</div>
  <div class="language-options"></div>
@@ -503,6 +504,36 @@ function pairingCard(example,preview=false){
  <p class="pair-detail">${txt(example.detail)}</p><ul class="pair-pieces" aria-label="配搭選物">${map(pieces,p=>`<li><a href="${productUrl(p)}">${txt(p.name)}${I('next')}</a></li>`)}</ul>
  </div></article>`;
 }
+const reviews=catalog.reviews||[];
+const reviewDialog=`
+<dialog id="review-form" aria-label="寫評價">
+ <form method="dialog" autocomplete="off">
+  ${closeBtn()}
+  <fieldset>
+   <legend>評分</legend>
+   <div class="review-stars">${map([1,2,3,4,5],rating=>`<label><input type="radio" name="rating" value="${rating}" aria-label="${rating} / 5" required>${I('star')}</label>`)}</div>
+  </fieldset>
+  <div class="review-field"><label for="review-text">留言</label><span id="review-length" translate="no">0 / 300</span></div>
+  <textarea id="review-text" rows="4" maxlength="300" required aria-describedby="review-length" dir="auto"></textarea>
+  <label class="review-consent"><input type="checkbox" id="review-share"><span>同意店方審閱後匿名刊登我的評分和留言</span></label>
+  <button type="submit" class="btn btn-solid">${I('contact')}<span>前往 WhatsApp</span></button>
+  <p>請在 WhatsApp 對話中確認並送出。</p>
+ </form>
+</dialog>`;
+const homeReviews=reviews.length?`<section class="shell home-reviews" id="reviews" aria-label="留言評價" data-nosnippet>
+ <div class="review-inner">
+  <div class="review-rail" id="review-rail" tabindex="0" role="group" aria-label="留言評價">
+   ${map(reviews,({text,rating,alias})=>{
+    if(typeof text!=='string'||!text.trim()||(rating!=null&&(!Number.isInteger(rating)||rating<1||rating>5)))throw Error('Invalid review');
+    return `<figure class="review-entry">
+     <figcaption>${alias?`<span translate="no">${txt(alias)}</span><small>（化名）</small>`:'<span>匿名</span>'}${rating?`<span class="review-score" translate="no">${I('star')}${rating} / 5</span>`:''}</figcaption>
+     <span class="review-mark" aria-hidden="true">“</span>
+     <blockquote lang="yue-Hant-HK" translate="no"><p dir="auto">${txt(text)}</p></blockquote>
+    </figure>`;
+   })}
+  </div>
+ </div>
+</section>`:'';
 const homeExamples=E.length?`<section class="home-examples" aria-labelledby="home-example-heading"><div class="shell">
  <div class="section-head"><div class="section-title"><p class="micro" lang="en">Pairing Notes</p><h2 id="home-example-heading">產品配搭</h2></div>${textLink('/examples/','看全部配搭')}</div>
  ${stylingNote}</div>
@@ -513,7 +544,7 @@ const practiceNote=`<section class="shell practice-note" id="${kindness.id}" ari
  <div>${tag('Everyday Kindness')}<h2 id="practice-title">${txt(kindness.name)}</h2></div>
  <div>${map(kindness.text,t=>`<p class="prose">${txt(t)}</p>`)}</div></section>`;
 const homeQuestions=`<section class="shell section faq-home"><div>${secTitle('First Visit','初次結緣') }${textLink('/guide/','閱讀結緣指南')}</div>${faq(['blessing-and-ritual','karma-and-kindness',showcase?'layering':'orders','size','amulet','safety'].map(id=>get(G,id)).filter(Boolean))}</section>`;
-page('/','','/',carousel+categoryTiles+homeExamples+homeServices+homeStory+homeQuestions+contactStrip(),{home:true,json:{'@type':'Organization',name:B.name,alternateName:B.english,telephone:'+'+B.whatsapp,email:B.email,description:siteDescription,...(base?{url:base+'/'}:{})}});
+page('/','','/',carousel+categoryTiles+homeReviews+homeExamples+homeServices+homeStory+homeQuestions+contactStrip(),{home:true,json:{'@type':'Organization',name:B.name,alternateName:B.english,telephone:'+'+B.whatsapp,email:B.email,description:siteDescription,...(base?{url:base+'/'}:{})}});
 if(christmasPicks.length){
  page(salePath,'聖誕禮遇','/collection/',
   crumb([['/collection/','產品系列']],'聖誕禮遇')+

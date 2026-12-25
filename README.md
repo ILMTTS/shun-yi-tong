@@ -75,6 +75,14 @@ On your first visit, the welcome window suggests Traditional Chinese, Simplified
 - 改好後，可用離線編輯器匯出 GitHub 展示版 ZIP，解壓到本項目的 docs 資料夾，再提交至 main。請保留壓縮檔內的 .nojekyll。
 - WhatsApp 如有變動，請一併更新聯絡文字及 QR 碼。
 
+## 首頁留言評價
+
+[首頁留言區](https://ilmtts.github.io/shun-yi-tong/#reviews) 位於「查看全部商品」和「產品配搭」之間。讀者可滑動、點按左右兩側或使用方向鍵翻閱。左上方顯示化名或「匿名」。留言保留原文，沒有提供星級的留言不會補上評分。
+
+顧客在[聯絡我們](https://ilmtts.github.io/shun-yi-tong/contact/#write-review)按「寫評價」，選擇 1 至 5 星、填寫留言，再前往 WhatsApp 確認傳送。匿名刊登選項預設關閉。網站不會讀取 WhatsApp 對話，也不會自動刊登。請只刊登已獲同意的內容，並移除姓名、電話及訂單資料。
+
+在電腦用 Chrome 或 Edge 開啟 [留言管理工具](shunyi-source/review-editor.html)，選取同一資料夾的 `catalog.json`。可新增、修改、刪除或移動留言。按「儲存」後，依下方步驟建置及發佈。也可以直接編輯 `reviews` 陣列，每筆包含 `text` 及選填的整數 `rating`。只儲存文字和客人提供的分數，請勿將私人聯絡資料放入版本庫。
+
 ## 從程式碼建置
 
 站點用 Node.js 22 以上執行，不需要建置框架。如要調整上線網址，設定 SITE_URL 後重新產生 docs。

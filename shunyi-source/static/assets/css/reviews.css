@@ -1,0 +1,61 @@
+/* Homepage quotes and the shop's review form. */
+.home-reviews{margin-bottom:clamp(1.25rem,2.4vw,2.6rem)}
+.review-inner{border-block:1px solid var(--border);padding:clamp(1.15rem,2.4vw,2rem) 0 clamp(1.4rem,2.8vw,2.4rem)}
+.review-mark{position:absolute;inset:0 0 auto;pointer-events:none;text-align:center;color:var(--bronze);font:normal 3.4rem/.98 Georgia,serif}
+.review-rail{
+ display:flex;align-items:stretch;max-width:42rem;margin:auto;overflow-x:auto;cursor:pointer;
+ scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain
+}
+.review-rail::-webkit-scrollbar{display:none}
+.review-rail:focus-visible{outline:2px solid var(--honey);outline-offset:5px}
+.review-entry{
+ display:grid;position:relative;grid-template-rows:auto 1fr;row-gap:.9rem;flex:0 0 100%;min-width:0;
+ scroll-snap-align:start;scroll-snap-stop:always
+}
+.review-entry figcaption{
+ max-width:44%;min-height:1.8rem;overflow-wrap:anywhere;align-self:start;
+ font:550 .92rem/1.65 var(--sans);color:var(--pine);letter-spacing:.05em
+}
+.review-entry small{font-weight:400;color:#73644f;letter-spacing:.01em}
+.review-entry blockquote{display:grid;align-content:center;min-width:0;margin:0;text-align:center}
+.review-rail p{
+ margin:0;font:480 clamp(1rem,1.38vw,1.22rem)/1.9 var(--serif);letter-spacing:.045em;
+ text-wrap:balance;overflow-wrap:anywhere;white-space:pre-line;line-break:strict
+}
+.review-score{position:absolute;right:0;top:.25rem;display:flex;align-items:center;gap:.4rem;color:var(--honey);font:500 .9rem var(--sans)}
+.review-score .ico{width:1rem;height:1rem;fill:currentColor}
+.contact-card .review-write{min-height:46px;gap:.55rem;padding:.6rem 1rem;border-color:#ac9a81;margin-top:.8rem}
+.review-write .ico{width:17px;height:17px}
+#review-form{margin:auto;width:min(28rem,calc(100% - 2rem));max-height:92vh;max-height:92dvh;overscroll-behavior:contain}
+#review-form form{padding:clamp(1.2rem,5vw,2rem);position:relative}
+#review-form .close{position:absolute;right:.8rem;top:.7rem}
+#review-form fieldset{min-width:0;margin:0 0 1.1rem;padding:0;border:0}
+#review-form legend,.review-field label{padding:0;font:580 1.05rem/1.6 var(--serif);letter-spacing:.065em}
+#review-form legend{max-width:calc(100% - 2.5rem)}
+.review-stars{display:flex;margin:.3rem 0 0 -.55rem;width:min(15rem,calc(100% + 1rem))}
+.review-stars label{display:grid;place-items:center;flex:1;position:relative;min-height:46px;color:#856632;cursor:pointer}
+.review-stars input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.review-stars .ico{width:27px;height:27px;stroke-width:1.35}
+.review-stars label:has(input:focus-visible){outline:2px solid var(--pine);outline-offset:-2px}
+.review-stars label:has(input:checked) .ico,.review-stars label:has(~label input:checked) .ico{fill:currentColor}
+@media(hover:hover){
+ .review-stars:has(label:hover) .ico{fill:none}
+ .review-stars:has(label:hover) label:hover .ico,.review-stars:has(label:hover) label:has(~label:hover) .ico{fill:currentColor}
+}
+.review-field{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.45rem}
+#review-length{font:400 .8rem/1.5 var(--sans);font-variant-numeric:tabular-nums;color:#68665e;white-space:nowrap}
+#review-text{display:block;width:100%;padding:.7rem .85rem;border:1px solid #ac9a81;background:#fff;border-radius:0;resize:vertical;color:var(--ink);font:400 1rem/1.65 var(--sans)}
+#review-text:focus-visible{outline:2px solid var(--pine);outline-offset:1px}
+.review-consent{display:flex;gap:.58rem;align-items:flex-start;padding:1rem 0 1.35rem;font:400 .9rem/1.6 var(--sans);cursor:pointer}
+.review-consent input{flex:none;margin:.17rem 0 0;width:1.08rem;height:1.08rem;accent-color:var(--pine)}
+#review-form .btn{width:100%;gap:.65rem;white-space:normal}
+#review-form p{margin-top:.7rem;color:var(--text);font:400 .8rem/1.5 var(--sans);text-align:center}
+@media(max-width:480px){
+ .review-entry{row-gap:.55rem}
+ .review-entry figcaption{font-size:.87rem}
+ .review-rail p{letter-spacing:.025em;line-height:1.85}
+}
+@media(forced-colors:active){
+ .review-stars label:has(input:checked){outline:2px solid Highlight}
+ .review-stars .ico{forced-color-adjust:none;color:ButtonText}
+}
