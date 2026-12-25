@@ -724,7 +724,7 @@ html:lang(zh) :is(.service-with-hint small,.ritual-summary){word-break:keep-all;
 .cart-total{display:flex;justify-content:space-between;gap:.75rem;padding-top:.95rem;overflow-wrap:anywhere;border-top:1px solid #ad8a5740}
 .giving-note{font-size:.89rem;line-height:1.7;color:var(--text);overflow-wrap:anywhere;padding:.6rem 0}
 .js .giving-note button{display:inline-grid!important;place-items:center;vertical-align:middle;position:relative;bottom:.15em;width:2rem;height:2rem;margin-block:-.4rem;background:none;border:0;padding:0;color:var(--honey);border-radius:50%}
-.giving-note button .ico{width:1.15rem;height:1.15rem}
+.giving-note button .ico{width:.9375rem;height:.9375rem}
 .js .giving-note button:hover{color:var(--pine)}
 .js .giving-note+.product-purchase.interactive{margin-top:.72rem}
 #partners,#purchase-dialog{margin:auto;width:min(26rem,90vw);max-height:90dvh;border-radius:16px;box-shadow:0 14px 62px #061d1840;overscroll-behavior:contain;overflow-wrap:anywhere}
