@@ -47,8 +47,7 @@
   pending.src=new URL('assets/icons/product-pending.svg',root).href;
   const caption=document.createElement('span');
   caption.className='pending-caption';caption.textContent='相片準備中';
-  const code=document.createElement('small');code.setAttribute('translate','no');
-  fallback.append(pending,caption,code);
+  fallback.append(pending,caption);
   first.replaceWith(fallback,content);
   main.fetchPriority='high';
   window.shopGalleryPhotos=key=>{
@@ -74,7 +73,6 @@
     thumbs.replaceChildren(fragment);
     large.hidden=controls.hidden=!slots.length;
     fallback.hidden=Boolean(slots.length);
-    code.textContent=key;
     return buttons;
   };
   window.shopGalleryPhotos(gallery.dataset.productGallery);

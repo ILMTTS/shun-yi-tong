@@ -114,7 +114,7 @@ const hasCover=p=>covers.has(p.id);
 const previewImage=p=>p.code?(covers.get(p.id)||pending):photoFile(p.images[0][0],imageSizes(p.images[0][0])[0]);
 const artwork=(p,priority=false,detail=false)=>hasCover(p)
  ?`<span class="product-artwork ready" data-product-photo="${txt(p.code)}"><img src="${detail?'/assets/hd/'+p.id+'__001.webp?v=546':covers.get(p.id)}" alt="${txt(p.name)}" loading="${priority?'eager':'lazy'}" decoding="async"></span>`
- :`<span class="product-artwork" data-product-photo="${txt(p.code)}"><img class="pending-art" src="${pending}" width="600" height="440" loading="lazy" alt=""><span class="pending-caption">相片準備中</span>${detail?`<small translate="no">${txt(p.code)}</small>`:''}</span>`;
+ :`<span class="product-artwork" data-product-photo="${txt(p.code)}"><img class="pending-art" src="${pending}" width="600" height="440" loading="lazy" alt=""><span class="pending-caption">相片準備中</span></span>`;
 function photo(name,alt,sizes='(max-width: 700px) 94vw, 34vw',cls='',high=false){
  const sizesList=imageSizes(name);
  for(const width of sizesList)if(!has(photoFile(name,width)))throw Error('Missing image '+name+' '+width)
@@ -250,22 +250,22 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=565" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=581-menu">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=11-gate">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=581-menu">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=582-beads">':''}
  ${path==='/members/'?'<link rel="stylesheet" href="/assets/css/members.css?v=17">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}
  <script src="/assets/scripts/load.js?v=15"></script>
  <script src="/assets/scripts/english.js?v=572-wa" defer></script>
  <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
- <script src="/assets/scripts/store-words.js?v=577-christmas" defer></script>
+ <script src="/assets/scripts/store-words.js?v=582-beads" defer></script>
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
- <script src="/assets/scripts/store-photos.js?v=578-variants" defer></script>
+ <script src="/assets/scripts/store-photos.js?v=582-beads" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>
  <script src="/assets/scripts/fx.js?v=576-price" defer></script>
  <script src="/assets/scripts/member-access.js?v=1" defer></script>
  <script src="/assets/scripts/members.js?v=18-variants" defer></script>
  <script src="/assets/scripts/product-groups.js?v=1" defer></script>
  <script src="/assets/scripts/site.js?v=581-menu" defer></script>
- <script src="/assets/scripts/cart.js?v=580-gate" defer></script>
+ <script src="/assets/scripts/cart.js?v=582-beads" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=17-variants" defer></script>':''}
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
@@ -311,53 +311,42 @@ function priceText(p,amount=p.low,live=false,placement='detail',sale=onSale(p),s
 }
 const colours=new Map([['大紅','red'],['暗紅','burgundy'],['黑','black']]);
 const wristSize=/^(?:手圍)?(\d+(?:\.\d+)?)(?:cm)?-(\d+(?:\.\d+)?)cm(?:[\s/-]+(.+))?$/i;
-function skuOptions(p,option){
- const counts=new Map();
- for(const {title} of p.variants)counts.set(title,(counts.get(title)||0)+1);
- return `<fieldset class="variant-options"><legend><span>選擇規格</span><strong id="variant-title" aria-hidden="true">${map(p.variants,v=>
-  `<span translate="no"${v===option?'':' hidden'}>${txt(v.title)} · ${txt(v.code)}</span>`)}</strong></legend>
- <div class="sku-choices">${map(p.variants,v=>`<label class="variant-choice sku-choice">
-  <input type="radio" name="variant" value="${v.sku}" aria-label="${txt(v.title)} · ${txt(v.code)}" data-sku="${v.sku}" data-code="${txt(v.code)}" data-variant="" data-price="${v.price}" data-sale="${Number(v.sale)}" data-size="${txt(sourceById.get(v.sku).size)}" autocomplete="off"${v===option?' checked':''}>
-  <span translate="no">${txt(v.title)}</span>${counts.get(v.title)>1?`<small translate="no">${txt(v.code)}</small>`:''}
- </label>`)}</div></fieldset>`;
-}
+const beadSize=title=>parseFloat(title.replace(/^≈ /,'').replace(',','.'));
 function variantOptions(p,option){
- const options=p.variants;
- const initial=options.indexOf(option);
- if(initial<0)throw Error('Missing lowest price option '+p.id);
- const bead=options.every(v=>/^\d+(?:\.\d+)?mm$/i.test(v.title));
- const sizes=options.map(v=>v.title.match(wristSize));
- const wrist=sizes.every(Boolean);
- const colour=options.every(v=>colours.has(v.title));
+ const sku=Boolean(p.members);
+ const wrist=p.variants.every(v=>wristSize.test(v.title));
+ const colour=p.variants.every(v=>colours.has(v.title));
+ const bead=sku||p.variants.every(v=>/^\d+(?:\.\d+)?\s*mm$/i.test(v.title));
  const heading=bead?'珠徑':wrist?'手圍':colour?'顏色':'選擇規格';
- const tone=p.materials==='白水晶'?'clear':p.materials.includes('金')?'gold':p.materials.includes('銀')?'silver':'dark';
- const title=(v,i)=>txt(v.title||String(i+1));
- const labels=map(options,(v,i)=>{
-   const size=wrist&&sizes[i];
-   const name=size?`<span translate="no">${size[1]}–${size[2]} cm</span>${size[3]?` <span>${txt(size[3])}</span>`:''}`:title(v,i);
-   return `<span${i===initial?'':' hidden'}>${name}</span>`;
- });
+ // Keep the catalogue index for cart links even if display order changes.
+ const choices=p.variants.map((v,index)=>{
+   const size=wrist&&v.title.match(wristSize);
+   const measure=bead?beadSize(v.title):size?Number(size[1]):index;
+   const name=size?`<span translate="no">${size[1]}–${size[2]} cm</span>${size[3]?` <span>${txt(size[3])}</span>`:''}`:txt(v.title);
+   return {v,index,size,measure,name};
+ }).sort((a,b)=>a.measure-b.measure);
+ const low=choices[0].measure,range=choices.at(-1).measure-low;
+ const labels=map(choices,({v,name})=>`<span${bead?' translate="no"':''}${v===option?'':' hidden'}>${name}</span>`);
  return `<fieldset class="variant-options"><legend><span>${heading}</span><strong id="variant-title" aria-hidden="true">${labels}</strong></legend>
- <div class="variant-choices${wrist?' wrist-choices':''}">${map(options,(v,i)=>{
-   const size=wrist&&sizes[i];
-   let icon='',caption=title(v,i);
-   if(bead)icon=`<span class="bead bead-${tone}" data-mm="${parseFloat(v.title)}"></span>`;
-   if(colour)icon=`<span class="swatch swatch-${colours.get(v.title)}"></span>`;
-   if(size){
-     icon=`<span class="wrist-size" translate="no" aria-hidden="true">${size[1]}–${size[2]} <small>cm</small></span>`;
-     caption=txt(size[3]);
-   }
-   return `<label class="variant-choice${size?' variant-wrist':''}">
-    <input type="radio" name="variant" value="${i}" data-variant="${txt(v.title)}" data-price="${v.price}" aria-label="${title(v,i)}" autocomplete="off"${i===initial?' checked':''}>
-    ${size?icon:`<span class="variant-circle" aria-hidden="true">${icon||txt(i+1)}</span>`}${caption?`<span class="variant-caption">${caption}</span>`:''}
+ <div class="sku-choices">${map(choices,({v,index,measure,size},i)=>{
+   const diameter=range&&(bead||wrist)?Math.round(20+16*(measure-low)/range):28;
+   const path='/assets/beads/'+(v.sku||p.id)+'.webp';
+   const tone=colours.get(v.title)||(size?.[3]==='紅虎眼'?'burgundy':'jade');
+   const src=bead&&has(path)?path:'/assets/icons/bead-'+tone+'.svg';
+   const attrs=sku?` data-sku="${v.sku}" data-code="${txt(v.code)}" data-sale="${Number(v.sale)}" data-size="${txt(sourceById.get(v.sku).size)}"`:'';
+   const same=choices.filter(c=>c.v.title===v.title);
+   const position=same.length>1?` · ${same.indexOf(choices[i])+1}/${same.length}`:'';
+   return `<label class="variant-choice sku-choice">
+    <input type="radio" name="variant" value="${v.sku||index}" aria-label="${txt(v.title)}${position}"${attrs} data-variant="${sku?'':txt(v.title)}" data-price="${v.price}" autocomplete="off"${v===option?' checked':''}>
+    <img src="${src}" width="${diameter}" height="${diameter}" alt="">
    </label>`;
  })}</div></fieldset>`;
 }
 function purchase(p,option){
  const multiple=p.variants.length>1;
- const fallback=multiple?`<noscript>${map(p.variants,v=>`<p>${v.sku?`<a href="${productUrl(sourceById.get(v.sku))}">${txt(v.title)} · ${txt(v.code)}</a>`:txt(v.title)} · ${priceText(p,v.price,false,'detail',v.sale)}</p>`)}</noscript>`:'';
+ const fallback=multiple?`<noscript>${map(p.variants,v=>`<p>${v.sku?`<a href="${productUrl(sourceById.get(v.sku))}">${txt(v.title)}</a>`:txt(v.title)} · ${priceText(p,v.price,false,'detail',v.sale)}</p>`)}</noscript>`:'';
  return `<div class="product-purchase interactive" id="purchase" data-product="${p.id}"${multiple?'':` data-variant="${txt(p.variants[0].title)}"`}>
- ${p.members?skuOptions(p,option):multiple?variantOptions(p,option):''}
+ ${multiple?variantOptions(p,option):''}
  <div class="purchase-bar"><button type="button" class="btn btn-solid" id="cart-add">${I('cart')}${priceText(p,option.price,false,'button',option.sale)}<span class="purchase-label">加入購物車</span></button></div>
  <p id="cart-product-status" role="status"></p></div>${fallback}`;
 }
@@ -412,7 +401,7 @@ const seriesFilter=`<select id="catalog-series" aria-label="分類"><option valu
 function catalogueResults(list,overview,saleOnly=false){
  return `<div id="series-results" class="catalog-results">
   <div class="catalog-tools">${overview?'':'<h2>按寓意選物</h2>'}<div class="catalog-fields interactive">
-   <label class="catalog-search interactive">${I('search')}<input type="search" maxlength="80" data-catalog-search aria-label="輸入品名、石材或編號" placeholder="輸入品名、石材或編號"></label>
+   <label class="catalog-search interactive">${I('search')}<input type="search" maxlength="80" data-catalog-search aria-label="輸入品名或石材" placeholder="輸入品名或石材"></label>
    ${overview?seriesFilter:''}${budgetFilter('catalog-price')}
   </div></div>
  <div class="filterbar interactive"><div class="filters" aria-label="按心願篩選" role="group"><span class="filter-label">${I('tune')}寓意</span>
@@ -503,7 +492,7 @@ function productPage(p,alias){
  const c=get(C,p.category),canonical=productUrl(p),path=alias?productUrl(alias):canonical;
  const option=(alias&&p.variants.find(v=>v.sku===alias.id))||preferred(p);
  const item=displaySource(p,option);
- const msg=`你好，想查詢「${p.name}」（${item.code}）的規格、實物相及供應，謝謝。`;
+ const msg=`你好，想查詢「${p.name}」的規格、實物相及供應，謝謝。`;
  const appearances=E.filter(e=>e.products.some(id=>p.id===id||groupById.get(id)===p));
  const itemBody=`<section class="product-shell shell"><div class="gallery" data-product-gallery="${txt(item.code)}" data-item-name="${txt(p.name)}"${p.members?' data-variant-gallery':''}>
  ${artwork(item,true,true)}<template><button class="large-image js-zoom" type="button" aria-label="放大${txt(p.name)}圖片" aria-haspopup="dialog"><img class="main-photo" alt="${txt(p.name)}"><span class="zoom-icon interactive">${I('zoom')}</span></button>
@@ -512,7 +501,7 @@ function productPage(p,alias){
  ${quickSave(p)}
  </div>
  <div class="product-summary">
- <nav aria-label="麵包屑" class="crumb"><a href="/">首頁</a>${I('next')}<a href="/collection/">產品系列</a>${I('next')}<a href="${catUrl(c)}">${txt(c.name)}</a><span aria-current="page" translate="no" data-current-code>${txt(item.code)}</span></nav>
+ <nav aria-label="麵包屑" class="crumb"><a href="/">首頁</a>${I('next')}<a href="/collection/">產品系列</a>${I('next')}<a href="${catUrl(c)}">${txt(c.name)}</a></nav>
  <h1 data-full-title="${txt(p.originalName||p.name)}">${txt(p.name)}</h1>
  <p class="product-en" lang="en">${txt(p.english)}</p>
  ${p.variants.length===1&&p.size&&!p.name.includes(p.size)?`<p class="product-size">${txt(p.size)}</p>`:''}
@@ -520,11 +509,11 @@ function productPage(p,alias){
  ${p.members?'':`<p class="prose">${txt(p.description)}</p>`}
  ${purchase(p,option)}
  ${p.members?`<p class="prose">${txt(p.description)}</p>`:''}
- <div class="prod-buy">${contactButton(msg,'按編號查詢','btn-border').replace('<a ',`<a data-variant-contact data-contact-code="${txt(item.code)}" `)}${showcase?'':`<button type="button" class="btn btn-border interactive" data-add="${p.id}" data-item-name="${txt(p.name)}" aria-pressed="false">${I(savedIcon)}${I('tick')}<span data-add-label>加入清單</span></button>`}</div>
+ <div class="prod-buy"><a data-variant-contact href="${whatsapp}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer">${I('contact')}<span>WhatsApp 查詢</span></a>${showcase?'':`<button type="button" class="btn btn-border interactive" data-add="${p.id}" data-item-name="${txt(p.name)}" aria-pressed="false">${I(savedIcon)}${I('tick')}<span data-add-label>加入清單</span></button>`}</div>
  ${givingNote}
  <div class="faq-list">
  <details class="fold" id="piece-details"><summary>詳細資料${I('plus')}</summary><div>
- <dl class="facts">${map(item.facts,([name,val])=>`<div><dt>${txt(name)}</dt><dd${name==='款式編號'?' data-current-code translate="no"':name==='規格'?' data-current-size':''}>${txt(val)}</dd></div>`)}</dl>
+ <dl class="facts">${map(item.facts.filter(([name])=>name!=='款式編號'),([name,val])=>`<div><dt>${txt(name)}</dt><dd${name==='規格'?' data-current-size':''}>${txt(val)}</dd></div>`)}</dl>
  <div class="meanings">${map(p.meaning,id=>`<a href="/collection/?wish=${id}" data-wish-link="${txt(get(M,id).name)}">${I(get(M,id).icon)}${txt(get(M,id).name)}</a>`)}</div>
  <p class="fineprint"><span>部分圖片為合成示意，實物的色澤、排列及比例或有不同。</span><br>每款飾物的寓意源自文化習俗，實際色澤、尺寸及供應請先查詢。</p>
  </div></details>

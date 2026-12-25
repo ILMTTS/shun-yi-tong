@@ -30,21 +30,35 @@ test('the membership prompt is a dismissible dialog outside the product controls
   assert.match(page,/id="cart-gate" class="cart-gate" hidden/);
 });
 
-test('product pages keep the gallery heart and only show codes for ambiguous size buttons',()=>{
+test('only the selected specification is shown and customer-facing controls omit item codes',()=>{
   for(const row of index){
     const html=detail(row.id);
     assert.doesNotMatch(html,/variant-view|data-add-label/,row.id);
     assert.match(html,/class="gallery"[^]*?class="tools heart-toggle interactive"/,row.id);
     assert.match(html,/class="prod-buy"><a data-variant-contact[^\n]+?<\/a><\/div>/,row.id);
-    if(!row.variants[0].sku)continue;
+    assert.doesNotMatch(html,/data-current-code|按編號查詢|<dt>款式編號|data-contact-code/,row.id);
+    const contact=html.match(/data-variant-contact href="([^"]+)"/)[1];
+    assert.doesNotMatch(new URL(contact).searchParams.get('text'),/\b[A-Z]{2}-[A-Z0-9]+\b/,row.id);
+    if(row.variants.length<2)continue;
     const labels=[...html.matchAll(/<label class="variant-choice sku-choice">([\s\S]*?)<\/label>/g)];
     assert.equal(labels.length,row.variants.length,row.id);
-    for(const [i,v] of row.variants.entries()){
-      const label=labels[i][1];
-      assert.doesNotMatch(label,/<img/,v.sku);
-      assert.ok(label.includes('aria-label="'+v.title+' · '+v.code+'"'),v.sku);
-      assert.ok(label.includes('<span translate="no">'+v.title+'</span>'),v.sku);
-      assert.equal(label.includes('<small translate="no">'+v.code+'</small>'),row.variants.some(other=>other!==v&&other.title===v.title),v.sku);
+    const legend=html.match(/id="variant-title"[^>]*>(.+?)<\/strong>/)[1];
+    assert.doesNotMatch(legend,/\b[A-Z]{2}-[A-Z0-9]+\b/,row.id);
+    assert.equal((legend.match(/ hidden/g)||[]).length,row.variants.length-1,row.id);
+    let lastSize=0,lastWidth=0;
+    for(const [,label] of labels){
+      assert.equal(label.replace(/<[^>]+>/g,'').trim(),'',row.id);
+      assert.doesNotMatch(label,/aria-label="[^"]*\b[A-Z]{2}-[A-Z0-9]+/,row.id);
+      const [,src,width]=label.match(/<img src="\/shun-yi-tong\/([^"]+)" width="(\d+)"/);
+      assert.ok(existsSync(new URL('../docs/'+src,import.meta.url)),src);
+      const value=label.match(/value="([^"]+)"/)[1];
+      const v=row.variants.find(v=>v.sku===value)||row.variants[Number(value)];
+      assert.ok(label.includes('aria-label="'+v.title),value);
+      if(v.sku)assert.equal(src,'assets/beads/'+v.sku+'.webp');
+      const size=Number(v.title.match(/\d+(?:\.\d+)?/)?.[0]||0);
+      assert.ok(size>=lastSize && Number(width)>=lastWidth,row.id);
+      if(lastWidth&&size===lastSize)assert.equal(Number(width),lastWidth,row.id);
+      lastSize=size;lastWidth=Number(width);
     }
   }
 });
@@ -85,9 +99,10 @@ test('each original SKU and option survives grouping, with its own photo, price 
       assert.deepEqual(row.variants,raw.get(row.id).variants,row.id);
       assert.equal(inputs.length,row.variants.length===1?0:row.variants.length,row.id);
       if(inputs.length)for(const [i,v] of row.variants.entries()){
-        assert.ok(inputs[i].includes('value="'+i+'"'),row.id);
-        assert.ok(inputs[i].includes('data-price="'+v.price+'"'),row.id);
-        assert.equal(inputs[i].includes(' checked'),v===first,row.id);
+        const input=inputs.find(el=>el.includes('value="'+i+'"'));
+        assert.ok(input.includes('data-price="'+v.price+'"'),row.id);
+        assert.ok(input.includes('data-variant="'+v.title+'"'),row.id);
+        assert.equal(input.includes(' checked'),v===first,row.id);
       }
     }
   }
@@ -119,6 +134,6 @@ test('a cheaper existing option later in the list is selected without changing i
   render(data,(name,content)=>{if(name==='products/'+p.id+'/index.html')html=content},()=>true);
   assert.equal(price(html),p.low);
   const inputs=radios(html);
-  assert.doesNotMatch(inputs[0],/ checked/);
+  assert.doesNotMatch(inputs.find(el=>el.includes('value="0"')),/ checked/);
   assert.match(inputs.find(input=>input.includes(' checked')),new RegExp('data-price="'+p.low+'"'));
 });

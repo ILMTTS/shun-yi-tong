@@ -60,9 +60,9 @@
     const li = itemTemplate.content.firstElementChild.cloneNode(true);
     li.dataset.line = key(row);
     const name = li.querySelector('a'), option = li.querySelector('.cart-variant');
-    name.textContent = row.product?.title || row.id.toUpperCase();
+    name.textContent = row.product?.title || '此規格已下架';
     if (row.product) name.href = sitePath(row.product.to+(row.option?.sku?'?variant='+row.option.sku:''));
-    option.textContent = row.option ? [row.option.title,row.option.code].filter(Boolean).join(' · ') : '此規格已下架';
+    option.textContent = row.option ? row.option.title : '此規格已下架';
     option.hidden = !option.textContent;
     if (row.option && (row.option.sale??row.product.sale)) {
       const label=document.createElement('span');
@@ -144,25 +144,24 @@
       const productPrices = document.querySelectorAll('.ask-line [data-money], #cart-add [data-money]');
       const saleLabel = document.querySelector('.ask-line .sale-badge');
       const contactLink = document.querySelector('[data-variant-contact]');
-      let lastContactCode;
+      const titles = [...byId('variant-title').children];
       function updateContact(){
-        const code=selected()?.dataset.code;
-        if(!contactLink||!code)return;
+        if(!contactLink)return;
+        const option=selected();
+        const position=options.indexOf(option);
+        const spec=titles[position].textContent.trim();
+        const duplicate=titles.some((t,i)=>i!==position && t.textContent.trim()===spec);
+        const selection=spec+(duplicate?'，左起第 '+(position+1)+' 顆':'');
+        const name=document.querySelector('.gallery').dataset.itemName;
         const url=new URL(contactLink.href);
-        const originalCode=contactLink.dataset.contactCode;
-        const message=url.searchParams.get('text');
-        const next=message?.replace(/\b[A-Z]{2}-[A-Z0-9]+\b/g,value=>value===originalCode||value===lastContactCode?code:value);
-        if(next&&next!==message){
-          url.searchParams.set('text',next);
-          contactLink.href=url.href;
-        }
-        lastContactCode=code;
+        url.searchParams.set('text','你好，想查詢「'+name+'」（'+selection+'）的規格、實物相及供應，謝謝。');
+        contactLink.href=url.href;
       }
       window.addEventListener('shunyi:language',updateContact);
-      const titles = [...byId('variant-title').children];
       const updateSelection = () => {
         const option = selected();
         titles.forEach((title,i) => { title.hidden = options[i] !== option; });
+        updateContact();
         const {sku,code,size,sale}=option.dataset;
         for (const price of productPrices) {
           if(sku){
@@ -174,9 +173,7 @@
         }
         if(sku){
           if(saleLabel)saleLabel.hidden=sale!=='1';
-          for(const el of document.querySelectorAll('[data-current-code]'))el.textContent=code;
           for(const el of document.querySelectorAll('[data-current-size]'))el.textContent=size;
-          updateContact();
           document.dispatchEvent(new CustomEvent('shunyi:variant',{detail:{sku,code}}));
         }
       };
@@ -241,8 +238,13 @@
     } else if (value.length > 28 || !/^\+?[0-9(). -]+$/.test(value) || !/^\d{7,15}$/.test(value.replace(/\D/g,''))) {
       return reject('請輸入有效的聯絡電話。');
     }
-    const lines = currentRows.map(row => row.id.toUpperCase()+(row.option.title?' / '+row.option.title:'')+
-      ' × '+row.quantity+((row.option.sale??row.product.sale)?'（聖誕禮遇）':'')+' HKD '+linePrice(row));
+    const lines = currentRows.map(row => {
+      const variants=row.product.variants;
+      const duplicate=row.option.sku&&variants.some(v=>v!==row.option&&v.title===row.option.title);
+      const position=duplicate?'（左起第 '+(variants.indexOf(row.option)+1)+' 顆）':'';
+      return row.product.title+(row.option.title?' / '+row.option.title:'')+position+
+      ' × '+row.quantity+((row.option.sale??row.product.sale)?'（聖誕禮遇）':'')+' HKD '+linePrice(row);
+    });
     const message = ['你好，我想確認這張訂單。',...lines,'商品小計（參考） HKD '+subtotal(),
       '首單免運費，請幫我核對是否首次訂購。',
       (isEmail?'聯絡電郵 ':'聯絡電話 ')+value].join('\n');
