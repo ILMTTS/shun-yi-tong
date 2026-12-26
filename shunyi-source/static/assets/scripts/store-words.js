@@ -140,5 +140,12 @@
     th:'ตัวเลือกเดียว', ja:'1種類のみ', ko:'단일 옵션', ms:'Satu pilihan', fr:'Option unique', de:'Eine Variante'
   };
   for (const code of Object.keys(oneOption)) words[code]['單一規格'] = oneOption[code];
+  const shopBracelets = {
+    en:'Shop crystal bracelets', 'zh-CN':'选购水晶手链', fil:'Mga pulseras na kristal',
+    id:'Pilih gelang kristal', hi:'क्रिस्टल ब्रेसलेट खरीदें', th:'เลือกซื้อสร้อยข้อมือคริสตัล',
+    ja:'水晶ブレスレットを見る', ko:'크리스털 팔찌 보기', ms:'Pilih gelang kristal',
+    fr:'Bracelets en cristal', de:'Kristallarmbänder'
+  };
+  for (const code of Object.keys(shopBracelets)) words[code]['選購水晶手鏈'] = shopBracelets[code];
   window.storeWords = words;
 })();

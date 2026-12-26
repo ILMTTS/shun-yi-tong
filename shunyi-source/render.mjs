@@ -289,13 +289,13 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=599" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=599">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=594">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=599">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=604">':''}
  <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">${home||path==='/contact/'?'\n <link rel="stylesheet" href="/assets/css/reviews.css?v=602">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}${path==='/members/'?'\n <link rel="stylesheet" href="/assets/css/member-centre.css?v=593">':''}
  <script src="/assets/scripts/load.js?v=15"></script>${home?'\n <script src="/assets/scripts/home-picks.js?v=595" defer></script>':''}
  <script src="/assets/scripts/english.js?v=572-wa" defer></script>
  <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
- <script src="/assets/scripts/store-words.js?v=596-cart" defer></script>${home||path==='/contact/'?'\n <script src="/assets/scripts/reviews.js?v=603" defer></script>':''}
+ <script src="/assets/scripts/store-words.js?v=${home?'604':'596-cart'}" defer></script>${home||path==='/contact/'?'\n <script src="/assets/scripts/reviews.js?v=603" defer></script>':''}
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=582-beads" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>
@@ -424,6 +424,12 @@ const heroSlide=(slide,i)=>{
  const wide=map([1440,2060,2560],w=>`/assets/photos/panorama-${id}-${w}.webp ${w}w, `).slice(0,-2);
  const tall=map([740,1140],w=>`/assets/photos/portrait-${id}-${w}.webp ${w}w, `).slice(0,-2);
  const handle=i===0?'h1':'h2';
+ const actions=slide.cta?.trim()
+  ? `<div class="hero-ctas">${button(slide.to==='/collection/'?'#catalog':slide.to,slide.cta,'btn-gold')}</div>`
+  : i===0&&id==='mist' ? `<div class="mist-links">
+   <a href="/collection/bracelet/">選購水晶手鏈</a>
+   <a href="/services/">了解祈福服務</a>
+  </div>` : '';
  return `<article class="hero-slide ${i===0?'is-current':''}" data-slide="${i}" aria-label="第 ${i+1} 張，共 ${H.length} 張" ${i===0?'':'aria-hidden="true" inert'}>
  <picture class="hero-art"><source media="(max-width: 550px), (max-width: 760px) and (orientation: portrait)" srcset="${tall}" sizes="100vw">
  <img src="/assets/photos/panorama-${id}-1440.webp" srcset="${wide}" sizes="100vw" alt="${txt(slide.alt)}" decoding="async" ${i===0?'fetchpriority="high" loading="eager"':'fetchpriority="low" loading="lazy"'}></picture>
@@ -431,7 +437,7 @@ const heroSlide=(slide,i)=>{
  <div class="hero-copy"><p class="hero-sign"><i></i><span>${txt(slide.series)}</span><span lang="en">${txt(slide.english)}</span></p>
  <${handle} class="hero-title"><span>${txt(slide.headline[0])}</span><span>${txt(slide.headline[1])}${stamp}</span></${handle}>
  <p class="hero-desc">${txt(slide.line)}</p>
- ${slide.cta?.trim()?`<div class="hero-ctas">${button(slide.to==='/collection/'?'#catalog':slide.to,slide.cta,'btn-gold')}</div>`:''}</div>
+ ${actions}</div>
  </div></article>`;
 }
 const carousel=H.length===1?`<section class="hero" aria-label="順願閣精選系列">${heroSlide(H[0],0)}</section>`:`<section class="hero" data-interval="5000" aria-label="順願閣精選系列" aria-describedby="hero-instructions" aria-roledescription="輪播" aria-keyshortcuts="ArrowLeft ArrowRight Space" tabindex="0">
