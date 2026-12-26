@@ -295,7 +295,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/load.js?v=15"></script>${home?'\n <script src="/assets/scripts/home-picks.js?v=595" defer></script>':''}
  <script src="/assets/scripts/english.js?v=572-wa" defer></script>
  <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
- <script src="/assets/scripts/store-words.js?v=596-cart" defer></script>${home||path==='/contact/'?'\n <script src="/assets/scripts/reviews.js?v=602" defer></script>':''}
+ <script src="/assets/scripts/store-words.js?v=596-cart" defer></script>${home||path==='/contact/'?'\n <script src="/assets/scripts/reviews.js?v=603" defer></script>':''}
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=582-beads" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>
@@ -526,10 +526,10 @@ const reviewDialog=`
   <p>請在 WhatsApp 對話中確認並送出。</p>
  </form>
 </dialog>`;
-const homeReviews=reviews.length?`<section class="shell home-reviews" id="reviews" aria-label="留言評價" data-nosnippet>
- <div class="review-title">評價</div>
+const homeReviews=reviews.length?`<section class="shell home-reviews" id="reviews" aria-label="客戶評價" data-nosnippet>
+ <div class="review-title">客戶評價</div>
  <div class="review-inner">
-  <div class="review-rail" id="review-rail" tabindex="0" role="group" aria-label="留言評價">
+  <div class="review-rail" id="review-rail" tabindex="0" role="group" aria-label="客戶評價">
    ${map(reviews,({text,rating,alias,exampleRating})=>{
     if(typeof text!=='string'||!text.trim()||(showExamples?rating!=null:exampleRating!=null))throw Error('Invalid review');
     return `<figure class="review-entry">
