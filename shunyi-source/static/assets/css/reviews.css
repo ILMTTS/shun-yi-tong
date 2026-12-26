@@ -1,6 +1,9 @@
 /* Homepage quotes and the shop's review form. */
 .home-reviews{margin-bottom:clamp(.85rem,1.7vw,1.7rem)}
 .review-inner{border-block:1px solid var(--border);padding:clamp(.85rem,1.65vw,1.4rem) 0 clamp(1rem,2vw,1.65rem)}
+.review-samples{display:flex;align-items:center;gap:1rem;font:450 .875rem/1.5 var(--serif);letter-spacing:.06em;color:var(--honey)}
+.review-samples::before,.review-samples::after{content:"";flex:1;border-top:1px solid var(--border)}
+.review-samples + .review-inner{border-top:0;padding-top:.65rem}
 .review-mark{position:absolute;inset:0 0 auto;pointer-events:none;text-align:center;color:var(--bronze);font:normal 2.6rem/.98 Georgia,serif}
 .review-rail{
  display:flex;align-items:stretch;max-width:38rem;margin:auto;overflow-x:auto;cursor:pointer;
@@ -18,14 +21,11 @@
  max-width:44%;min-height:1.35rem;overflow-wrap:anywhere;align-self:start;
  font-size:clamp(.8125rem,1vw,.875rem);line-height:1.55;color:var(--ink);letter-spacing:.025em
 }
-.review-entry small{font:inherit;letter-spacing:inherit}
 .review-entry blockquote{display:grid;align-content:center;min-width:0;margin:0;text-align:center}
 .review-rail p{
  margin:0;font:inherit;letter-spacing:.025em;
  text-wrap:balance;overflow-wrap:anywhere;white-space:pre-line;line-break:strict
 }
-.review-entry:has(.review-example){grid-template-rows:auto auto 1fr}
-.review-example{grid-row:2;text-align:center;font-size:.8125rem;line-height:1.5;color:var(--honey);letter-spacing:.04em}
 .review-score{position:absolute;right:0;top:0;display:flex;align-items:center;gap:.14rem;min-height:1.35rem;color:#a16f23}
 .review-score .ico{width:clamp(.92rem,1.25vw,1.06rem);height:auto;stroke-width:1.65}
 .review-score .star-filled{fill:currentColor}

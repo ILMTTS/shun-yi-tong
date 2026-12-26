@@ -41,26 +41,28 @@ test('a rating only appears when provided, and a review is rendered as plain tex
   assert.equal(build([]),undefined);
 });
 
-test('each example carries its own disclosure and only customer ratings appear once a review is published',()=>{
+test('examples share one label outside the carousel and only customer ratings appear once a review is published',()=>{
   const examples=[{text:'Demo A',exampleRating:4},{text:'Demo B',exampleRating:5}];
   const preview=build([],examples);
+  assert.equal(preview.match(/class="review-samples"/g).length,1);
+  assert.match(preview,/<div class="review-samples">評價示例<\/div>\s*<div class="review-inner"/);
   const entries=[...preview.matchAll(/<figure class="review-entry">([\s\S]*?)<\/figure>/g)];
   assert.equal(entries.length,examples.length);
   for(const [i,[,entry]] of entries.entries()){
-    assert.match(entry,/<span class="review-example">留言及評分均為範例<\/span>/);
+    assert.doesNotMatch(entry,/review-samples|review-example|留言及評分均為範例|（化名）/);
     assert.equal((entry.match(/class="ico star-filled"/g)||[]).length,examples[i].exampleRating);
     assert.equal((entry.match(/class="ico star-(?:filled|outline)"/g)||[]).length,5);
   }
   const published=build([{text:'Customer',rating:2}],examples);
   assert.match(published,/aria-label="2 \/ 5"/);
-  assert.doesNotMatch(published,/Demo|review-example|留言及評分均為範例/);
+  assert.doesNotMatch(published,/Demo|review-samples|評價示例/);
   assert.throws(()=>build(examples),/Invalid review/);
   assert.throws(()=>build([],[{text:'Wrong field',rating:4}]),/Invalid review/);
 });
 
-test('aliases are disclosed, unnamed entries say anonymous and neither is rendered as markup',()=>{
+test('names appear without suffixes, unnamed entries say anonymous and neither is rendered as markup',()=>{
   const html=build([{alias:'陳小姐',text:'OK'},{text:'Hello'},{alias:'<em>A</em>',text:'Test'}]);
-  assert.match(html,/陳小姐<\/span><small>（化名）/);
+  assert.match(html,/陳小姐<\/span><\/figcaption>/);
   assert.match(html,/<figcaption><span>匿名<\/span>/);
   assert.match(html,/&lt;em&gt;A&lt;\/em&gt;/);
 });

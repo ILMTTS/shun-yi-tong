@@ -77,7 +77,7 @@ On your first visit, the welcome window suggests Traditional Chinese, Simplified
 
 ## 首頁留言評價
 
-顧客留言存於 `reviews`，顧客給予的分數存於 `rating`。只有顧客留言清單為空時，首頁才顯示 `reviewExamples` 及 `exampleRating`，每則均標明「留言及評分均為範例」。範例不列入顧客評分。在留言管理工具的「留言類別」可分別編輯兩份清單。
+顧客留言存於 `reviews`，顧客給予的分數存於 `rating`。只有顧客留言清單為空時，首頁才顯示 `reviewExamples` 及 `exampleRating`，輪播區上方只標示一次「評價示例」。範例不列入顧客評分。在留言管理工具的「留言類別」可分別編輯兩份清單。
 
 [首頁留言區](https://ilmtts.github.io/shun-yi-tong/#reviews) 位於「查看全部商品」和「產品配搭」之間。讀者可滑動、點按左右兩側或使用方向鍵翻閱。左上方顯示化名或「匿名」。留言保留原文，沒有提供星級的留言不會補上評分。
 

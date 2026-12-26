@@ -27,10 +27,10 @@ label{display:block;margin-bottom:1rem}input,select,textarea{display:block;margi
  <p role="status" id="status"></p>
  <fieldset id="editor" disabled>
   <label>留言類別<select id="group"><option value="reviews">顧客留言</option><option value="reviewExamples">範例留言及模擬評分</option></select></label>
-  <p>首頁有顧客留言時只顯示顧客留言。沒有顧客留言時，首頁會逐則標示範例。</p>
+  <p>首頁有顧客留言時只顯示顧客留言。沒有顧客留言時，首頁會在輪播區上方標示「評價示例」。</p>
   <label>首頁顯示順序<select id="list"></select></label>
   <nav><button id="add">新增留言</button><button id="up">上移</button><button id="down">下移</button><button class="danger" id="remove">移除</button></nav>
-  <p>化名旁會標示「化名」。留空則顯示「匿名」。顧客留言只填寫對方提供的星級。</p>
+  <p>首頁只顯示填寫的稱呼，留空則顯示「匿名」。顧客留言只填寫對方提供的星級。</p>
   <div class="row">
    <label>化名<input id="alias" maxlength="12" autocomplete="off" placeholder="匿名"></label>
    <label>評分<select id="rating"><option value="">未提供</option><option value="1">1 星</option><option value="2">2 星</option><option value="3">3 星</option><option value="4">4 星</option><option value="5">5 星</option></select></label>

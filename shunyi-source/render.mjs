@@ -290,12 +290,12 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=599" as="font" type="font/woff2" crossorigin>
  <link rel="stylesheet" href="/assets/css/site.css?v=599">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=594">':''}
- <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">${home||path==='/contact/'?'\n <link rel="stylesheet" href="/assets/css/reviews.css?v=600">':''}
+ <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">${home||path==='/contact/'?'\n <link rel="stylesheet" href="/assets/css/reviews.css?v=601">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}${path==='/members/'?'\n <link rel="stylesheet" href="/assets/css/member-centre.css?v=593">':''}
  <script src="/assets/scripts/load.js?v=15"></script>${home?'\n <script src="/assets/scripts/home-picks.js?v=595" defer></script>':''}
  <script src="/assets/scripts/english.js?v=572-wa" defer></script>
  <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
- <script src="/assets/scripts/store-words.js?v=596-cart" defer></script>${home||path==='/contact/'?'\n <script src="/assets/scripts/reviews.js?v=600" defer></script>':''}
+ <script src="/assets/scripts/store-words.js?v=596-cart" defer></script>${home||path==='/contact/'?'\n <script src="/assets/scripts/reviews.js?v=601" defer></script>':''}
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=582-beads" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>
@@ -527,14 +527,14 @@ const reviewDialog=`
  </form>
 </dialog>`;
 const homeReviews=reviews.length?`<section class="shell home-reviews" id="reviews" aria-label="留言評價" data-nosnippet>
+ ${showExamples?'<div class="review-samples">評價示例</div>':''}
  <div class="review-inner">
   <div class="review-rail" id="review-rail" tabindex="0" role="group" aria-label="留言評價">
    ${map(reviews,({text,rating,alias,exampleRating})=>{
     if(typeof text!=='string'||!text.trim()||(showExamples?rating!=null:exampleRating!=null))throw Error('Invalid review');
     return `<figure class="review-entry">
-     <figcaption>${alias?`<span translate="no">${txt(alias)}</span><small>（化名）</small>`:'<span>匿名</span>'}${reviewScore(showExamples?exampleRating:rating)}</figcaption>
+     <figcaption>${alias?`<span translate="no">${txt(alias)}</span>`:'<span>匿名</span>'}${reviewScore(showExamples?exampleRating:rating)}</figcaption>
      <span class="review-mark" aria-hidden="true">“</span>
-     ${showExamples?'<span class="review-example">留言及評分均為範例</span>':''}
      <blockquote lang="yue-Hant-HK" translate="no"><p dir="auto">${txt(text)}</p></blockquote>
     </figure>`;
    })}
