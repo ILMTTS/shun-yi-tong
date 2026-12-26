@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const root=new URL(document.body.dataset.relative||document.body.dataset.sitePath+'/',location.href);
-  const photoURL=slot=>new URL('assets/processed/'+slot.toLowerCase()+'.webp?v=546',root).href;
-  const fullURL=slot=>new URL('assets/hd/'+slot.toLowerCase()+'.webp?v=546',root).href;
+  const photoURL=slot=>new URL('assets/processed/'+slot.toLowerCase()+'.webp?v=20261226-detail',root).href;
+  const fullURL=slot=>new URL('assets/hd/'+slot.toLowerCase()+'.webp?v=20261226-detail',root).href;
   const map=new Map();
   for(const [key,slots] of Object.entries(window.shopPhotos||{})){
     if(!/^[A-Z]{2}-[A-Z0-9]+$/.test(key)||!Array.isArray(slots))continue;
