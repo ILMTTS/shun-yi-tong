@@ -19,6 +19,8 @@ test('homepage reviews sit between the product link and pairings without extra h
   const html=section(home);
   assert.doesNotMatch(html,/<h[1-6]\b|class="micro"|class="section-head"|<button|<a |review-source|review-controls|review-pager|寫評價|未經獨立核實/);
   assert.doesNotMatch(home,/id="review-form"/);
+  assert.match(html,/class="review-title">評價</);
+  if(catalog.reviews.length)assert.doesNotMatch(html,/review-note|評價示例|僅供示例/);
   const rows=catalog.reviews.length?catalog.reviews:catalog.reviewExamples;
   assert.equal(html,build(catalog.reviews,catalog.reviewExamples));
   assert.equal((html.match(/<blockquote/g)||[]).length,rows.length);
@@ -44,18 +46,19 @@ test('a rating only appears when provided, and a review is rendered as plain tex
 test('examples share one label outside the carousel and only customer ratings appear once a review is published',()=>{
   const examples=[{text:'Demo A',exampleRating:4},{text:'Demo B',exampleRating:5}];
   const preview=build([],examples);
-  assert.equal(preview.match(/class="review-samples"/g).length,1);
-  assert.match(preview,/<div class="review-samples">評價示例<\/div>\s*<div class="review-inner"/);
+  assert.equal(preview.match(/class="review-note"/g).length,1);
+  assert.match(preview,/<div class="review-title">評價<\/div>\s*<div class="review-inner"/);
   const entries=[...preview.matchAll(/<figure class="review-entry">([\s\S]*?)<\/figure>/g)];
   assert.equal(entries.length,examples.length);
   for(const [i,[,entry]] of entries.entries()){
-    assert.doesNotMatch(entry,/review-samples|review-example|留言及評分均為範例|（化名）/);
+    assert.doesNotMatch(entry,/review-note|review-example|留言及評分均為範例|（化名）/);
     assert.equal((entry.match(/class="ico star-filled"/g)||[]).length,examples[i].exampleRating);
     assert.equal((entry.match(/class="ico star-(?:filled|outline)"/g)||[]).length,5);
   }
   const published=build([{text:'Customer',rating:2}],examples);
   assert.match(published,/aria-label="2 \/ 5"/);
-  assert.doesNotMatch(published,/Demo|review-samples|評價示例/);
+  assert.match(published,/class="review-title">評價</);
+  assert.doesNotMatch(published,/Demo|review-note|評價示例/);
   assert.throws(()=>build(examples),/Invalid review/);
   assert.throws(()=>build([],[{text:'Wrong field',rating:4}]),/Invalid review/);
 });

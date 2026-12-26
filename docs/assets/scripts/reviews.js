@@ -2,30 +2,30 @@
   'use strict';
 
   // Register review controls before language.js translates the page.
-  const labels=['留言評價','評價示例','匿名','寫評價','評分','留言',
+  const labels=['留言評價','評價','留言與星級僅供示例','匿名','寫評價','評分','留言',
     '同意店方審閱後匿名刊登我的評分和留言','前往 WhatsApp','請在 WhatsApp 對話中確認並送出。','請填寫留言。','只供店方閱讀，請勿公開。'];
   const translations={
-    'zh-CN':['留言评价','评价示例','匿名','写评价','评分','留言',
+    'zh-CN':['留言评价','评价','留言与星级仅供示例','匿名','写评价','评分','留言',
       '同意店方审核后匿名刊登我的评分和留言','前往 WhatsApp','请在 WhatsApp 对话中确认并发送。','请填写留言。','仅供店方阅读，请勿公开。'],
-    en:['Reviews','Sample reviews','Anonymous','Write a review','Rating','Your review',
+    en:['Reviews','Reviews','Comments and star ratings are examples only.','Anonymous','Write a review','Rating','Your review',
       'The shop may publish my rating and comment anonymously after review.','Open WhatsApp','Confirm and send your message in WhatsApp.','Please write a review.','For the shop only. Please do not publish.'],
-    fil:['Mga review','Mga halimbawang review','Hindi nagpakilala','Sumulat ng review','Rating','Komento',
+    fil:['Mga review','Mga review','Mga halimbawa lamang ang mga komento at rating.','Hindi nagpakilala','Sumulat ng review','Rating','Komento',
       'Puwedeng ilathala ng tindahan ang rating at komento ko nang walang pangalan matapos suriin.','Buksan ang WhatsApp','Kumpirmahin at ipadala ang mensahe sa WhatsApp.','Maglagay ng komento.','Para lang sa tindahan. Huwag ilathala.'],
-    id:['Ulasan','Contoh ulasan','Anonim','Tulis ulasan','Nilai','Komentar',
+    id:['Ulasan','Ulasan','Komentar dan peringkat bintang hanya contoh.','Anonim','Tulis ulasan','Nilai','Komentar',
       'Toko boleh menerbitkan nilai dan komentar saya secara anonim setelah ditinjau.','Buka WhatsApp','Konfirmasi dan kirim pesan di WhatsApp.','Tulis komentar Anda.','Khusus untuk toko. Jangan dipublikasikan.'],
-    hi:['समीक्षाएँ','नमूना समीक्षाएँ','अनाम','समीक्षा लिखें','रेटिंग','आपकी समीक्षा',
+    hi:['समीक्षाएँ','समीक्षाएँ','टिप्पणियाँ और स्टार रेटिंग केवल उदाहरण हैं।','अनाम','समीक्षा लिखें','रेटिंग','आपकी समीक्षा',
       'जाँच के बाद दुकान मेरी रेटिंग और टिप्पणी बिना नाम के प्रकाशित कर सकती है।','WhatsApp खोलें','WhatsApp में संदेश की पुष्टि करके भेजें।','कृपया अपनी समीक्षा लिखें।','केवल दुकान के लिए। प्रकाशित न करें।'],
-    th:['รีวิว','ตัวอย่างรีวิว','ไม่ระบุชื่อ','เขียนรีวิว','คะแนน','ความคิดเห็น',
+    th:['รีวิว','รีวิว','ความคิดเห็นและคะแนนดาวเป็นเพียงตัวอย่าง','ไม่ระบุชื่อ','เขียนรีวิว','คะแนน','ความคิดเห็น',
       'อนุญาตให้ร้านเผยแพร่คะแนนและความคิดเห็นโดยไม่ระบุชื่อหลังตรวจสอบ','เปิด WhatsApp','ยืนยันและส่งข้อความใน WhatsApp','กรุณาเขียนความคิดเห็น','สำหรับร้านค้าเท่านั้น โปรดอย่าเผยแพร่'],
-    ja:['レビュー','レビュー例','匿名','レビューを書く','評価','コメント',
+    ja:['レビュー','レビュー','コメントと星評価はサンプルです。','匿名','レビューを書く','評価','コメント',
       '店舗の確認後、評価とコメントの匿名掲載に同意します。','WhatsApp を開く','WhatsApp で内容を確認して送信してください。','コメントを入力してください。','店舗のみ閲覧可。公開しないでください。'],
-    ko:['후기','후기 예시','익명','후기 작성','별점','내용',
+    ko:['후기','후기','후기와 별점은 예시입니다.','익명','후기 작성','별점','내용',
       '매장 검토 후 별점과 후기의 익명 공개에 동의합니다.','WhatsApp 열기','WhatsApp에서 내용을 확인하고 전송하세요.','후기를 입력해 주세요.','매장만 열람 가능하며 공개하지 말아 주세요.'],
-    ms:['Ulasan','Contoh ulasan','Tanpa nama','Tulis ulasan','Penilaian','Komen',
+    ms:['Ulasan','Ulasan','Komen dan penilaian bintang hanyalah contoh.','Tanpa nama','Tulis ulasan','Penilaian','Komen',
       'Kedai boleh menyiarkan penilaian dan komen saya tanpa nama selepas semakan.','Buka WhatsApp','Sahkan dan hantar mesej di WhatsApp.','Sila tulis ulasan.','Untuk kedai sahaja. Jangan siarkan.'],
-    fr:['Avis','Exemples d’avis','Anonyme','Donner mon avis','Note','Votre avis',
+    fr:['Avis','Avis','Les avis et les notes sont fictifs.','Anonyme','Donner mon avis','Note','Votre avis',
       'La boutique peut publier ma note et mon avis de façon anonyme après modération.','Ouvrir WhatsApp','Confirmez et envoyez votre message dans WhatsApp.','Veuillez saisir un avis.','Pour la boutique uniquement. Ne pas publier.'],
-    de:['Bewertungen','Beispielbewertungen','Anonym','Bewertung schreiben','Sterne','Ihr Kommentar',
+    de:['Bewertungen','Bewertungen','Kommentare und Sternebewertungen sind Beispiele.','Anonym','Bewertung schreiben','Sterne','Ihr Kommentar',
       'Der Shop darf meine Bewertung und meinen Kommentar nach Prüfung anonym veröffentlichen.','WhatsApp öffnen','Nachricht in WhatsApp prüfen und senden.','Bitte schreiben Sie einen Kommentar.','Nur für den Shop. Bitte nicht veröffentlichen.']
   };
   for(const [code,values] of Object.entries(translations)){

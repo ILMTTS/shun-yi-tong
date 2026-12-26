@@ -1,9 +1,10 @@
 /* Homepage quotes and the shop's review form. */
 .home-reviews{margin-bottom:clamp(.85rem,1.7vw,1.7rem)}
 .review-inner{border-block:1px solid var(--border);padding:clamp(.85rem,1.65vw,1.4rem) 0 clamp(1rem,2vw,1.65rem)}
-.review-samples{display:flex;align-items:center;gap:1rem;font:450 .875rem/1.5 var(--serif);letter-spacing:.06em;color:var(--honey)}
-.review-samples::before,.review-samples::after{content:"";flex:1;border-top:1px solid var(--border)}
-.review-samples + .review-inner{border-top:0;padding-top:.65rem}
+.review-title{display:flex;align-items:center;gap:1rem;font:450 .875rem/1.5 var(--serif);letter-spacing:.06em;color:var(--honey)}
+.review-title::before,.review-title::after{content:"";flex:1;border-top:1px solid var(--border)}
+.review-title + .review-inner{border-top:0;padding-top:.65rem}
+.review-note{margin-top:.7rem;text-align:center;font:400 .8125rem/1.5 var(--sans);color:#68665e}
 .review-mark{position:absolute;inset:0 0 auto;pointer-events:none;text-align:center;color:var(--bronze);font:normal 2.6rem/.98 Georgia,serif}
 .review-rail{
  display:flex;align-items:stretch;max-width:38rem;margin:auto;overflow-x:auto;cursor:pointer;
