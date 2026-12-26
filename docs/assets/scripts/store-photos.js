@@ -31,6 +31,23 @@
     const url=cover(item.dataset.recentId);
     if(url)item.querySelector('img').src=url;
   }
+  const conserve=navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType);
+  const warmed=new Set();
+  function warm(slot,priority){
+    if(!slot || warmed.has(slot))return;
+    warmed.add(slot);
+    const img=new Image();
+    img.fetchPriority=priority;
+    img.src=fullURL(slot);
+  }
+  function anticipate(event){
+    const link=event.target.closest?.('a[href*="/products/"]');
+    if(!link || conserve)return;
+    const url=new URL(link.href);
+    const id=url.searchParams.get('variant') || link.querySelector('[data-product-photo]')?.dataset.productPhoto || url.pathname.split('/').filter(Boolean).pop();
+    warm(map.get(id.toUpperCase())?.[0],'high');
+  }
+  for(const type of ['pointerover','pointerdown','focusin'])document.addEventListener(type,anticipate);
   const gallery=document.querySelector('[data-product-gallery]');
   if(!gallery)return;
   const first=gallery.querySelector('.product-artwork');
@@ -53,6 +70,7 @@
   window.shopGalleryPhotos=key=>{
     gallery.dataset.productGallery=key;
     const slots=map.get(key)||[];
+    if(!conserve)for(const slot of slots.slice(1))warm(slot,'low');
     const fragment=document.createDocumentFragment(),buttons=[];
     if(slots.length&&!cover(key)){
       const marker=document.createElement('span');

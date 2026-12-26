@@ -733,7 +733,7 @@
         copy.alt='';
         copy.dataset.full=thumb.dataset.full;
         copy.src=img.dataset.full===thumb.dataset.full && img.complete && img.naturalWidth
-          ?img.currentSrc:$('img',thumb).src;
+          ?img.currentSrc:thumb.dataset.full;
         el.dataset.position=position;
         el.append(copy);
         el.style.left=position*100+'%';

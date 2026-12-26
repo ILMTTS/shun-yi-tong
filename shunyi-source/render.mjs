@@ -271,10 +271,12 @@ const urls=[];
 function page(path,title,active,inner,{description=siteDescription,kind='',image='',json=null,noindex=false,canonical=path,home=false}={}){
  const titleLine=title?title+' ︱ '+B.name:B.name+' ︱ 天蓬元帥庇佑・水晶手鏈、碎石與瓶飾、手繩與腳鏈與祈福服務';
  const share=base+(image?photoFile(image,imageSizes(image)[1]||imageSizes(image)[0]):'/assets/photos/share.jpg');
+ const hdCover=inner.match(/<img src="([^"]*\/assets\/hd\/[^"]+)"/)?.[1];
  const html=`<!doctype html>
 <html lang="zh-Hant-HK">
 <head>
- <meta charset="utf-8">
+ <meta charset="utf-8">${hdCover?`
+ <link rel="preload" as="image" fetchpriority="high" href="${hdCover}">`:''}
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
  <title>${txt(titleLine)}</title>
  <meta name="theme-color" content="${home?'#10201b':'#faf6f3'}">
@@ -297,13 +299,13 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
  <script src="/assets/scripts/store-words.js?v=${home?'604':'596-cart'}" defer></script>${home||path==='/contact/'?'\n <script src="/assets/scripts/reviews.js?v=603" defer></script>':''}
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
- <script src="/assets/scripts/store-photos.js?v=582-beads" defer></script>
+ <script src="/assets/scripts/store-photos.js?v=591-gallery" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>
  <script src="/assets/scripts/fx.js?v=576-price" defer></script>
  <script src="/assets/scripts/member-access.js?v=2" defer></script>
  <script src="/assets/scripts/members.js?v=${path==='/members/'?'593':'19'}" defer></script>
  <script src="/assets/scripts/product-groups.js?v=1" defer></script>
- <script src="/assets/scripts/site.js?v=590-account-menu" defer></script>
+ <script src="/assets/scripts/site.js?v=591-hd" defer></script>
  <script src="/assets/scripts/member-form.js?v=583-cart" defer></script>
  <script src="/assets/scripts/cart.js?v=596-cart" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=593" defer></script>':''}
