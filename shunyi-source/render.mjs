@@ -290,12 +290,12 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=599" as="font" type="font/woff2" crossorigin>
  <link rel="stylesheet" href="/assets/css/site.css?v=599">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=594">':''}
- <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">${home||path==='/contact/'?'\n <link rel="stylesheet" href="/assets/css/reviews.css?v=599">':''}
+ <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">${home||path==='/contact/'?'\n <link rel="stylesheet" href="/assets/css/reviews.css?v=600">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}${path==='/members/'?'\n <link rel="stylesheet" href="/assets/css/member-centre.css?v=593">':''}
  <script src="/assets/scripts/load.js?v=15"></script>${home?'\n <script src="/assets/scripts/home-picks.js?v=595" defer></script>':''}
  <script src="/assets/scripts/english.js?v=572-wa" defer></script>
  <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
- <script src="/assets/scripts/store-words.js?v=596-cart" defer></script>${home||path==='/contact/'?'\n <script src="/assets/scripts/reviews.js?v=598" defer></script>':''}
+ <script src="/assets/scripts/store-words.js?v=596-cart" defer></script>${home||path==='/contact/'?'\n <script src="/assets/scripts/reviews.js?v=600" defer></script>':''}
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=582-beads" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>
@@ -504,7 +504,13 @@ function pairingCard(example,preview=false){
  <p class="pair-detail">${txt(example.detail)}</p><ul class="pair-pieces" aria-label="配搭選物">${map(pieces,p=>`<li><a href="${productUrl(p)}">${txt(p.name)}${I('next')}</a></li>`)}</ul>
  </div></article>`;
 }
-const reviews=catalog.reviews||[];
+const showExamples=!catalog.reviews?.length;
+const reviews=(showExamples?catalog.reviewExamples:catalog.reviews)||[];
+function reviewScore(value){
+ if(value==null)return '';
+ if(!Number.isInteger(value)||value<1||value>5)throw Error('Invalid review rating');
+ return `<span class="review-score" role="img" aria-label="${value} / 5" translate="no">${map([1,2,3,4,5],n=>I('star',n<=value?'star-filled':'star-outline'))}</span>`;
+}
 const reviewDialog=`
 <dialog id="review-form" aria-label="寫評價">
  <form method="dialog" autocomplete="off">
@@ -523,11 +529,12 @@ const reviewDialog=`
 const homeReviews=reviews.length?`<section class="shell home-reviews" id="reviews" aria-label="留言評價" data-nosnippet>
  <div class="review-inner">
   <div class="review-rail" id="review-rail" tabindex="0" role="group" aria-label="留言評價">
-   ${map(reviews,({text,rating,alias})=>{
-    if(typeof text!=='string'||!text.trim()||(rating!=null&&(!Number.isInteger(rating)||rating<1||rating>5)))throw Error('Invalid review');
+   ${map(reviews,({text,rating,alias,exampleRating})=>{
+    if(typeof text!=='string'||!text.trim()||(showExamples?rating!=null:exampleRating!=null))throw Error('Invalid review');
     return `<figure class="review-entry">
-     <figcaption>${alias?`<span translate="no">${txt(alias)}</span><small>（化名）</small>`:'<span>匿名</span>'}${rating?`<span class="review-score" translate="no">${I('star')}${rating} / 5</span>`:''}</figcaption>
+     <figcaption>${alias?`<span translate="no">${txt(alias)}</span><small>（化名）</small>`:'<span>匿名</span>'}${reviewScore(showExamples?exampleRating:rating)}</figcaption>
      <span class="review-mark" aria-hidden="true">“</span>
+     ${showExamples?'<span class="review-example">留言及評分均為範例</span>':''}
      <blockquote lang="yue-Hant-HK" translate="no"><p dir="auto">${txt(text)}</p></blockquote>
     </figure>`;
    })}

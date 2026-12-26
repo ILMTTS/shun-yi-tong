@@ -7,9 +7,9 @@ const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const catalog=JSON.parse(read('shunyi-source/catalog.json'));
 const home=read('docs/index.html');
 const section=html=>html.match(/<section class="shell home-reviews"[^]*?<\/section>/)?.[0];
-function build(reviews){
+function build(reviews,reviewExamples=[]){
   let result;
-  render({...catalog,reviews},(name,body)=>{if(name==='index.html')result=body},()=>true,'https://ilmtts.github.io/shun-yi-tong',{profile:'pages'});
+  render({...catalog,reviews,reviewExamples},(name,body)=>{if(name==='index.html')result=body},()=>true,'https://ilmtts.github.io/shun-yi-tong',{profile:'pages'});
   return section(result);
 }
 
@@ -19,9 +19,10 @@ test('homepage reviews sit between the product link and pairings without extra h
   const html=section(home);
   assert.doesNotMatch(html,/<h[1-6]\b|class="micro"|class="section-head"|<button|<a |review-source|review-controls|review-pager|寫評價|未經獨立核實/);
   assert.doesNotMatch(home,/id="review-form"/);
-  assert.equal(html,build(catalog.reviews));
-  assert.equal((html.match(/<blockquote/g)||[]).length,catalog.reviews.length);
-  assert.equal((html.match(/class="review-score"/g)||[]).length,catalog.reviews.filter(r=>r.rating).length);
+  const rows=catalog.reviews.length?catalog.reviews:catalog.reviewExamples;
+  assert.equal(html,build(catalog.reviews,catalog.reviewExamples));
+  assert.equal((html.match(/<blockquote/g)||[]).length,rows.length);
+  assert.equal((html.match(/class="review-score"/g)||[]).length,rows.filter(r=>r.rating||r.exampleRating).length);
   assert.doesNotMatch(home,/aggregateRating|reviewRating/);
   assert.doesNotMatch(read('docs/collection/index.html'),/review-form|scripts\/reviews\.js|css\/reviews\.css/);
   for(const path of ['css/reviews.css','scripts/reviews.js'])assert.equal(read('docs/assets/'+path),read('shunyi-source/static/assets/'+path));
@@ -31,11 +32,30 @@ test('a rating only appears when provided, and a review is rendered as plain tex
   const html=build([{text:'<strong>A & B</strong>'},{text:'OK',rating:4}]);
   assert.match(html,/&lt;strong&gt;A &amp; B&lt;\/strong&gt;/);
   assert.equal(html.match(/class="review-score"/g).length,1);
-  assert.match(html,/4 \/ 5/);
+  assert.match(html,/aria-label="4 \/ 5"/);
+  assert.equal(html.match(/class="ico star-filled"/g).length,4);
+  assert.equal(html.match(/class="ico star-outline"/g).length,1);
   assert.throws(()=>build([{text:'bad',rating:6}]),/Invalid review/);
   assert.throws(()=>build([{text:'  '}]),/Invalid review/);
   assert.doesNotMatch(build([{text:'one'}]),/review-pager/);
   assert.equal(build([]),undefined);
+});
+
+test('each example carries its own disclosure and only customer ratings appear once a review is published',()=>{
+  const examples=[{text:'Demo A',exampleRating:4},{text:'Demo B',exampleRating:5}];
+  const preview=build([],examples);
+  const entries=[...preview.matchAll(/<figure class="review-entry">([\s\S]*?)<\/figure>/g)];
+  assert.equal(entries.length,examples.length);
+  for(const [i,[,entry]] of entries.entries()){
+    assert.match(entry,/<span class="review-example">留言及評分均為範例<\/span>/);
+    assert.equal((entry.match(/class="ico star-filled"/g)||[]).length,examples[i].exampleRating);
+    assert.equal((entry.match(/class="ico star-(?:filled|outline)"/g)||[]).length,5);
+  }
+  const published=build([{text:'Customer',rating:2}],examples);
+  assert.match(published,/aria-label="2 \/ 5"/);
+  assert.doesNotMatch(published,/Demo|review-example|留言及評分均為範例/);
+  assert.throws(()=>build(examples),/Invalid review/);
+  assert.throws(()=>build([],[{text:'Wrong field',rating:4}]),/Invalid review/);
 });
 
 test('aliases are disclosed, unnamed entries say anonymous and neither is rendered as markup',()=>{

@@ -26,9 +26,11 @@ label{display:block;margin-bottom:1rem}input,select,textarea{display:block;margi
  <input hidden type="file" accept=".json" id="file">
  <p role="status" id="status"></p>
  <fieldset id="editor" disabled>
+  <label>留言類別<select id="group"><option value="reviews">顧客留言</option><option value="reviewExamples">範例留言及模擬評分</option></select></label>
+  <p>首頁有顧客留言時只顯示顧客留言。沒有顧客留言時，首頁會逐則標示範例。</p>
   <label>首頁顯示順序<select id="list"></select></label>
   <nav><button id="add">新增留言</button><button id="up">上移</button><button id="down">下移</button><button class="danger" id="remove">移除</button></nav>
-  <p>化名旁會標示「化名」。留空則顯示「匿名」。只填寫顧客提供的星級。</p>
+  <p>化名旁會標示「化名」。留空則顯示「匿名」。顧客留言只填寫對方提供的星級。</p>
   <div class="row">
    <label>化名<input id="alias" maxlength="12" autocomplete="off" placeholder="匿名"></label>
    <label>評分<select id="rating"><option value="">未提供</option><option value="1">1 星</option><option value="2">2 星</option><option value="3">3 星</option><option value="4">4 星</option><option value="5">5 星</option></select></label>
@@ -40,14 +42,22 @@ label{display:block;margin-bottom:1rem}input,select,textarea{display:block;margi
 const $=id=>document.getElementById(id);
 const field=$('editor'),list=$('list'),message=$('text'),alias=$('alias'),rating=$('rating');
 const statusLine=text=>{$('status').textContent=text};
-let source='',reviews=[],handle=null,dirty=false;
+let source='',groups={},reviews=[],handle=null,dirty=false;
+const group=$('group');
+const scoreKey=()=>group.value==='reviewExamples'?'exampleRating':'rating';
+function selectGroup(key){
+  group.value=key;
+  reviews=groups[key];
+  show(reviews.length?0:-1);
+}
+group.onchange=()=>selectGroup(group.value);
 function show(index){
   list.replaceChildren(...reviews.map((r,i)=>new Option((i+1)+' · '+(r.alias||'匿名')+'　'+r.text.slice(0,26),i)));
   list.selectedIndex=index;
   const item=reviews[index];
   alias.value=item?.alias||'';
   message.value=item?.text||'';
-  rating.value=item?.rating||'';
+  rating.value=item?.[scoreKey()]||'';
   $('count').textContent=reviews.length+' 則留言';
   $('up').disabled=index<1;
   $('down').disabled=!item||index===reviews.length-1;
@@ -61,9 +71,10 @@ function change(){
 async function load(file,next){
   const raw=await file.text(),data=JSON.parse(raw);
   if(!Array.isArray(data.reviews)||!Array.isArray(data.products)||data.brand?.name!=='順願閣')throw Error('請選擇順願閣網站的 catalog.json。');
-  if(data.reviews.some(r=>typeof r?.text!=='string'))throw Error('留言格式有誤，請檢查檔案。');
-  handle=next;source=raw;reviews=data.reviews;field.disabled=false;dirty=false;$('save').disabled=true;
-  show(reviews.length?0:-1);statusLine('已載入 '+file.name+'。');
+  if([...data.reviews,...(data.reviewExamples||[])].some(r=>typeof r?.text!=='string'))throw Error('留言格式有誤，請檢查檔案。');
+  groups={reviews:data.reviews,reviewExamples:data.reviewExamples||[]};
+  handle=next;source=raw;field.disabled=false;dirty=false;$('save').disabled=true;
+  selectGroup('reviews');statusLine('已載入 '+file.name+'。');
 }
 if(!window.showOpenFilePicker)$('save').textContent='儲存副本';
 $('file').onchange=async event=>{
@@ -82,7 +93,7 @@ for(const input of [message,alias,rating])input.oninput=()=>{
   const item=reviews[list.selectedIndex];
   item.text=message.value;
   if(alias.value.trim())item.alias=alias.value.trim();else delete item.alias;
-  if(rating.value)item.rating=Number(rating.value);else delete item.rating;
+  if(rating.value)item[scoreKey()]=Number(rating.value);else delete item[scoreKey()];
   list.selectedOptions[0].textContent=(list.selectedIndex+1)+' · '+(item.alias||'匿名')+'　'+item.text.slice(0,26);
   change();
 };
@@ -97,11 +108,13 @@ for(const [id,d] of [['up',-1],['down',1]])$(id).onclick=()=>{
   show(i+d);change();
 };
 $('save').onclick=async()=>{
-  const empty=reviews.findIndex(r=>!r.text.trim());
-  if(empty!==-1){show(empty);message.focus();statusLine('請先填寫留言或移除空白項目。');return}
+  for(const [key,rows] of Object.entries(groups)){
+    const empty=rows.findIndex(r=>!r.text.trim());
+    if(empty!==-1){selectGroup(key);show(empty);message.focus();statusLine('請先填寫留言或移除空白項目。');return}
+  }
   field.disabled=$('open').disabled=$('save').disabled=true;
   try{
-    const data=JSON.parse(source);data.reviews=reviews;
+    const data=Object.assign(JSON.parse(source),groups);
     const output=JSON.stringify(data,null,2)+'\n';
     if(handle){
       if(await handle.requestPermission({mode:'readwrite'})!=='granted')throw Error('未獲寫入權限，原檔已保留。');

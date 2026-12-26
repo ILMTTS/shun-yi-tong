@@ -28,9 +28,18 @@
     de:['Bewertungen',' (Pseudonym)','Anonym','Bewertung schreiben','Sterne','Ihr Kommentar',
       'Der Shop darf meine Bewertung und meinen Kommentar nach Prüfung anonym veröffentlichen.','WhatsApp öffnen','Nachricht in WhatsApp prüfen und senden.','Bitte schreiben Sie einen Kommentar.','Nur für den Shop. Bitte nicht veröffentlichen.']
   };
+  const exampleNotice={
+    'zh-CN':'留言及评分均为示例',en:'Sample review and simulated rating',
+    fil:'Halimbawa lamang ang komento at rating',id:'Ulasan dan nilai hanya contoh',
+    hi:'समीक्षा और रेटिंग केवल उदाहरण हैं',th:'ความคิดเห็นและคะแนนเป็นเพียงตัวอย่าง',
+    ja:'コメントと評価はサンプルです',ko:'후기와 별점은 예시입니다',
+    ms:'Ulasan dan penilaian hanyalah contoh',fr:'Avis et note fictifs',de:'Beispieltext mit fiktiver Bewertung'
+  };
   for(const [code,values] of Object.entries(translations)){
     const words=window.storeWords?.[code];
-    if(words)labels.forEach((label,i)=>{words[label]=values[i]});
+    if(!words)continue;
+    labels.forEach((label,i)=>{words[label]=values[i]});
+    words['留言及評分均為範例']=exampleNotice[code];
   }
 
   const rail=document.getElementById('review-rail');
