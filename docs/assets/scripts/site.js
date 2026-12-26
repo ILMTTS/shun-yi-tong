@@ -155,7 +155,7 @@
   });
   async function loadIndex() {
     if (indexData) return indexData;
-    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=20261227-detail-1183'))
+    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=20261227-detail-1200'))
       .then(r=>{ if(!r.ok)throw Error('Unavailable');return r.json() })
       .then(records=>{
         indexData=records;
