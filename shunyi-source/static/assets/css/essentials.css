@@ -1,0 +1,18 @@
+.essentials-hero{background:#18312a;color:#fff4df;padding-block:clamp(3rem,8vw,7rem);text-align:center}
+.essentials-hero .micro{color:#ecd2a4}
+.essentials-hero h1{color:inherit;font-size:clamp(2rem,5vw,4rem);margin:.4em 0 .3em}
+.essentials-hero p:last-child{max-width:36rem;margin:0 auto;line-height:1.85}
+.essentials-shop{padding-block:clamp(2.25rem,5vw,4.75rem)}
+.essentials-shop>h2{margin:0 0 1.2rem}
+.essentials-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.essentials-card{display:flex;flex-direction:column;border:1px solid #ded4c4;background:#fffaf3}
+.essentials-art{display:grid;place-items:center;padding:1.4rem;background:#e4e9dd;color:#375447}
+.essentials-card:nth-child(2) .essentials-art{background:#f1e5d8;color:#77513e}
+.essentials-card:nth-child(3) .essentials-art{background:#eee2c9;color:#765830}
+.essentials-copy{display:flex;flex:1;flex-direction:column;align-items:flex-start;padding:clamp(1rem,3vw,1.75rem)}
+.essentials-copy h3{font-size:1.5rem;margin:.2em 0}
+.essentials-copy p{margin:0 0 1rem}
+.essentials-copy .micro{color:#675030}
+.essentials-copy .btn{margin-top:auto;white-space:normal}
+.essentials-note{margin:1.5rem 0 0}
+@media(max-width:680px){.essentials-grid{grid-template-columns:1fr}}

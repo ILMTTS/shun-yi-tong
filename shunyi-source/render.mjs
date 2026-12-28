@@ -124,7 +124,9 @@ function photo(name,alt,sizes='(max-width: 700px) 94vw, 34vw',cls='',high=false)
 function logo(active){
  return `<a class="wordmark" href="/" aria-label="${brand} ${txt(B.english)} 首頁"${active==='/'?' aria-current="page"':''}>${lotus}<span><span class="zh">${brand}</span><span class="en" lang="en">${txt(B.english)}</span></span></a>`;
 }
-const departments=[['/collection/','產品系列'],[auctionPath,'拍賣'],['/services/','祈福服務'],[faithPath,faithName]];
+const essentialsPath='/essentials/';
+const essentialsName='自家品牌';
+const departments=[['/collection/','產品系列'],[essentialsPath,essentialsName],[auctionPath,'拍賣'],['/services/','祈福服務'],[faithPath,faithName]];
 const secondary=[['/about/','關於順願閣'],['/guide/','結緣指南']];
 const navigation=[['/','首頁'],...departments,['/examples/','配搭範例'],...secondary];
 const languageSwitch='<button type="button" class="tools language-switch interactive" data-language-switch aria-label="選擇語言" aria-haspopup="dialog" aria-controls="languages"><img src="/assets/icons/flag-hk.svg" alt="" width="24" height="18"><span>繁體中文</span></button>';
@@ -236,7 +238,7 @@ function dialogs(active,path){
  ${menuGroup('/collection/','產品系列',C,catUrl,c=>({bracelet:'bracelet',chips:'crystals',cord:'cord'})[c.id]||'bracelet')}
  ${menuGroup('/services/','祈福服務',mainRituals,serviceUrl,serviceIcon)}
  ${protectionRituals.length?menuGroup('/services/#protection','驅邪服務',protectionRituals,serviceUrl,serviceIcon):''}
- ${map([[auctionPath,'拍賣'],[faithPath,faithName],['/examples/','配搭範例'],...secondary,['/','首頁']],([href,title])=>shopLink(active,href,title+I('next')))}</nav>
+ ${map([[essentialsPath,essentialsName],[auctionPath,'拍賣'],[faithPath,faithName],['/examples/','配搭範例'],...secondary,['/','首頁']],([href,title])=>shopLink(active,href,title+I('next')))}</nav>
  <div class="menu-actions dark">
   ${shopLink(active,'/members/',I('user')+'<span>會員中心</span>'+arr)}
   ${shopLink(active,'/contact/',I('chat')+'<span>聯絡我們</span>'+arr)}
@@ -261,7 +263,7 @@ function dialogs(active,path){
 function footer(){
  return `<footer class="foot"><div class="shell">
  <div class="foot-top"><div class="foot-brand">${logo()}<p>一念清淨，萬事順遂。</p></div>
- <div><h2><a href="/collection/">產品系列</a></h2>${map(C,c=>`<a href="${catUrl(c)}">${txt(c.name)}</a>`)}<a href="/examples/">配搭範例</a><a href="${auctionPath}">拍賣</a></div>
+ <div><h2><a href="/collection/">產品系列</a></h2><a href="${essentialsPath}">${essentialsName}</a>${map(C,c=>`<a href="${catUrl(c)}">${txt(c.name)}</a>`)}<a href="/examples/">配搭範例</a><a href="${auctionPath}">拍賣</a></div>
  <div><h2><a href="/services/">祈福服務</a></h2>${groupedRituals(S,items=>map(items,t=>`<a href="${serviceUrl(t)}">${txt(t.name)}</a>`))}<a href="/examples/#ritual-scenes">祈福範例</a></div>
  <div><h2>認識順願閣</h2><a href="${faithPath}">${faithName}</a><a href="/about/">品牌故事</a><a href="/guide/">結緣指南</a><a href="/members/">會員中心</a></div>
  <div class="foot-contact"><h2>${showcase?'品牌聯絡':'查詢及預約'}</h2><a href="/contact/">聯絡我們</a><p class="foot-number">${txt(B.phoneLabel)}</p>${emailLink}</div></div>
@@ -295,7 +297,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="stylesheet" href="/assets/css/site.css?v=599-auction">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=605">':''}
  <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">${home||path==='/contact/'?'\n <link rel="stylesheet" href="/assets/css/reviews.css?v=602">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}${path==='/members/'?'\n <link rel="stylesheet" href="/assets/css/member-centre.css?v=593">':''}
- <script src="/assets/scripts/load.js?v=15"></script>${home?'\n <script src="/assets/scripts/home-picks.js?v=595" defer></script>':''}
+ ${path===essentialsPath?'<link rel="stylesheet" href="/assets/css/essentials.css?v=1">':''}<script src="/assets/scripts/load.js?v=15"></script>${home?'\n <script src="/assets/scripts/home-picks.js?v=595" defer></script>':''}
  <script src="/assets/scripts/english.js?v=auction-1" defer></script>
  <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
  <script src="/assets/scripts/store-words.js?v=${home?'604':'596-cart'}" defer></script>${home||path==='/contact/'?'\n <script src="/assets/scripts/reviews.js?v=603" defer></script>':''}
@@ -797,6 +799,23 @@ page('/privacy/','私隱政策','',crumb([],'私隱政策')+intro('Privacy','私
  <p>WhatsApp 依其<a href="https://www.whatsapp.com/legal/privacy-policy" rel="noopener">私隱政策</a>處理資料。${showcase?'網站由 GitHub Pages 託管，可查閱<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub 私隱聲明</a>。':'託管平台可能會處理網站運作與安全所需的記錄。'}</p>
  <h2>查閱及更正資料</h2><p>如對資料用途有疑問，或希望查閱、更正曾提供予本店的資料，可使用以下聯絡方式提出。</p>
  ${button('/contact/','聯絡順願閣')}</div></section>`,{kind:'policy-page'});
+const essentials=[
+ ['oils','Essential Oils','精油','想挑一款喜歡的香氣？歡迎查詢可選香調、容量及使用方法。','M51 19h26v24H51z M54 43v10c-11 4-17 11-17 20v26a8 8 0 0 0 8 8h38a8 8 0 0 0 8-8V73c0-9-6-16-17-20V43 M37 73h54 M37 95h54 M64 78c-7 7-7 12 0 12s7-5 0-12z'],
+ ['soaps','Bar Soaps','香皂','為日常洗沐挑一塊香皂。可先了解香味、成分及重量。','M24 77V64c0-10 17-18 40-18s40 8 40 18v13c0 11-17 19-40 19s-40-8-40-19z M24 64c0 10 17 18 40 18s40-8 40-18 M50 63c7-5 21-5 28 0 M91 30a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M72 39a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
+ ['sets','Gift Sets','禮盒套裝','想送禮或一起選購精油和香皂？歡迎查詢可選搭配及套裝內容。','M28 44h72v16H28z M34 60v44h60V60 M64 44v60 M64 44c-22 0-31-5-29-14 3-12 23-6 29 14z M64 44c22 0 31-5 29-14-3-12-23-6-29 14z']
+];
+page(essentialsPath,essentialsName,essentialsPath,`<section class="essentials-hero">
+ <div class="shell"><p class="micro" lang="en">SHUN YUEN KOK · ESSENTIALS</p><h1>順願閣自家品牌</h1><p>從日常洗沐到送禮，選一款自己喜歡的香氣。探索順願閣的精油、香皂與禮盒套裝。</p></div>
+ </section><section class="shell essentials-shop" aria-labelledby="essentials-title">
+ <h2 id="essentials-title">選購系列</h2>
+ <div class="essentials-grid">${map(essentials,([id,en,name,copy,art])=>`<article class="essentials-card" id="${id}">
+ <div class="essentials-art"><svg aria-hidden="true" viewBox="0 0 128 128" width="128" height="128" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="64" cy="64" r="62" opacity=".28"/><path d="${art}"/></svg></div>
+ <div class="essentials-copy"><p class="micro" lang="en">${en}</p><h3>${name}</h3><p>${copy}</p>
+ ${contactButton('你好，我想查詢順願閣自家品牌（'+name+'）的款式、價錢及供應。','查詢'+name,'btn-border')}</div>
+ </article>`)}</div>
+ <p class="essentials-note">選好想了解的系列後，可透過 WhatsApp 確認款式、售價、供應及送貨安排。</p>
+ </section>`,{description:'選購順願閣自家品牌精油、香皂及禮盒套裝，透過 WhatsApp 查詢款式、售價及供應。',kind:'essentials-page'});
+
 page('404.html','找不到頁面','',`<section class="shell missing"><div>${lotus}${tag('404')}<h1>找不到這一頁</h1><p>連結可能已更改。你可以返回首頁，或瀏覽產品系列。</p><div>${button('/','返回首頁')}${button('/collection/','產品系列','btn-border')}</div></div></section>`,{noindex:true,kind:'not-found'});
 const searchIndex=[
  {id:'auction',title:'拍賣',type:'拍賣',to:auctionPath,short:'查看拍品及競投安排。',terms:['拍賣 拍卖 競投 出價 Auction bid']},
