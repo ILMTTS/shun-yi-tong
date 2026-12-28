@@ -155,7 +155,7 @@
   });
   async function loadIndex() {
     if (indexData) return indexData;
-    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=20261227-detail-1425'))
+    if (!loading) loading = fetch(sitePath('/assets/search-index.json?v=auction-1'))
       .then(r=>{ if(!r.ok)throw Error('Unavailable');return r.json() })
       .then(records=>{
         indexData=records;
@@ -350,6 +350,7 @@
     if(record.to.startsWith('/products/'))return '產品系列';
     if(record.to.startsWith('/services/'))return '祈福服務';
     if(record.to.startsWith('/tianpeng/'))return '本閣信仰';
+    if(record.to==='/auction/')return '拍賣';
     if(record.to.startsWith('/examples/'))return '產品配搭';
     return '結緣指南';
   }

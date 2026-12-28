@@ -6,6 +6,7 @@ const showcase=profile==='pages';
 const christmasIds=new Set(catalog.christmasIds||[]);
 const onSale=p=>christmasIds.has(p.id);
 const salePath='/christmas/';
+const auctionPath='/auction/';
 const saleBadge='<span class="sale-badge">聖誕禮遇</span>';
 const saleRibbon='<span class="sale-badge sale-ribbon"><span>聖誕禮遇</span></span>';
 const txt=(v='')=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -123,7 +124,7 @@ function photo(name,alt,sizes='(max-width: 700px) 94vw, 34vw',cls='',high=false)
 function logo(active){
  return `<a class="wordmark" href="/" aria-label="${brand} ${txt(B.english)} 首頁"${active==='/'?' aria-current="page"':''}>${lotus}<span><span class="zh">${brand}</span><span class="en" lang="en">${txt(B.english)}</span></span></a>`;
 }
-const departments=[['/collection/','產品系列'],['/services/','祈福服務'],[faithPath,faithName]];
+const departments=[['/collection/','產品系列'],[auctionPath,'拍賣'],['/services/','祈福服務'],[faithPath,faithName]];
 const secondary=[['/about/','關於順願閣'],['/guide/','結緣指南']];
 const navigation=[['/','首頁'],...departments,['/examples/','配搭範例'],...secondary];
 const languageSwitch='<button type="button" class="tools language-switch interactive" data-language-switch aria-label="選擇語言" aria-haspopup="dialog" aria-controls="languages"><img src="/assets/icons/flag-hk.svg" alt="" width="24" height="18"><span>繁體中文</span></button>';
@@ -235,7 +236,7 @@ function dialogs(active,path){
  ${menuGroup('/collection/','產品系列',C,catUrl,c=>({bracelet:'bracelet',chips:'crystals',cord:'cord'})[c.id]||'bracelet')}
  ${menuGroup('/services/','祈福服務',mainRituals,serviceUrl,serviceIcon)}
  ${protectionRituals.length?menuGroup('/services/#protection','驅邪服務',protectionRituals,serviceUrl,serviceIcon):''}
- ${map([[faithPath,faithName],['/examples/','配搭範例'],...secondary,['/','首頁']],([href,title])=>shopLink(active,href,title+I('next')))}</nav>
+ ${map([[auctionPath,'拍賣'],[faithPath,faithName],['/examples/','配搭範例'],...secondary,['/','首頁']],([href,title])=>shopLink(active,href,title+I('next')))}</nav>
  <div class="menu-actions dark">
   ${shopLink(active,'/members/',I('user')+'<span>會員中心</span>'+arr)}
   ${shopLink(active,'/contact/',I('chat')+'<span>聯絡我們</span>'+arr)}
@@ -260,7 +261,7 @@ function dialogs(active,path){
 function footer(){
  return `<footer class="foot"><div class="shell">
  <div class="foot-top"><div class="foot-brand">${logo()}<p>一念清淨，萬事順遂。</p></div>
- <div><h2><a href="/collection/">產品系列</a></h2>${map(C,c=>`<a href="${catUrl(c)}">${txt(c.name)}</a>`)}<a href="/examples/">配搭範例</a></div>
+ <div><h2><a href="/collection/">產品系列</a></h2>${map(C,c=>`<a href="${catUrl(c)}">${txt(c.name)}</a>`)}<a href="/examples/">配搭範例</a><a href="${auctionPath}">拍賣</a></div>
  <div><h2><a href="/services/">祈福服務</a></h2>${groupedRituals(S,items=>map(items,t=>`<a href="${serviceUrl(t)}">${txt(t.name)}</a>`))}<a href="/examples/#ritual-scenes">祈福範例</a></div>
  <div><h2>認識順願閣</h2><a href="${faithPath}">${faithName}</a><a href="/about/">品牌故事</a><a href="/guide/">結緣指南</a><a href="/members/">會員中心</a></div>
  <div class="foot-contact"><h2>${showcase?'品牌聯絡':'查詢及預約'}</h2><a href="/contact/">聯絡我們</a><p class="foot-number">${txt(B.phoneLabel)}</p>${emailLink}</div></div>
@@ -291,11 +292,11 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=599" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=599">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=605">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=599-auction">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=605">':''}
  <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">${home||path==='/contact/'?'\n <link rel="stylesheet" href="/assets/css/reviews.css?v=602">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}${path==='/members/'?'\n <link rel="stylesheet" href="/assets/css/member-centre.css?v=593">':''}
  <script src="/assets/scripts/load.js?v=15"></script>${home?'\n <script src="/assets/scripts/home-picks.js?v=595" defer></script>':''}
- <script src="/assets/scripts/english.js?v=572-wa" defer></script>
+ <script src="/assets/scripts/english.js?v=auction-1" defer></script>
  <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
  <script src="/assets/scripts/store-words.js?v=${home?'604':'596-cart'}" defer></script>${home||path==='/contact/'?'\n <script src="/assets/scripts/reviews.js?v=603" defer></script>':''}
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
@@ -305,7 +306,7 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/member-access.js?v=2" defer></script>
  <script src="/assets/scripts/members.js?v=${path==='/members/'?'593':'19'}" defer></script>
  <script src="/assets/scripts/product-groups.js?v=1" defer></script>
- <script src="/assets/scripts/site.js?v=20261227-detail-1425" defer></script>
+ <script src="/assets/scripts/site.js?v=20261227-detail-1425-auction" defer></script>
  <script src="/assets/scripts/member-form.js?v=583-cart" defer></script>
  <script src="/assets/scripts/cart.js?v=596-cart" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=593" defer></script>':''}
@@ -746,6 +747,16 @@ const guideTabs=`<nav class="guide-nav" aria-label="結緣指南章節">
  <a href="#size">量度手圍</a><a href="#care">水晶保養</a><a href="#fragrance">香水試香</a><a href="#amulet">佛牌供請</a><a href="#stone-variation">分辨晶珠紋理</a><a href="#layering">產品配搭</a>${showcase?'':'<a href="#orders">查詢及交收</a>'}<a href="#safety">祈福須知</a></nav>`;
 page('/guide/','結緣指南','/guide/',crumb([],'結緣指南')+intro('The Guide','結緣指南','認識天蓬元帥的庇佑，了解產品挑選、日常保養與祈福儀式。')+
  `<section class="shell section guide-layout"><aside>${guideTabs}</aside><div>${faq()}</div></section>`+contactStrip('想請我們幫忙挑選？','告訴我們你的手圍、喜歡的香調，或想送出的祝願。'),{kind:'guide-page'});
+page(auctionPath,'拍賣',auctionPath,
+ crumb([],'拍賣')+intro('Auction','拍賣','在這裡查看順願閣的拍品、開拍時間及競投安排。')+
+ `<section class="shell section auction-section" aria-labelledby="auction-lots">
+  <div class="auction-notice">
+   <p class="micro" lang="en">Auction lots</p>
+   <h2 id="auction-lots">目前沒有開放競投的拍品</h2>
+   <p>拍品上架後，會在這裡公布起拍價、截標時間及出價方式。</p>
+   ${contactButton('你好，想查詢順願閣拍賣安排（拍賣專頁）。','WhatsApp 查詢拍賣','btn-border')}
+  </div>
+ </section>`,{kind:'auction-page',description:'查看順願閣拍品、起拍價及競投安排，或透過 WhatsApp 查詢拍賣。'});
 page('/contact/','聯絡我們','/contact/',crumb([],'聯絡我們')+intro('Contact','聯絡我們','歡迎透過電郵或 WhatsApp 聯絡順願閣。')+
  `<section class="shell section direct-contact">${sideContact()}<div>${showcase?`<h2>認識順願閣</h2><p class="prose">對手鏈、香調或民俗有疑問？結緣指南整理了常見問題，你也可以將想了解的款式名稱或文章傳給我們。</p>
  <p class="catalogue-more">${textLink('/guide/','閱讀結緣指南')}${textLink('/examples/','看生活配搭')}</p>`:`<h2>查詢時可以告訴我們</h2>
@@ -788,6 +799,7 @@ page('/privacy/','私隱政策','',crumb([],'私隱政策')+intro('Privacy','私
  ${button('/contact/','聯絡順願閣')}</div></section>`,{kind:'policy-page'});
 page('404.html','找不到頁面','',`<section class="shell missing"><div>${lotus}${tag('404')}<h1>找不到這一頁</h1><p>連結可能已更改。你可以返回首頁，或瀏覽產品系列。</p><div>${button('/','返回首頁')}${button('/collection/','產品系列','btn-border')}</div></div></section>`,{noindex:true,kind:'not-found'});
 const searchIndex=[
+ {id:'auction',title:'拍賣',type:'拍賣',to:auctionPath,short:'查看拍品及競投安排。',terms:['拍賣 拍卖 競投 出價 Auction bid']},
  {id:'tianpeng',title:F.name,type:'本閣信仰',to:faithPath,short:F.summary,img:'/assets/icons/northern-dipper.svg',terms:[F.tradition,F.belief,'天蓬 天篷 天蓬元帅 北極四聖 護法神 天蓬大元帥 保佑 庇佑 加持 由來 信仰 Tianpeng']},
  ...mapItems(products,p=>{
    const choice=preferred(p),photo=displaySource(p,choice);

@@ -1,4 +1,11 @@
 window.shunyiEnglish = {
+  "拍賣": "Auction",
+  "在這裡查看順願閣的拍品、開拍時間及競投安排。": "View Shun Yuen Kok auction lots, opening times and bidding details.",
+  "目前沒有開放競投的拍品": "No lots are open for bidding",
+  "拍品上架後，會在這裡公布起拍價、截標時間及出價方式。": "When lots are listed, their starting prices, closing times and bidding instructions will appear here.",
+  "WhatsApp 查詢拍賣": "Ask about auctions on WhatsApp",
+  "你好，想查詢順願閣拍賣安排（拍賣專頁）。": "Hello, I’d like to ask about Shun Yuen Kok auctions.",
+  "查看拍品及競投安排。": "View auction lots and bidding details.",
   "驅邪服務": "Protection Rituals",
   "*10% 撥作派飯、捐米及流浪動物糧": "*10% goes towards distributing meals, donating rice and feeding stray animals.",
   "（按此查看合作機構）": "(View partner organisations)",

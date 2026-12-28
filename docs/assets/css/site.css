@@ -1014,7 +1014,7 @@ html:lang(zh) :is(.service-with-hint small,.ritual-summary){word-break:keep-all;
 /* Primary routes, mobile directory and search */
 .department-nav a:first-child,.department-nav a:nth-child(2){font-weight:610}
 .department-nav a:last-child{font-weight:500}
-.department-nav a:is(:nth-child(2),:nth-child(3))::before{content:"";position:absolute;right:calc(100% + clamp(.75rem,1.275vw,1.625rem));width:1px;height:.88rem;opacity:.38;background:currentColor}
+.department-nav a:nth-child(n+2)::before{content:"";position:absolute;right:calc(100% + clamp(.75rem,1.275vw,1.625rem));width:1px;height:.88rem;opacity:.38;background:currentColor}
 .foot-top>div:not(.foot-brand) h2 a{margin:0;letter-spacing:.09em;font-size:inherit}
 .search-total{font:460 .79rem/1.5 var(--sans);color:var(--text)}
 .search-section .results-group{display:flex;align-items:center;gap:.58rem;margin:1.5rem 0 0;padding-bottom:.68rem;color:var(--pine);font-size:1.03rem}
@@ -1720,4 +1720,15 @@ html:not(:lang(zh)) .christmas-banner[data-compact]{letter-spacing:0}
  .sale-heading .text-link{font-size:.79rem;gap:.35rem}
  .sale-heading .arrowline{width:20px}
  .price{column-gap:.4rem}
+}
+
+/* Auction */
+.auction-section{padding-top:0}
+.auction-notice{padding:clamp(1.5rem,5vw,4.5rem);text-align:center;background:#fffdf9;border:1px solid #e3d9cc}
+.auction-notice h2{margin:.55rem 0 .75rem;font-size:clamp(1.45rem,3vw,2.25rem)}
+.auction-notice p:not(.micro){margin:0 auto 1.5rem;max-width:34rem}
+.auction-notice .btn{white-space:normal}
+@media(min-width:1001px) and (max-width:1240px){
+ .department-nav{gap:1.25rem}
+ .department-nav a:nth-child(n+2)::before{right:calc(100% + .625rem)}
 }
