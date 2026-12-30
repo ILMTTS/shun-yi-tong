@@ -205,6 +205,12 @@ const memberDialog=`<dialog id="cart-member" aria-label="會員操作">
  </div></dialog>`;
 const memberGate=prefix=>`<div id="${prefix}-gate" class="cart-gate"${prefix==='cart'?' hidden':''}><p id="${prefix}-gate-message">請先註冊或登入會員，再加入購物車。</p><div><button type="button" id="${prefix}-register" class="btn btn-solid" data-cart-mode="register" aria-haspopup="dialog" aria-controls="cart-member">建立會員</button><button type="button" id="${prefix}-signin" class="btn btn-border" data-cart-mode="signin" aria-haspopup="dialog" aria-controls="cart-member">登入</button></div></div>`;
 const givingNote=`<p class="giving-note">*10% 撥作派飯、捐米及流浪動物糧<button type="button" class="interactive" data-open="partners" aria-controls="partners" aria-haspopup="dialog" aria-label="合作機構" title="合作機構">${I('info')}</button></p>`;
+const partnerPosts=[
+ ['1276716584569824','璟希食品捐贈貓罐頭及乾糧'],
+ ['1330401389201343','Try Try 提供寵物用品'],
+ ['1349464060628409','cdf Beauty 捐出咖啡包換購收益'],
+ ['1452739926967488','C & D 以營運收益支持動物救援']
+];
 const cartDrawer=()=>drawer('cart','購物車',`<div class="cart-content">
  ${memberGate('cart')}
  <p id="cart-status" role="status"></p><ul id="cart-items" class="cart-items"></ul>
@@ -254,7 +260,21 @@ function dialogs(active,path){
  <dialog id="partners" aria-labelledby="partners-title" aria-describedby="partners-status">
   <div class="dialog-body">
    <div class="dialog-title"><h2 id="partners-title">合作機構</h2>${closeBtn()}</div>
-   <p id="partners-status">合作機構名單將於確認後公布。</p>
+   <p id="partners-status"><strong translate="no">10%</strong> <span>用於派飯、捐米及為流浪貓狗添糧。</span></p>
+   <section class="partner">
+    <h3>大埔人大埔貓</h3>
+    <small lang="en" translate="no">Tai Po People Tai Po Cat Limited</small>
+    <p>為獲救的貓咪募集罐頭、乾糧和貓砂。</p>
+   </section>
+   <section class="partner">
+    <h3>毛孩寶寶日記</h3>
+    <small lang="en" translate="no">Fluffy’s Diary Limited</small>
+    <p>收容流浪貓狗，安排診治、絕育及接種疫苗。</p>
+   </section>
+   <details class="fold">
+    <summary><span>其他商戶如何支持大埔人大埔貓</span>${I('plus')}</summary>
+    <ul>${map(partnerPosts,([id,label])=>`<li><a href="https://www.facebook.com/TPPTPC/posts/${id}/" target="_blank" rel="noopener noreferrer"><span>${txt(label)}</span>${I('out')}</a></li>`)}</ul>
+   </details>
   </div>
  </dialog>
 
@@ -293,14 +313,14 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  ${base&&(!noindex||canonical!==path)?`<link rel="canonical" href="${base+canonical}"><meta property="og:url" content="${base+canonical}">`:''}
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
- <link rel="preload" href="/assets/fonts/ming.woff2?v=606-type" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=607-layout">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=607-layout">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=607-layout">':''}
+ <link rel="preload" href="/assets/fonts/ming.woff2?v=608-giving" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="/assets/css/site.css?v=608-giving">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=607-layout">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=607-layout">':''}
  <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">${home||path==='/contact/'?'\n <link rel="stylesheet" href="/assets/css/reviews.css?v=607-layout">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}${path==='/members/'?'\n <link rel="stylesheet" href="/assets/css/member-centre.css?v=593">':''}
  ${path===essentialsPath?'<link rel="stylesheet" href="/assets/css/essentials.css?v=607-layout">':''}<script src="/assets/scripts/load.js?v=15"></script>${home?'\n <script src="/assets/scripts/home-picks.js?v=595" defer></script>':''}
  <script src="/assets/scripts/english.js?v=auction-1" defer></script>
  <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
- <script src="/assets/scripts/store-words.js?v=${home?'604':'596-cart'}" defer></script>${home||path==='/contact/'?'\n <script src="/assets/scripts/reviews.js?v=603" defer></script>':''}
+ <script src="/assets/scripts/store-words.js?v=608-giving" defer></script>${home||path==='/contact/'?'\n <script src="/assets/scripts/reviews.js?v=603" defer></script>':''}
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=20261227-detail-1425" defer></script>
  <script src="/assets/scripts/language.js?v=551" defer></script>

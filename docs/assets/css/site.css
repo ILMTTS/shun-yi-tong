@@ -1,5 +1,5 @@
-@font-face{font-family:MingSC;src:url('../fonts/ming-sc.woff2?v=606-type') format('woff2');font-style:normal;font-weight:350 800;font-display:swap}
-@font-face{font-family:Ming;src:url('../fonts/ming.woff2?v=606-type') format('woff2');font-style:normal;font-weight:350 800;font-display:swap}
+@font-face{font-family:MingSC;src:url('../fonts/ming-sc.woff2?v=608-giving') format('woff2');font-style:normal;font-weight:350 800;font-display:swap}
+@font-face{font-family:Ming;src:url('../fonts/ming.woff2?v=608-giving') format('woff2');font-style:normal;font-weight:350 800;font-display:swap}
 @font-face{font-family:Cinzel;src:url('../fonts/Cinzel-500.woff2') format('woff2');font-style:normal;font-weight:500;font-display:swap}
 
 :root{
@@ -766,11 +766,31 @@ html:lang(zh) :is(.service-with-hint small,.ritual-summary){word-break:keep-all;
 .js .giving-note+.product-purchase.interactive{margin-top:.72rem}
 #partners,#purchase-dialog{margin:auto;width:min(26rem,90vw);max-height:90dvh;border-radius:16px;box-shadow:0 14px 62px #061d1840;overscroll-behavior:contain;overflow-wrap:anywhere}
 #partners .dialog-body,#purchase-dialog .dialog-body{padding:1.15rem clamp(1.2rem,5vw,1.8rem) 1.7rem}
-#partners .dialog-title{margin-bottom:1.15rem;padding-bottom:.65rem}
+#partners .dialog-body{padding-block:.85rem .55rem}
+#partners .dialog-title{margin-bottom:.45rem}
+#partners p{font-size:.93rem;line-height:1.65;color:var(--text);text-wrap:pretty}
+#partners-status{display:flex;align-items:center;gap:.85rem;padding-bottom:1rem}
+#partners-status span{text-wrap:balance}
+#partners-status strong{font:500 2rem/1.2 var(--latin);color:var(--honey);white-space:nowrap}
+#partners .partner,#partners details{border-top:1px solid var(--border)}
+#partners .partner{padding-block:1rem}
+#partners h3{font-size:1.06rem;color:var(--pine);font-weight:650;letter-spacing:.045em}
+#partners small{display:block;font:400 .8rem/1.5 var(--sans);color:var(--honey);margin-top:.1rem}
+html:not(:lang(zh)) #partners small{display:none}
+#partners .partner p{margin-top:.35rem}
+#partners summary{font-size:.92rem;letter-spacing:.025em;padding-block:.75rem;gap:.4rem;text-wrap:balance;-webkit-tap-highlight-color:transparent}
+#partners ul{margin:0 0 .45rem;list-style:none;padding:0}
+#partners a{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:44px;padding-block:.45rem;font-size:.9rem;line-height:1.55;color:var(--pine)}
+#partners a svg{width:.95rem;height:.95rem;color:var(--honey);margin-right:5px}
+#partners a:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:.2em}
+@media(max-width:360px){
+ #partners .dialog-body{padding-inline:1rem}
+ #partners summary,#partners p{font-size:.875rem}
+}
 #partners h2,#purchase-dialog h2{font-size:1.3rem;letter-spacing:.035em}
 #purchase-dialog .dialog-title{margin-bottom:.65rem}
 #purchase-gate div{margin-top:1.35rem}
-#partners-status,#purchase-gate-message{color:var(--text)}
+#purchase-gate-message{color:var(--text)}
 #cart-checkout{display:grid;gap:.48rem;margin-top:1rem;padding-top:1rem;border-top:1px solid #ad8a5740}
 #cart-checkout h3{font-size:1.08rem}
 #cart-checkout label{font-size:.9rem}

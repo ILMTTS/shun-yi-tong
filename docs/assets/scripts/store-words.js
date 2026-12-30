@@ -147,5 +147,84 @@
     fr:'Bracelets en cristal', de:'Kristallarmbänder'
   };
   for (const code of Object.keys(shopBracelets)) words[code]['選購水晶手鏈'] = shopBracelets[code];
+  const givingKeys = [
+    '用於派飯、捐米及為流浪貓狗添糧。', '為獲救的貓咪募集罐頭、乾糧和貓砂。',
+    '收容流浪貓狗，安排診治、絕育及接種疫苗。', '其他商戶如何支持大埔人大埔貓',
+    '璟希食品捐贈貓罐頭及乾糧', 'Try Try 提供寵物用品',
+    'cdf Beauty 捐出咖啡包換購收益', 'C & D 以營運收益支持動物救援'
+  ];
+  const giving = {
+    'zh-CN': [
+      '用于派饭、捐米及为流浪猫狗添粮。', '为获救的猫咪募集罐头、干粮和猫砂。',
+      '收容流浪猫狗，安排诊治、绝育及接种疫苗。', '其他商户如何支持大埔人大埔猫',
+      '璟希食品捐赠猫罐头及干粮', 'Try Try 提供宠物用品',
+      'cdf Beauty 捐出咖啡包换购收益', 'C & D 以经营收益支持动物救援'
+    ],
+    en: [
+      'goes towards meals, rice donations and food for stray cats and dogs.', 'Collects wet food, dry food and litter for rescued cats.',
+      'Shelters stray cats and dogs and arranges veterinary care, neutering and vaccinations.', 'How businesses support Tai Po People Tai Po Cat',
+      'King Hei donated wet and dry cat food', 'Try Try provided pet supplies',
+      'cdf Beauty donated proceeds from a coffee fundraiser', 'C & D used business proceeds to support animal rescue'
+    ],
+    fil: [
+      'para sa pamamahagi ng pagkain at bigas at pagpapakain sa mga pusa at asong gala.', 'Nangangalap ng de-lata, tuyong pagkain at buhangin para sa mga nasagip na pusa.',
+      'Kinukupkop ang mga pusa at asong gala at inaasikaso ang pagpapagamot, pagkapon at pagbabakuna sa kanila.', 'Mga negosyong sumusuporta sa Tai Po People Tai Po Cat',
+      'Nagbigay ang King Hei ng de-lata at tuyong pagkain ng pusa', 'Nagbigay ang Try Try ng mga gamit para sa alagang hayop',
+      'Ibinigay ng cdf Beauty ang nalikom sa pagbebenta ng kape', 'Naglaan ang C & D ng kita para sa pagsagip ng mga hayop'
+    ],
+    id: [
+      'untuk membagikan makanan dan beras serta memberi makan kucing dan anjing telantar.', 'Mengumpulkan makanan basah, makanan kering dan pasir untuk kucing yang diselamatkan.',
+      'Menampung kucing dan anjing telantar serta mengatur pengobatan, sterilisasi dan vaksinasi.', 'Dukungan usaha untuk Tai Po People Tai Po Cat',
+      'King Hei menyumbangkan makanan kucing basah dan kering', 'Try Try menyediakan perlengkapan hewan',
+      'cdf Beauty menyumbangkan hasil penggalangan dana lewat penjualan kopi', 'C & D menyisihkan pendapatan untuk penyelamatan hewan'
+    ],
+    hi: [
+      'भोजन और चावल बाँटने और बेसहारा बिल्लियों और कुत्तों को खाना खिलाने के लिए।', 'बचाई गई बिल्लियों के लिए डिब्बाबंद खाना, सूखा आहार और कैट लिटर जुटाता है।',
+      'बेसहारा बिल्लियों और कुत्तों को आश्रय देता है और उनके इलाज, नसबंदी और टीकाकरण की व्यवस्था करता है।', 'Tai Po People Tai Po Cat को कारोबारों से मिली मदद',
+      'King Hei ने बिल्लियों के लिए डिब्बाबंद और सूखा आहार दान किया', 'Try Try ने पालतू जानवरों के लिए सामान दिया',
+      'cdf Beauty ने कॉफ़ी से जुटाई गई राशि दान की', 'C & D ने अपनी आमदनी से पशु बचाव कार्य में मदद की'
+    ],
+    th: [
+      'สำหรับแจกอาหาร บริจาคข้าวสาร และซื้ออาหารให้แมวและสุนัขจรจัด', 'รับบริจาคอาหารกระป๋อง อาหารเม็ด และทรายแมวเพื่อดูแลแมวที่ได้รับการช่วยเหลือ',
+      'ให้ที่พักพิงแก่แมวและสุนัขจรจัด พาไปรักษา ทำหมัน และฉีดวัคซีน', 'ตัวอย่างธุรกิจที่สนับสนุน Tai Po People Tai Po Cat',
+      'King Hei บริจาคอาหารแมวแบบเปียกและแบบเม็ด', 'Try Try มอบของใช้สำหรับสัตว์เลี้ยง',
+      'cdf Beauty บริจาครายได้จากกิจกรรมกาแฟการกุศล', 'C & D นำรายได้จากธุรกิจมาช่วยเหลือสัตว์'
+    ],
+    ja: [
+      'を炊き出しやお米の寄付、飼い主のいない犬猫の餌代に充てます。', '保護猫のために缶詰やドライフード、猫砂の寄付を募っています。',
+      '行き場のない犬猫を保護し、治療や不妊去勢手術、予防接種を手配しています。', '大埔人大埔貓への企業の支援例',
+      '璟希食品が猫用の缶詰とドライフードを寄付', 'Try Try がペット用品を提供',
+      'cdf Beauty がコーヒーのチャリティー企画の収益を寄付', 'C & D が事業収益で動物保護を支援'
+    ],
+    ko: [
+      '를 무료 급식과 쌀 기부, 길고양이와 유기견 사료 지원에 사용합니다.', '구조한 고양이에게 필요한 캔 사료와 건사료, 고양이 모래를 기부받습니다.',
+      '떠돌이 개와 고양이를 보호하고 진료와 중성화 수술, 예방접종을 지원합니다.', 'Tai Po People Tai Po Cat 기업 후원 사례',
+      'King Hei의 고양이 캔 사료 및 건사료 기부', 'Try Try의 반려동물 용품 지원',
+      'cdf Beauty의 커피 모금 행사 수익금 기부', 'C & D의 사업 수익금을 통한 동물 구조 지원'
+    ],
+    ms: [
+      'untuk agihan makanan, sumbangan beras serta makanan kucing dan anjing jalanan.', 'Mengumpul makanan basah, makanan kering dan pasir kucing untuk kucing yang diselamatkan.',
+      'Memberi perlindungan kepada kucing dan anjing jalanan serta mengurus rawatan, pemandulan dan vaksinasi.', 'Sokongan perniagaan untuk Tai Po People Tai Po Cat',
+      'King Hei menyumbang makanan kucing basah dan kering', 'Try Try menyediakan barangan haiwan peliharaan',
+      'cdf Beauty menyumbang hasil jualan kopi amal', 'C & D menggunakan hasil perniagaan untuk membantu menyelamatkan haiwan'
+    ],
+    fr: [
+      'pour distribuer des repas et du riz et nourrir les chats et chiens errants.', 'Collecte des pâtées, des croquettes et de la litière pour les chats recueillis.',
+      'Accueille les chats et chiens errants et organise leurs soins, leur stérilisation et leur vaccination.', 'Entreprises qui soutiennent Tai Po People Tai Po Cat',
+      'King Hei a donné des pâtées et des croquettes pour chats', 'Try Try a fourni des accessoires pour animaux',
+      'cdf Beauty a reversé les recettes d’une vente solidaire de café', 'C & D a consacré des revenus au sauvetage d’animaux'
+    ],
+    de: [
+      'für die Verteilung von Mahlzeiten, Reisspenden und Futter für streunende Katzen und Hunde.', 'Sammelt Nassfutter, Trockenfutter und Streu für gerettete Katzen.',
+      'Nimmt streunende Katzen und Hunde auf und organisiert Behandlungen, Kastrationen und Impfungen.', 'So helfen Unternehmen Tai Po People Tai Po Cat',
+      'King Hei spendete Nass- und Trockenfutter für Katzen', 'Try Try stellte Tierbedarf bereit',
+      'cdf Beauty spendete den Erlös einer Kaffeeaktion', 'C & D unterstützte die Tierrettung mit Geschäftseinnahmen'
+    ]
+  };
+  for (const [code, labels] of Object.entries(giving)) {
+    givingKeys.forEach((key, i) => { words[code][key] = labels[i]; });
+    words[code]['大埔人大埔貓'] = code === 'zh-CN' ? '大埔人大埔猫' : 'Tai Po People Tai Po Cat Limited';
+    words[code]['毛孩寶寶日記'] = code === 'zh-CN' ? '毛孩宝宝日记' : 'Fluffy’s Diary Limited';
+  }
   window.storeWords = words;
 })();
