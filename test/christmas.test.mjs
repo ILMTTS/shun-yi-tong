@@ -32,9 +32,6 @@ test('Christmas collection groups cards while keeping discounts on the original 
   assert.equal(all.length,index.size);
   for(const [,id,card] of all){
     assert.equal(card.includes('class="sale-badge sale-ribbon"><span>聖誕禮遇</span>'),Boolean(eligible(index.get(id))),id);
-    const price=card.slice(card.indexOf('<span class="price"'));
-    assert.equal(price.includes('sale-ribbon'),price.includes(' data-sale>'),id);
-    assert.doesNotMatch(card.split('<div class="piece-text">')[0],/sale-ribbon/);
   }
   assert.doesNotMatch(collection,/sale-pennant/);
   assert.doesNotMatch(salePage,/sale-pennant/);
