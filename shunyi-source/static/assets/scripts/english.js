@@ -7,7 +7,7 @@ window.shunyiEnglish = {
   "你好，想查詢順願閣拍賣安排（拍賣專頁）。": "Hello, I’d like to ask about Shun Yuen Kok auctions.",
   "查看拍品及競投安排。": "View auction lots and bidding details.",
   "驅邪服務": "Protection Rituals",
-  "*10% 撥作派飯、捐米及流浪動物糧": "*10% goes towards distributing meals, donating rice and feeding stray animals.",
+  "*5% 撥作派飯、捐米及流浪動物糧": "*5% goes towards distributing meals, donating rice and feeding stray animals.",
   "（按此查看合作機構）": "(View partner organisations)",
   "合作機構": "Partner organisations",
   "合作機構名單將於確認後公布。": "We’ll list our partner organisations here once confirmed.",

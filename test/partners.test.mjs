@@ -11,7 +11,8 @@ test('product and cart share the partner dialog and its four optional examples',
   assert.equal(product.match(/data-open="partners"/g).length,2);
   const content=dialog(product);
   assert.equal(content,dialog(read('index.html')));
-  assert.match(content,/10%[\s\S]*大埔人大埔貓[\s\S]*毛孩寶寶日記/);
+  assert.equal(product.match(/class="giving-note">\*5%/g).length,2);
+  assert.match(content,/5%[\s\S]*大埔人大埔貓[\s\S]*毛孩寶寶日記/);
   const examples=content.match(/<details class="fold">([^]*?)<\/details>/)[1];
   const links=[...examples.matchAll(/<a href="https:\/\/www\.facebook\.com\/TPPTPC\/posts\/(\d+)\/" target="_blank" rel="noopener noreferrer">/g)];
   assert.equal(new Set(links.map(link=>link[1])).size,4);
