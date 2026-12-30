@@ -201,7 +201,6 @@
     for(const button of buttons){
       button.querySelector('img').src=flag(region);
       button.querySelector('span').textContent=name;
-      button.dataset.code=lang==='zh'?'繁':lang==='zh-CN'?'简':lang.toUpperCase();
       button.title=heading;
       button.setAttribute('aria-label',heading+' · '+name);
     }
@@ -265,24 +264,14 @@
       select(field.value,true);
       dialog.close();
     });
-    // Leave the page and its navigation usable while a visitor chooses a language.
-    dialog.show();
-    const dismiss=()=>{if(dialog.open)dialog.close()};
-    const onKey=event=>{if(event.key==='Escape')dismiss()};
-    const onScroll=()=>{if(scrollY>90&&!dialog.contains(document.activeElement))dismiss()};
-    document.addEventListener('keydown',onKey);
-    window.addEventListener('scroll',onScroll,{passive:true});
-    dialog.addEventListener('close',()=>{
-      document.removeEventListener('keydown',onKey);
-      window.removeEventListener('scroll',onScroll);
-    },{once:true});
+    dialog.showModal();
+    document.body.classList.add('is-modal');
     try {sessionStorage.setItem(window.shunyiLanguage.welcomeKey,'1');} catch {}
   }
   select(initial);
   if(new URL(location.href).searchParams.has('lang'))syncAddress(initial);
   if(window.shunyiLanguage.showWelcome)welcomeVisitor();
   buttons.forEach(button=>button.addEventListener('click',()=>{
-    document.getElementById('language-welcome')?.close();
     picker.showModal();
     document.body.classList.add('is-modal');
     document.dispatchEvent(new Event('shunyi:dialogchange'));

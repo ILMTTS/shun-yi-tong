@@ -140,9 +140,9 @@ const christmasBanner=path=>`<a class="christmas-banner" href="${path===salePath
 </a>`;
 function header(active,path){
  return `<a class="skip" href="#main">跳至主要內容</a>
- ${christmasIds.size && active==='/collection/' ? christmasBanner(path) : ''}
+ ${christmasIds.size && (active==='/'||active==='/collection/') ? christmasBanner(path) : ''}
  <header class="mast"><div class="topline shell">
- <button type="button" class="tools menu-open interactive" data-open="menu" aria-label="開啟選單" aria-haspopup="dialog">${I('menu')}<span>選單</span></button>
+ <button type="button" class="tools menu-open interactive" data-open="menu" aria-label="開啟選單" aria-haspopup="dialog">${I('menu')}</button>
  ${logo(active)}
  <nav class="top-nav department-nav" aria-label="主選單">${map(departments,([href,title])=>shopLink(active,href,title))}</nav>
  <div class="actions">
@@ -240,8 +240,7 @@ function dialogs(active,path){
   ${shopLink(path,href,title+arr)}
   ${menuLinks(items,url,icon)}
  </div>`;
- return `${drawer('menu','選單',`<div class="menu-photo" aria-hidden="true"><img alt="" loading="lazy" src="/assets/photos/portrait-mist-1140.webp"><span lang="en" translate="no">Shun Yuen Kok</span></div>
- <nav class="mobile-nav" aria-label="選單">
+ return `${drawer('menu','選單',`<nav class="mobile-nav" aria-label="手機選單">
  ${menuGroup('/collection/','產品系列',C,catUrl,c=>({bracelet:'bracelet',chips:'crystals',cord:'cord'})[c.id]||'bracelet')}
  ${menuGroup('/services/','祈福服務',mainRituals,serviceUrl,serviceIcon)}
  ${protectionRituals.length?menuGroup('/services/#protection','驅邪服務',protectionRituals,serviceUrl,serviceIcon):''}
@@ -283,7 +282,6 @@ function dialogs(active,path){
 }
 function footer(){
  return `<footer class="foot"><div class="shell">
- <div class="signature" aria-hidden="true" translate="no"><span>Shun</span><span>Yuen</span><span>Kok</span></div>
  <div class="foot-top"><div class="foot-brand">${logo()}<p>一念清淨，萬事順遂。</p></div>
  <div><h2><a href="/collection/">產品系列</a></h2><a href="${essentialsPath}">${essentialsName}</a>${map(C,c=>`<a href="${catUrl(c)}">${txt(c.name)}</a>`)}<a href="/examples/">配搭範例</a><a href="${auctionPath}">拍賣</a></div>
  <div><h2><a href="/services/">祈福服務</a></h2>${groupedRituals(S,items=>map(items,t=>`<a href="${serviceUrl(t)}">${txt(t.name)}</a>`))}<a href="/examples/#ritual-scenes">祈福範例</a></div>
@@ -316,17 +314,16 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=608-giving" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=608-giving">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=607-layout">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=608">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=608-giving">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=607-layout">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=607-layout">':''}
  <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">${home||path==='/contact/'?'\n <link rel="stylesheet" href="/assets/css/reviews.css?v=607-layout">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}${path==='/members/'?'\n <link rel="stylesheet" href="/assets/css/member-centre.css?v=593">':''}
- ${path===essentialsPath?'<link rel="stylesheet" href="/assets/css/essentials.css?v=607-layout">':''}<link rel="stylesheet" href="/assets/css/atelier.css?v=608">
- <script src="/assets/scripts/load.js?v=15"></script>${home?'\n <script src="/assets/scripts/home-picks.js?v=595" defer></script>':''}
+ ${path===essentialsPath?'<link rel="stylesheet" href="/assets/css/essentials.css?v=607-layout">':''}<script src="/assets/scripts/load.js?v=15"></script>${home?'\n <script src="/assets/scripts/home-picks.js?v=595" defer></script>':''}
  <script src="/assets/scripts/english.js?v=609-giving" defer></script>
  <script src="/assets/scripts/translations.js?v=609-giving" defer></script>
  <script src="/assets/scripts/store-words.js?v=608-giving" defer></script>${home||path==='/contact/'?'\n <script src="/assets/scripts/reviews.js?v=603" defer></script>':''}
  <script src="/assets/scripts/photo-map.js?v=538-photos" defer></script>
  <script src="/assets/scripts/store-photos.js?v=20261227-detail-1425" defer></script>
- <script src="/assets/scripts/language.js?v=608" defer></script>
+ <script src="/assets/scripts/language.js?v=551" defer></script>
  <script src="/assets/scripts/fx.js?v=576-price" defer></script>
  <script src="/assets/scripts/member-access.js?v=2" defer></script>
  <script src="/assets/scripts/members.js?v=${path==='/members/'?'593':'19'}" defer></script>
@@ -335,7 +332,6 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <script src="/assets/scripts/member-form.js?v=583-cart" defer></script>
  <script src="/assets/scripts/cart.js?v=596-cart" defer></script>
  ${path==='/members/'?'<script src="/assets/scripts/member-page.js?v=593" defer></script>':''}
- <script src="/assets/scripts/atelier.js?v=608" defer></script>
  ${json?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...json}).replaceAll('<','\\u003c')}</script>`:''}
 </head>
 <body class="${home?'home':'inner'} ${kind}" id="top" data-page="${path==='404.html'?'':path}" data-phone="${txt(B.whatsapp)}" data-site-path="${prefix}" data-profile="${showcase?'pages':'template'}">
@@ -350,8 +346,10 @@ ${dialogs(active,path)}${path==='/contact/'?reviewDialog:''}
 </div></dialog>
 <dialog id="language-welcome" translate="no" aria-labelledby="welcome-title" aria-describedby="welcome-note">
  <div class="welcome-layout">
+  <div class="welcome-photo" aria-hidden="true"></div>
   <form class="welcome-content">
-   <h2 id="welcome-title"></h2>
+   <div class="welcome-mark" aria-hidden="true">${lotus}</div>
+   <h2 id="welcome-title" tabindex="-1" autofocus></h2>
    <p id="welcome-note"></p>
    <label for="welcome-language"></label>
    <div class="welcome-field"><select id="welcome-language"></select>${I('next')}</div>
@@ -464,16 +462,13 @@ const heroSlide=(slide,i)=>{
    <a href="/services/">了解祈福服務</a>
   </div>` : '';
  return `<article class="hero-slide ${i===0?'is-current':''}" data-slide="${i}" aria-label="第 ${i+1} 張，共 ${H.length} 張" ${i===0?'':'aria-hidden="true" inert'}>
- <picture class="hero-art"><source media="${minimal?'(min-width: 761px), (orientation: portrait)':'(max-width: 550px), (max-width: 760px) and (orientation: portrait)'}" srcset="${tall}" sizes="${minimal?'(min-width:761px) 50vw, 100vw':'100vw'}">
+ <picture class="hero-art"><source media="(max-width: 550px), (max-width: 760px) and (orientation: portrait)" srcset="${tall}" sizes="100vw">
  <img src="/assets/photos/panorama-${id}-1440.webp" srcset="${wide}" sizes="100vw" alt="${txt(slide.alt)}" decoding="async" ${i===0?'fetchpriority="high" loading="eager"':'fetchpriority="low" loading="lazy"'}></picture>
- ${minimal?'<div class="crystal-plate"><img alt="" src="/assets/media/rutile.webp" srcset="/assets/media/rutile-small.webp 800w, /assets/media/rutile.webp 1536w" sizes="(max-width:760px) 100vw, 52vw" decoding="async" fetchpriority="high"></div>':''}
  <div class="hero-shell shell">
  <div class="hero-copy">${minimal?'':`<p class="hero-sign"><i></i><span>${txt(slide.series)}</span><span lang="en">${txt(slide.english)}</span></p>`}
  <${handle} class="hero-title"><span>${txt(slide.headline[0])}</span> <span>${txt(slide.headline[1])}${minimal?'':stamp}</span></${handle}>
  ${minimal?'':`<p class="hero-desc">${txt(slide.line)}</p>`}
- ${actions}
- ${minimal?`<div class="folio" aria-hidden="true" translate="no"><span>YAT NIM</span><i></i><span>HONG KONG</span></div>
- <a class="cover-down" href="#catalog" aria-label="產品系列"><i></i></a>`:''}</div>
+ ${actions}</div>
  </div></article>`;
 }
 const carousel=H.length===1?`<section class="hero" aria-label="順願閣精選系列">${heroSlide(H[0],0)}</section>`:`<section class="hero" data-interval="5000" aria-label="順願閣精選系列" aria-describedby="hero-instructions" aria-roledescription="輪播" aria-keyshortcuts="ArrowLeft ArrowRight Space" tabindex="0">
@@ -504,13 +499,8 @@ function catalogueResults(list,overview,saleOnly=false){
   <p class="ref-note">每款飾物的寓意源自文化習俗，實際色澤、尺寸及供應請先查詢。</p></div>`;
 }
 const wishLinks=`<nav class="wish-row" aria-label="按心願選物">${map(M,m=>`<a href="/collection/?wish=${m.id}" data-wish-link="${txt(m.name)}">${I(m.icon)}<span>${txt(m.name)}</span></a>`)}</nav>`;
-const catalogueDoors=`<nav class="series-index" aria-label="選物種類">
- ${map(C,(c,i)=>`<a href="${catUrl(c)}"><span class="series-image"><img src="/assets/media/series-${c.id}.webp" alt="" width="1100" height="660" loading="lazy" decoding="async"></span>
- <span class="series-name"><small translate="no">0${i+1}</small><span>${txt(c.name)}</span>${arr}</span></a>`)}</nav>`;
 const categoryTiles=`<section class="shell collection-block section" id="catalog" aria-label="產品系列">
- <div class="section-head"><h2>產品系列</h2><span class="index-label" lang="en" translate="no">Collections</span></div>
- ${catalogueDoors}
- ${wishLinks}
+ <div class="section-head"><h2>產品系列</h2>${wishLinks}</div>
  <div class="home-picks"><div class="piece-grid">${map(homePicks,p=>card(p))}</div>
  <div class="piece-grid mobile-picks"></div>
  <noscript><div class="piece-grid mobile-picks">${map(mobilePicks.slice(0,4),p=>card(p))}</div></noscript>
@@ -598,7 +588,7 @@ const practiceNote=`<section class="shell practice-note" id="${kindness.id}" ari
  <div>${tag('Everyday Kindness')}<h2 id="practice-title">${txt(kindness.name)}</h2></div>
  <div>${map(kindness.text,t=>`<p class="prose">${txt(t)}</p>`)}</div></section>`;
 const homeQuestions=`<section class="shell section faq-home"><div>${secTitle('First Visit','初次結緣') }${textLink('/guide/','閱讀結緣指南')}</div>${faq(['blessing-and-ritual','karma-and-kindness',showcase?'layering':'orders','size','amulet','safety'].map(id=>get(G,id)).filter(Boolean))}</section>`;
-page('/','','/',carousel+(christmasIds.size?christmasBanner('/'):'')+categoryTiles+homeReviews+homeServices+homeExamples+homeStory+homeQuestions+contactStrip(),{home:true,json:{'@type':'Organization',name:B.name,alternateName:B.english,telephone:'+'+B.whatsapp,email:B.email,description:siteDescription,...(base?{url:base+'/'}:{})}});
+page('/','','/',carousel+categoryTiles+homeReviews+homeExamples+homeServices+homeStory+homeQuestions+contactStrip(),{home:true,json:{'@type':'Organization',name:B.name,alternateName:B.english,telephone:'+'+B.whatsapp,email:B.email,description:siteDescription,...(base?{url:base+'/'}:{})}});
 if(christmasPicks.length){
  page(salePath,'聖誕禮遇','/collection/',
   crumb([['/collection/','產品系列']],'聖誕禮遇')+
@@ -708,7 +698,6 @@ const serviceMenu=(active)=>`<nav class="ritual-tabs" aria-label="祈福服務�
 const serviceIntro=`<section class="ritual-heading">
  <div class="shell">${tag('Rituals & Blessings')}<h1>祈福服務</h1>
  <p>為珍藏的飾物、新居、親友或愛寵祈安，先了解各項儀式的意義與準備。</p>
- ${photo('incense','','(max-width:760px) 100vw, 50vw','chapter-photo',true)}
  </div></section>`;
 const ritualProcess=showcase?[
  ['說明心願','可以為一件珍藏的隨身物祈安，也可以在入伙時，為一家人送上一份祝願。'],
@@ -764,7 +753,7 @@ page(faithPath,F.name,faithPath,crumb([],F.name)+
  <p class="prose">${txt(F.story)}</p>${textLink('/about/','關於順願閣')}</div></section>
  <section class="faith-products" aria-labelledby="faith-collections"><div class="shell section">
  <div class="section-head"><div class="section-title"><p class="micro" lang="en">Blessings</p><h2 id="faith-collections">三個系列，一份庇佑</h2></div></div>
- <div class="faith-grid">${map(C,c=>`<a href="${catUrl(c)}" class="faith-piece"><span class="faith-series"><img src="/assets/media/series-${c.id}.webp" alt="" loading="lazy"></span>
+ <div class="faith-grid">${map(C,c=>`<a href="${catUrl(c)}" class="faith-piece"><span class="faith-series">${I(({bracelet:'bracelet',chips:'sun',cord:'bond'})[c.id])}</span>
  <div><h3>${txt(c.name)}${arr}</h3><p>${txt(c.blessing)}</p></div></a>`)}</div>
  </div></section>
  ${practiceNote}
@@ -787,7 +776,6 @@ page('/guide/','結緣指南','/guide/',crumb([],'結緣指南')+intro('The Guid
 page(auctionPath,'拍賣',auctionPath,
  crumb([],'拍賣')+intro('Auction','拍賣','在這裡查看順願閣的拍品、開拍時間及競投安排。')+
  `<section class="shell section auction-section" aria-labelledby="auction-lots">
-  <div class="auction-still">${photo('altar','','(max-width:760px) 100vw, 50vw','',true)}</div>
   <div class="auction-notice">
    <p class="micro" lang="en">Auction lots</p>
    <h2 id="auction-lots">目前沒有開放競投的拍品</h2>
