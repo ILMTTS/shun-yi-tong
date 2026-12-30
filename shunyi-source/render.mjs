@@ -294,10 +294,10 @@ function page(path,title,active,inner,{description=siteDescription,kind='',image
  <link rel="icon" type="image/svg+xml" href="/assets/icons/lotus.svg">
  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/touch.png">
  <link rel="preload" href="/assets/fonts/ming.woff2?v=606-type" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="/assets/css/site.css?v=606-type">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=584-compact">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=605">':''}
- <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">${home||path==='/contact/'?'\n <link rel="stylesheet" href="/assets/css/reviews.css?v=602">':''}
+ <link rel="stylesheet" href="/assets/css/site.css?v=607-layout">${kind==='product-page'?'\n <link rel="stylesheet" href="/assets/css/product.css?v=607-layout">':''}${home&&H[0]?.image==='mist'?'\n <link rel="stylesheet" href="/assets/css/mist-cover.css?v=607-layout">':''}
+ <link rel="stylesheet" href="/assets/css/members.css?v=583-cart">${home||path==='/contact/'?'\n <link rel="stylesheet" href="/assets/css/reviews.css?v=607-layout">':''}
  ${path==='/members/'||kind==='product-page'?'<link rel="stylesheet" href="/assets/css/procurement.css?v=2">':''}${path==='/members/'?'\n <link rel="stylesheet" href="/assets/css/member-centre.css?v=593">':''}
- ${path===essentialsPath?'<link rel="stylesheet" href="/assets/css/essentials.css?v=1">':''}<script src="/assets/scripts/load.js?v=15"></script>${home?'\n <script src="/assets/scripts/home-picks.js?v=595" defer></script>':''}
+ ${path===essentialsPath?'<link rel="stylesheet" href="/assets/css/essentials.css?v=607-layout">':''}<script src="/assets/scripts/load.js?v=15"></script>${home?'\n <script src="/assets/scripts/home-picks.js?v=595" defer></script>':''}
  <script src="/assets/scripts/english.js?v=auction-1" defer></script>
  <script src="/assets/scripts/translations.js?v=572-wa" defer></script>
  <script src="/assets/scripts/store-words.js?v=${home?'604':'596-cart'}" defer></script>${home||path==='/contact/'?'\n <script src="/assets/scripts/reviews.js?v=603" defer></script>':''}
@@ -352,7 +352,10 @@ function priceText(p,amount=p.low,live=false,placement='detail',sale=onSale(p),s
  const money=`translate="no" data-money="${amount}" data-currency="${p.currency}"`;
  const current=sale?Math.round(original*9/10):original;
  const previous=(sale||switchable)&&placement!=='button'?`<del ${money}${sale?'':' hidden'}>HKD ${original.toLocaleString('en-HK')}</del>`:'';
- return `<span class="price"${live?' aria-live="polite" aria-atomic="true"':''}><span ${money}${sale?' data-sale':''}>HKD ${current.toLocaleString('en-HK')}</span>${previous}${placement==='detail'&&(sale||switchable)?(sale?saleBadge:saleBadge.replace('class=', 'hidden class=')):''}</span>`;
+ let badge='';
+ if(placement==='card'&&sale)badge=saleRibbon;
+ if(placement==='detail'&&(sale||switchable))badge=sale?saleBadge:saleBadge.replace('class=', 'hidden class=');
+ return `<span class="price"${live?' aria-live="polite" aria-atomic="true"':''}><span ${money}${sale?' data-sale':''}>HKD ${current.toLocaleString('en-HK')}</span>${previous}${badge}</span>`;
 }
 const colours=new Map([['大紅','red'],['暗紅','burgundy'],['黑','black']]);
 const wristSize=/^(?:手圍)?(\d+(?:\.\d+)?)(?:cm)?-(\d+(?:\.\d+)?)cm(?:[\s/-]+(.+))?$/i;
@@ -407,11 +410,13 @@ function purchase(p,option){
 function card(p,priority=false,saleOnly=false){
  const c=get(C,p.category),opts=catalogueOptions(p,saleOnly),choice=preferred(p,opts);
  const href=optionUrl(p,saleOnly?choice:null), photo=displaySource(p,choice);
+ // The lowest-priced variant can be full price even when another size is on offer.
+ const otherOffer=choice.sale===false&&hasSale(p)?saleRibbon:'';
  const keywords=[p.code,p.name,p.english,p.materials,p.materialsEnglish,p.size,...opts.flatMap(v=>[v.sku,v.code,v.title])];
  return `<article class="piece" data-id="${p.id}" data-category="${p.category}" data-prices="${opts.map(v=>v.price).join(',')}" data-sales="${opts.map(v=>Number(v.sale??onSale(p))).join(',')}" data-promotion="${Number(hasSale(p))}" data-keywords="${txt(keywords.join(' '))}" data-meanings="${p.meaning.join(' ')}">
  <div class="piece-picture">
- <a href="${href}" tabindex="-1" aria-hidden="true">${artwork(photo,priority)}</a>${hasSale(p)?saleRibbon:''}${quickSave(p)}</div>
- <div class="piece-text"><span class="piece-meta">${txt(c.name)}<i></i>${txt(get(M,p.meaning[0]).name)}</span>
+ <a href="${href}" tabindex="-1" aria-hidden="true">${artwork(photo,priority)}</a>${quickSave(p)}</div>
+ <div class="piece-text"><span class="piece-meta">${txt(c.name)}<i></i>${txt(get(M,p.meaning[0]).name)}${otherOffer}</span>
  <h3><a href="${href}" data-full-title="${txt(p.originalName||p.name)}">${txt(listingName(p.name))}</a></h3>
  ${priceText(p,choice.price,false,'card',choice.sale)}</div>
  </article>`;
@@ -475,8 +480,7 @@ function catalogueResults(list,overview,saleOnly=false){
 }
 const wishLinks=`<nav class="wish-row" aria-label="按心願選物">${map(M,m=>`<a href="/collection/?wish=${m.id}" data-wish-link="${txt(m.name)}">${I(m.icon)}<span>${txt(m.name)}</span></a>`)}</nav>`;
 const categoryTiles=`<section class="shell collection-block section" id="catalog" aria-label="產品系列">
- <div class="section-head"><h2>產品系列</h2>${textLink('/collection/','查看全部商品')}</div>
- ${wishLinks}
+ <div class="section-head"><h2>產品系列</h2>${wishLinks}</div>
  <div class="home-picks"><div class="piece-grid">${map(homePicks,p=>card(p))}</div>
  <div class="piece-grid mobile-picks"></div>
  <noscript><div class="piece-grid mobile-picks">${map(mobilePicks.slice(0,4),p=>card(p))}</div></noscript>
@@ -557,7 +561,7 @@ const homeReviews=reviews.length?`<section class="shell home-reviews" id="review
 const homeExamples=E.length?`<section class="home-examples" aria-labelledby="home-example-heading"><div class="shell">
  <div class="section-head"><div class="section-title"><p class="micro" lang="en">Pairing Notes</p><h2 id="home-example-heading">產品配搭</h2></div>${textLink('/examples/','看全部配搭')}</div>
  ${stylingNote}</div>
- <div class="pair-grid pair-preview">${map(O.map(o=>E.find(e=>e.occasion===o.id)).filter(Boolean),e=>pairingCard(e,true))}</div>
+ <div class="shell pair-grid pair-preview">${map(O.map(o=>E.find(e=>e.occasion===o.id)).filter(Boolean),e=>pairingCard(e,true))}</div>
  </section>`:'';
 const kindness=get(G,'karma-and-kindness');
 const practiceNote=`<section class="shell practice-note" id="${kindness.id}" aria-labelledby="practice-title">

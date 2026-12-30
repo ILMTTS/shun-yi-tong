@@ -1,11 +1,8 @@
 /* Homepage quotes and the shop's review form. */
-.home-reviews{margin-bottom:clamp(.85rem,1.7vw,1.7rem)}
-.review-inner{border-block:1px solid var(--border);padding:clamp(.85rem,1.65vw,1.4rem) 0 clamp(1rem,2vw,1.65rem)}
-.review-title{display:flex;align-items:center;gap:1rem;font:450 .875rem/1.5 var(--serif);letter-spacing:.06em;color:var(--honey)}
-.review-title::before,.review-title::after{content:"";flex:1;border-top:1px solid var(--border)}
-.review-title + .review-inner{border-top:0;padding-top:.65rem}
+.home-reviews{padding-block:clamp(1.5rem,3.2vw,3.5rem);background:#f1ede5;max-width:none;text-align:center}
+.review-title{font:520 .88rem/1.5 var(--serif);letter-spacing:.08em;color:var(--honey);margin-bottom:.8rem}
 .review-note{margin-top:.7rem;text-align:center;font:400 .8125rem/1.5 var(--sans);color:#68665e}
-.review-mark{position:absolute;inset:0 0 auto;pointer-events:none;text-align:center;color:var(--bronze);font:normal 2.6rem/.98 Georgia,serif}
+.review-mark{display:none}
 .review-rail{
  display:flex;align-items:stretch;max-width:38rem;margin:auto;overflow-x:auto;cursor:pointer;
  scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain
@@ -13,21 +10,21 @@
 .review-rail::-webkit-scrollbar{display:none}
 .review-rail:focus-visible{outline:2px solid var(--honey);outline-offset:5px}
 .review-entry{
- display:grid;position:relative;grid-template-rows:auto 1fr;row-gap:.6rem;flex:0 0 100%;min-width:0;
+ display:grid;position:relative;grid-template-rows:1fr auto;row-gap:1rem;flex:0 0 100%;min-width:0;
  /* Quotes stay in the original Cantonese across UI languages. */
- font:450 clamp(.875rem,1.15vw,1rem)/1.72 Ming,'Noto Serif TC','Songti TC',serif;
+ font:480 clamp(.95rem,1.28vw,1.24rem)/1.82 Ming,'Noto Serif TC','Songti TC',serif;
  scroll-snap-align:start;scroll-snap-stop:always
 }
 .review-entry figcaption{
- max-width:44%;min-height:1.35rem;overflow-wrap:anywhere;align-self:start;
- font-size:clamp(.8125rem,1vw,.875rem);line-height:1.55;color:var(--ink);letter-spacing:.025em
+ grid-row:2;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.4rem 1rem;
+ overflow-wrap:anywhere;font-size:.85rem;line-height:1.55;color:var(--text);letter-spacing:.025em
 }
 .review-entry blockquote{display:grid;align-content:center;min-width:0;margin:0;text-align:center}
 .review-rail p{
  margin:0;font:inherit;letter-spacing:.025em;
  text-wrap:balance;overflow-wrap:anywhere;white-space:pre-line;line-break:strict
 }
-.review-score{position:absolute;right:0;top:0;display:flex;align-items:center;gap:.14rem;min-height:1.35rem;color:#a16f23}
+.review-score{display:flex;align-items:center;gap:.14rem;min-height:1.35rem;color:#a16f23}
 .review-score .ico{width:clamp(.92rem,1.25vw,1.06rem);height:auto;stroke-width:1.65}
 .review-score .star-filled{fill:currentColor}
 .review-score .star-outline{fill:none}
@@ -58,7 +55,7 @@
 #review-form .btn{width:100%;gap:.65rem;white-space:normal}
 #review-form p{margin-top:.7rem;color:var(--text);font:400 .8rem/1.5 var(--sans);text-align:center}
 @media(max-width:480px){
- .review-entry{row-gap:.4rem}
+ .review-entry{row-gap:.75rem}
  .review-rail p{letter-spacing:.015em}
 }
 @media(forced-colors:active){
